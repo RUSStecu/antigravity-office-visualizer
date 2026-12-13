@@ -1190,15 +1190,29 @@ function syncAgents(agents, selectedId = null) {
 }
 
 function spawnBeam(fromId, toId, type, label = "") {
-  const src = characterMap.get(fromId);
   const dst = characterMap.get(toId);
-  if (!src || !dst || src === dst) return;
+  if (!dst) return;
+  const src = fromId === "user" ? null : characterMap.get(fromId);
+  if (fromId !== "user" && (!src || src === dst)) return;
+
+  const col = type === "reply" ? "#22c55e" : (type === "delegate" ? "#38bdf8" : "#f59e0b");
+  const tag = type === "reply" ? "TERIMA" : (type === "delegate" ? "KIRIM" : "PROMPT");
   activeBeams.push({
-    x1: src.px, y1: src.py - 12,
-    x2: dst.px, y2: dst.py - 12,
-    col: type === "reply" ? "#22c55e" : (type === "delegate" ? "#38bdf8" : "#f59e0b"),
+    fromId,
+    toId,
+    x1: src ? src.px : 182,
+    y1: src ? src.py - 12 : 250,
+    x2: dst.px,
+    y2: dst.py - 12,
+    col,
+    tag,
     progress: 0,
   });
+
+  if (!src) {
+    setSocialReaction(dst, (label || "Prompt baru masuk!").slice(0, 44), "alert", 2.4, performance.now() / 1000);
+    return;
+  }
 
   const tNow = performance.now() / 1000;
   // Trigger human-like face-to-face desk visit when not already in a meeting
@@ -1404,25 +1418,72 @@ function frame(now) {
 
   for (let i = activeBeams.length - 1; i >= 0; i--) {
     const b = activeBeams[i];
-    b.progress += dt * 1.15;
+    b.progress += dt * 0.38; // ~2.6s clear visibility
     if (b.progress >= 1) {
       activeBeams.splice(i, 1);
       continue;
     }
+    const liveSrc = b.fromId === "user" ? null : characterMap.get(b.fromId);
+    const liveDst = characterMap.get(b.toId);
+    if (liveSrc) { b.x1 = liveSrc.px; b.y1 = liveSrc.py - 12; }
+    if (liveDst) { b.x2 = liveDst.px; b.y2 = liveDst.py - 12; }
+
     const p = b.progress;
-    const mx = (b.x1 + b.x2) * 0.5;
-    const my = Math.min(b.y1, b.y2) - 18;
+    const alpha = p > 0.78 ? Math.max(0, (1 - p) / 0.22) : 1;
+    const mx = (b.x1 + b.x2) * 0.5 + (b.y1 === b.y2 ? 0 : (b.x1 < b.x2 ? -12 : 12));
+    const my = Math.min(b.y1, b.y2) - 24;
     const bx = (1 - p) * (1 - p) * b.x1 + 2 * (1 - p) * p * mx + p * p * b.x2;
     const by = (1 - p) * (1 - p) * b.y1 + 2 * (1 - p) * p * my + p * p * b.y2;
 
-    for (let s = 0; s <= 12; s++) {
-      const sp = s / 12;
-      const sx = (1 - sp) * (1 - sp) * b.x1 + 2 * (1 - sp) * sp * mx + sp * sp * b.x2;
-      const sy = (1 - sp) * (1 - sp) * b.y1 + 2 * (1 - sp) * sp * my + sp * sp * b.y2;
-      r(ctx, sx - 1, sy - 1, 2, 2, b.col);
-    }
-    r(ctx, bx - 2, by - 2, 5, 5, "#ffffff");
-    r(ctx, bx - 1, by - 1, 3, 3, b.col);
+    ctx.save();
+    // Outer soft glow arc
+    ctx.globalAlpha = 0.28 * alpha;
+    ctx.strokeStyle = b.col;
+    ctx.lineWidth = 4.5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(b.x1, b.y1);
+    ctx.quadraticCurveTo(mx, my, b.x2, b.y2);
+    ctx.stroke();
+
+    // Crisp animated dashed command line
+    ctx.globalAlpha = 0.95 * alpha;
+    ctx.strokeStyle = b.col;
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([4, 2.5]);
+    ctx.lineDashOffset = -t * 24;
+    ctx.beginPath();
+    ctx.moveTo(b.x1, b.y1);
+    ctx.quadraticCurveTo(mx, my, b.x2, b.y2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Target directional arrowhead
+    const ang = Math.atan2(b.y2 - my, b.x2 - mx);
+    const ah = 4.5;
+    ctx.fillStyle = b.col;
+    ctx.beginPath();
+    ctx.moveTo(b.x2, b.y2);
+    ctx.lineTo(b.x2 - ah * Math.cos(ang - 0.55), b.y2 - ah * Math.sin(ang - 0.55));
+    ctx.lineTo(b.x2 - ah * Math.cos(ang + 0.55), b.y2 - ah * Math.sin(ang + 0.55));
+    ctx.closePath();
+    ctx.fill();
+
+    // Midpoint mini label (KIRIM / TERIMA / PROMPT)
+    const lx = (b.x1 + 2 * mx + b.x2) * 0.25;
+    const ly = (b.y1 + 2 * my + b.y2) * 0.25;
+    ctx.font = "bold 4.5px monospace";
+    const tw = ctx.measureText(b.tag).width + 6;
+    ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+    ctx.fillRect(Math.round(lx - tw * 0.5), Math.round(ly - 5), Math.round(tw), 7);
+    ctx.fillStyle = b.col;
+    ctx.fillText(b.tag, Math.round(lx - tw * 0.5 + 3), Math.round(ly + 0.5));
+
+    // Flying packet orb
+    ctx.globalAlpha = alpha;
+    r(ctx, bx - 3, by - 3, 6, 6, b.col);
+    r(ctx, bx - 1.5, by - 1.5, 3, 3, "#ffffff");
+    ctx.restore();
   }
 
   ctx.restore();

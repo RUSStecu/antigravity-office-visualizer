@@ -225,12 +225,20 @@ export function createOfficeController({
     });
 
     document.getElementById("interaction-count").textContent = String(inters.length);
-    interactionFeedEl.innerHTML = [...inters].reverse().slice(0, 18).map((it) => `
-      <div class="feed-item type-${escapeHtml(it.type)}">
+    const recentInters = [...inters].reverse().slice(0, 18);
+    interactionFeedEl.innerHTML = recentInters.map((it, idx) => `
+      <div class="feed-item type-${escapeHtml(it.type)}" data-feed-idx="${idx}" title="Klik untuk melihat garis kirim/terima perintah di gedung">
         <div class="feed-route">${escapeHtml(it.from)} &rarr; ${escapeHtml(it.to)}</div>
         <div class="feed-label">${escapeHtml(it.label)}</div>
       </div>
     `).join("");
+
+    interactionFeedEl.querySelectorAll(".feed-item").forEach((el) => {
+      el.addEventListener("click", () => {
+        const it = recentInters[Number(el.dataset.feedIdx)];
+        if (it) spawnBeam(it.from, it.to, it.type, it.label);
+      });
+    });
 
     const st = snap.stats || {};
     ["working", "chatting", "coffee", "rest", "gaming", "walking"].forEach((k) => {
