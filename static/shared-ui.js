@@ -201,7 +201,7 @@ export function createOfficeController({
       const key = `${newest.ts}|${newest.from}|${newest.to}|${newest.label}`;
       if (key !== lastSeenInteractionKey) {
         lastSeenInteractionKey = key;
-        spawnBeam(newest.from, newest.to, newest.type);
+        spawnBeam(newest.from, newest.to, newest.type, newest.label);
       }
     }
 
@@ -322,14 +322,14 @@ export function createOfficeController({
     ];
 
     const demoSteps = [
-      { from: "koordinator", to: "tim-riset", label: "Sari, kumpulkan referensi arsitektur", type: "delegate", actor: "tim-riset", state: "working" },
-      { from: "koordinator", to: "tim-ngoding", label: "Raka, siapkan backend & SSE live", type: "delegate", actor: "tim-ngoding", state: "working" },
-      { from: "tim-riset", to: "koordinator", label: "Sari turun ngopi ke Lt.1", type: "reply", actor: "tim-riset", state: "coffee" },
-      { from: "koordinator", to: "tim-desain", label: "Nadia, poles gedung 3 lantai", type: "delegate", actor: "tim-desain", state: "working" },
-      { from: "koordinator", to: "sub:demo-critic", label: "Intan naik ke Lt.3 audit kode", type: "delegate", actor: "sub:demo-critic", state: "working" },
-      { from: "tim-ngoding", to: "koordinator", label: "Raka turun main PS5 di Lt.1", type: "reply", actor: "tim-ngoding", state: "gaming" },
-      { from: "koordinator", to: "tim-konten", label: "Dimas naik ke Studio Konten Lt.2", type: "delegate", actor: "tim-konten", state: "working" },
-      { from: "sub:demo-browser", to: "koordinator", label: "Fajar loloskan cek visual", type: "reply", actor: "sub:demo-browser", state: "rest" },
+      { from: "koordinator", to: "tim-riset", label: "Sari, tolong cek referensi arsitekturnya ya", type: "delegate", actor: "tim-riset", state: "working" },
+      { from: "koordinator", to: "tim-ngoding", label: "Raka, rapikan backend & stream SSE-nya ya", type: "delegate", actor: "tim-ngoding", state: "working" },
+      { from: "tim-riset", to: "koordinator", label: "Beres Pak Budi! Izin turun ngopi bentar ya", type: "reply", actor: "tim-riset", state: "coffee" },
+      { from: "koordinator", to: "tim-desain", label: "Nadia, yuk poles tampilan 3 lantainya", type: "delegate", actor: "tim-desain", state: "working" },
+      { from: "koordinator", to: "sub:demo-critic", label: "Intan, bantu audit kode di Lt.3 ya", type: "delegate", actor: "sub:demo-critic", state: "working" },
+      { from: "tim-ngoding", to: "koordinator", label: "API aman Pak! OTW main PS5 dulu di Lt.1", type: "reply", actor: "tim-ngoding", state: "gaming" },
+      { from: "koordinator", to: "tim-konten", label: "Dimas, siapin catatan rilis di Studio Konten", type: "delegate", actor: "tim-konten", state: "working" },
+      { from: "sub:demo-browser", to: "koordinator", label: "Cek browser aman semua, izin santai dulu!", type: "reply", actor: "sub:demo-browser", state: "rest" },
     ];
 
     let step = 0;
