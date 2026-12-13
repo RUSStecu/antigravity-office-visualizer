@@ -126,7 +126,7 @@ const PAL = {
   elevInner: "#fff4cc",
 };
 
-// -------------------- 3-Story Cutaway Building Layout --------------------
+// -------------------- 4-Story Cutaway Building Layout --------------------
 const BLDG = {
   left: 38,
   right: 494,
@@ -135,122 +135,138 @@ const BLDG = {
   elevLeft: 466,
   elevW: 22,
   floors: {
-    3: { ceilingY: 50,  floorY: 136, hallY: 129, label: "LT.3" },
-    2: { ceilingY: 146, floorY: 232, hallY: 225, label: "LT.2" },
-    1: { ceilingY: 242, floorY: 314, hallY: 306, label: "LT.1" },
+    4: { ceilingY: 50,  floorY: 128, hallY: 121, label: "LT.4" },
+    3: { ceilingY: 138, floorY: 224, hallY: 217, label: "LT.3" },
+    2: { ceilingY: 234, floorY: 320, hallY: 313, label: "LT.2" },
+    1: { ceilingY: 330, floorY: 402, hallY: 394, label: "LT.1" },
   },
 };
 
 const ROOMS = {
-  "Divisi Engineering": { x: 44,  y: 52,  w: 140, h: 84, floor: 3, color: "#3b82f6", floorTint: "#6c89a6" },
-  "Ruang CEO":          { x: 188, y: 52,  w: 138, h: 84, floor: 3, color: "#6366f1", floorTint: "#8c6b7e" },
-  "Studio Desain":      { x: 330, y: 52,  w: 136, h: 84, floor: 3, color: "#ec4899", floorTint: "#b8748a" },
-  "Lab Riset":          { x: 44,  y: 148, w: 140, h: 84, floor: 2, color: "#0891b2", floorTint: "#8fb5bd" },
-  "Studio Konten":      { x: 188, y: 148, w: 138, h: 84, floor: 2, color: "#d97706", floorTint: "#b88a56" },
-  "Divisi Operasional": { x: 330, y: 148, w: 136, h: 84, floor: 2, color: "#059669", floorTint: "#8fa37c" },
-  "Pantry & Lounge":    { x: 44,  y: 244, w: 422, h: 70, floor: 1, color: "#d97706", floorTint: null },
+  "Pos Subagent & QA":  { x: 44,  y: 52,  w: 140, h: 76, floor: 4, color: "#0284c7", floorTint: "#6489a3" },
+  "Ruang Rapat":        { x: 188, y: 52,  w: 138, h: 76, floor: 4, color: "#7c3aed", floorTint: "#88729e" },
+  "Ruang Baca VIP":     { x: 330, y: 52,  w: 136, h: 76, floor: 4, color: "#10b981", floorTint: "#6e9e8c" },
+  "Divisi Engineering": { x: 44,  y: 140, w: 140, h: 84, floor: 3, color: "#3b82f6", floorTint: "#6c89a6" },
+  "Ruang CEO":          { x: 188, y: 140, w: 138, h: 84, floor: 3, color: "#6366f1", floorTint: "#8c6b7e" },
+  "Studio Desain":      { x: 330, y: 140, w: 136, h: 84, floor: 3, color: "#ec4899", floorTint: "#b8748a" },
+  "Lab Riset":          { x: 44,  y: 236, w: 140, h: 84, floor: 2, color: "#0891b2", floorTint: "#8fb5bd" },
+  "Studio Konten":      { x: 188, y: 236, w: 138, h: 84, floor: 2, color: "#d97706", floorTint: "#b88a56" },
+  "Divisi Operasional": { x: 330, y: 236, w: 136, h: 84, floor: 2, color: "#059669", floorTint: "#8fa37c" },
+  "Pantry & Lounge":    { x: 44,  y: 332, w: 422, h: 70, floor: 1, color: "#d97706", floorTint: null },
 };
 
 const DESK_SPOTS = {
   // --- LT.3: 3 Division Heads + 12 Engineering/Design Specialists ---
-  "tim-ngoding":                 { x: 114, y: 88,  dir: "up", floor: 3, room: "Divisi Engineering" },
-  "skill:superpowers":           { x: 72,  y: 108, dir: "up", floor: 3, room: "Divisi Engineering" },
-  "skill:gsd-core":              { x: 114, y: 108, dir: "up", floor: 3, room: "Divisi Engineering" },
-  "skill:gstack":                { x: 156, y: 108, dir: "up", floor: 3, room: "Divisi Engineering" },
-  "skill:bmad-method":           { x: 72,  y: 127, dir: "up", floor: 3, room: "Divisi Engineering" },
-  "skill:mattpocock-skills":     { x: 114, y: 127, dir: "up", floor: 3, room: "Divisi Engineering" },
-  "skill:ponytail":              { x: 156, y: 127, dir: "up", floor: 3, room: "Divisi Engineering" },
+  "tim-ngoding":                 { x: 114, y: 176, dir: "up", floor: 3, room: "Divisi Engineering" },
+  "skill:superpowers":           { x: 72,  y: 196, dir: "up", floor: 3, room: "Divisi Engineering" },
+  "skill:gsd-core":              { x: 114, y: 196, dir: "up", floor: 3, room: "Divisi Engineering" },
+  "skill:gstack":                { x: 156, y: 196, dir: "up", floor: 3, room: "Divisi Engineering" },
+  "skill:bmad-method":           { x: 72,  y: 215, dir: "up", floor: 3, room: "Divisi Engineering" },
+  "skill:mattpocock-skills":     { x: 114, y: 215, dir: "up", floor: 3, room: "Divisi Engineering" },
+  "skill:ponytail":              { x: 156, y: 215, dir: "up", floor: 3, room: "Divisi Engineering" },
 
-  "koordinator":                 { x: 257, y: 90,  dir: "up", floor: 3, room: "Ruang CEO" },
+  "koordinator":                 { x: 257, y: 178, dir: "up", floor: 3, room: "Ruang CEO" },
 
-  "tim-desain":                  { x: 398, y: 88,  dir: "up", floor: 3, room: "Studio Desain" },
-  "skill:ui-ux-pro-max":         { x: 358, y: 108, dir: "up", floor: 3, room: "Studio Desain" },
-  "skill:taste-skill":           { x: 398, y: 108, dir: "up", floor: 3, room: "Studio Desain" },
-  "skill:impeccable":            { x: 438, y: 108, dir: "up", floor: 3, room: "Studio Desain" },
-  "skill:archify":               { x: 358, y: 127, dir: "up", floor: 3, room: "Studio Desain" },
-  "skill:diagram-design":        { x: 398, y: 127, dir: "up", floor: 3, room: "Studio Desain" },
-  "skill:understand-anything":   { x: 438, y: 127, dir: "up", floor: 3, room: "Studio Desain" },
+  "tim-desain":                  { x: 398, y: 176, dir: "up", floor: 3, room: "Studio Desain" },
+  "skill:ui-ux-pro-max":         { x: 358, y: 196, dir: "up", floor: 3, room: "Studio Desain" },
+  "skill:taste-skill":           { x: 398, y: 196, dir: "up", floor: 3, room: "Studio Desain" },
+  "skill:impeccable":            { x: 438, y: 196, dir: "up", floor: 3, room: "Studio Desain" },
+  "skill:archify":               { x: 358, y: 215, dir: "up", floor: 3, room: "Studio Desain" },
+  "skill:diagram-design":        { x: 398, y: 215, dir: "up", floor: 3, room: "Studio Desain" },
+  "skill:understand-anything":   { x: 438, y: 215, dir: "up", floor: 3, room: "Studio Desain" },
 
   // --- LT.2: 3 Division Heads + 18 Riset/Konten/Operasional Specialists ---
-  "tim-riset":                   { x: 114, y: 184, dir: "up", floor: 2, room: "Lab Riset" },
-  "skill:graphify":              { x: 72,  y: 204, dir: "up", floor: 2, room: "Lab Riset" },
-  "skill:agent-reach":           { x: 114, y: 204, dir: "up", floor: 2, room: "Lab Riset" },
-  "skill:last30days":            { x: 156, y: 204, dir: "up", floor: 2, room: "Lab Riset" },
-  "skill:headroom":              { x: 72,  y: 223, dir: "up", floor: 2, room: "Lab Riset" },
-  "skill:career-ops":            { x: 114, y: 223, dir: "up", floor: 2, room: "Lab Riset" },
-  "skill:rea-agents":            { x: 156, y: 223, dir: "up", floor: 2, room: "Lab Riset" },
+  "tim-riset":                   { x: 114, y: 272, dir: "up", floor: 2, room: "Lab Riset" },
+  "skill:graphify":              { x: 72,  y: 292, dir: "up", floor: 2, room: "Lab Riset" },
+  "skill:agent-reach":           { x: 114, y: 292, dir: "up", floor: 2, room: "Lab Riset" },
+  "skill:last30days":            { x: 156, y: 292, dir: "up", floor: 2, room: "Lab Riset" },
+  "skill:headroom":              { x: 72,  y: 311, dir: "up", floor: 2, room: "Lab Riset" },
+  "skill:career-ops":            { x: 114, y: 311, dir: "up", floor: 2, room: "Lab Riset" },
+  "skill:rea-agents":            { x: 156, y: 311, dir: "up", floor: 2, room: "Lab Riset" },
 
-  "tim-konten":                  { x: 257, y: 184, dir: "up", floor: 2, room: "Studio Konten" },
-  "skill:anthropic-skills":      { x: 216, y: 204, dir: "up", floor: 2, room: "Studio Konten" },
-  "skill:ppt-master":            { x: 257, y: 204, dir: "up", floor: 2, room: "Studio Konten" },
-  "skill:openmontage":           { x: 298, y: 204, dir: "up", floor: 2, room: "Studio Konten" },
-  "skill:hyperframes":           { x: 216, y: 223, dir: "up", floor: 2, room: "Studio Konten" },
-  "skill:marketing-skills":      { x: 257, y: 223, dir: "up", floor: 2, room: "Studio Konten" },
-  "skill:humanizer":             { x: 298, y: 223, dir: "up", floor: 2, room: "Studio Konten" },
+  "tim-konten":                  { x: 257, y: 272, dir: "up", floor: 2, room: "Studio Konten" },
+  "skill:anthropic-skills":      { x: 216, y: 292, dir: "up", floor: 2, room: "Studio Konten" },
+  "skill:ppt-master":            { x: 257, y: 292, dir: "up", floor: 2, room: "Studio Konten" },
+  "skill:openmontage":           { x: 298, y: 292, dir: "up", floor: 2, room: "Studio Konten" },
+  "skill:hyperframes":           { x: 216, y: 311, dir: "up", floor: 2, room: "Studio Konten" },
+  "skill:marketing-skills":      { x: 257, y: 311, dir: "up", floor: 2, room: "Studio Konten" },
+  "skill:humanizer":             { x: 298, y: 311, dir: "up", floor: 2, room: "Studio Konten" },
 
-  "tim-kantor":                  { x: 398, y: 184, dir: "up", floor: 2, room: "Divisi Operasional" },
-  "skill:ecc":                   { x: 358, y: 204, dir: "up", floor: 2, room: "Divisi Operasional" },
-  "skill:claude-mem":            { x: 398, y: 204, dir: "up", floor: 2, room: "Divisi Operasional" },
-  "skill:karpathy-skills":       { x: 438, y: 204, dir: "up", floor: 2, room: "Divisi Operasional" },
-  "skill:caveman":               { x: 358, y: 223, dir: "up", floor: 2, room: "Divisi Operasional" },
-  "skill:i-have-adhd":           { x: 398, y: 223, dir: "up", floor: 2, room: "Divisi Operasional" },
-  "skill:agentskills-spec":      { x: 438, y: 223, dir: "up", floor: 2, room: "Divisi Operasional" },
+  "tim-kantor":                  { x: 398, y: 272, dir: "up", floor: 2, room: "Divisi Operasional" },
+  "skill:ecc":                   { x: 358, y: 292, dir: "up", floor: 2, room: "Divisi Operasional" },
+  "skill:claude-mem":            { x: 398, y: 292, dir: "up", floor: 2, room: "Divisi Operasional" },
+  "skill:karpathy-skills":       { x: 438, y: 292, dir: "up", floor: 2, room: "Divisi Operasional" },
+  "skill:caveman":               { x: 358, y: 311, dir: "up", floor: 2, room: "Divisi Operasional" },
+  "skill:i-have-adhd":           { x: 398, y: 311, dir: "up", floor: 2, room: "Divisi Operasional" },
+  "skill:agentskills-spec":      { x: 438, y: 311, dir: "up", floor: 2, room: "Divisi Operasional" },
 };
 
+// 12 dedicated work chairs across LT.4 (6 Pos Subagent & QA + 6 Ruang Rapat)
 const SUBAGENT_DESK_SLOTS = [
-  { x: 216, y: 110, dir: "up", floor: 3 },
-  { x: 298, y: 110, dir: "up", floor: 3 },
-  { x: 216, y: 128, dir: "up", floor: 3 },
-  { x: 298, y: 128, dir: "up", floor: 3 },
-  { x: 257, y: 128, dir: "up", floor: 3 },
+  { x: 72,  y: 101, dir: "up", floor: 4 },
+  { x: 114, y: 101, dir: "up", floor: 4 },
+  { x: 156, y: 101, dir: "up", floor: 4 },
+  { x: 72,  y: 120, dir: "up", floor: 4 },
+  { x: 114, y: 120, dir: "up", floor: 4 },
+  { x: 156, y: 120, dir: "up", floor: 4 },
+  { x: 214, y: 101, dir: "up", floor: 4 },
+  { x: 257, y: 101, dir: "up", floor: 4 },
+  { x: 300, y: 101, dir: "up", floor: 4 },
+  { x: 214, y: 120, dir: "up", floor: 4 },
+  { x: 257, y: 120, dir: "up", floor: 4 },
+  { x: 300, y: 120, dir: "up", floor: 4 },
 ];
 
 const LOUNGE_SPOTS = {
   coffee: [
-    { x: 196, y: 286, dir: "up",    floor: 1 },
-    { x: 214, y: 286, dir: "up",    floor: 1 },
-    { x: 232, y: 286, dir: "up",    floor: 1 },
-    { x: 250, y: 286, dir: "up",    floor: 1 },
-    { x: 268, y: 286, dir: "up",    floor: 1 },
-    { x: 170, y: 284, dir: "left",  floor: 1 },
-    { x: 290, y: 284, dir: "left",  floor: 1 },
-    { x: 148, y: 284, dir: "right", floor: 1 },
-    { x: 314, y: 284, dir: "right", floor: 1 },
-    { x: 338, y: 284, dir: "left",  floor: 1 },
-    { x: 68,  y: 286, dir: "up",    floor: 1 },
-    { x: 92,  y: 286, dir: "down",  floor: 1 },
-    { x: 118, y: 286, dir: "down",  floor: 1 },
+    // 5 main bar stools + 7 bistro/reception chairs on LT.1
+    { x: 196, y: 374, dir: "up",    floor: 1 },
+    { x: 214, y: 374, dir: "up",    floor: 1 },
+    { x: 232, y: 374, dir: "up",    floor: 1 },
+    { x: 250, y: 374, dir: "up",    floor: 1 },
+    { x: 268, y: 374, dir: "up",    floor: 1 },
+    { x: 296, y: 374, dir: "left",  floor: 1 },
+    { x: 318, y: 374, dir: "right", floor: 1 },
+    { x: 340, y: 374, dir: "left",  floor: 1 },
+    { x: 136, y: 374, dir: "right", floor: 1 },
+    { x: 158, y: 374, dir: "left",  floor: 1 },
+    { x: 174, y: 374, dir: "right", floor: 1 },
+    { x: 68,  y: 374, dir: "up",    floor: 1 },
   ],
   rest: [
-    { x: 206, y: 305, dir: "down",  floor: 1 },
-    { x: 224, y: 305, dir: "down",  floor: 1 },
-    { x: 242, y: 305, dir: "down",  floor: 1 },
-    { x: 268, y: 305, dir: "down",  floor: 1 },
-    { x: 288, y: 305, dir: "down",  floor: 1 },
-    { x: 308, y: 305, dir: "left",  floor: 1 },
-    { x: 186, y: 305, dir: "right", floor: 1 },
-    { x: 162, y: 305, dir: "up",    floor: 1 },
-    { x: 140, y: 305, dir: "up",    floor: 1 },
-    { x: 118, y: 305, dir: "left",  floor: 1 },
-    { x: 98,  y: 305, dir: "right", floor: 1 },
-    { x: 76,  y: 305, dir: "up",    floor: 1 },
-    { x: 56,  y: 305, dir: "right", floor: 1 },
-    { x: 334, y: 305, dir: "right", floor: 1 },
-    { x: 356, y: 305, dir: "left",  floor: 1 },
-    { x: 448, y: 304, dir: "left",  floor: 1 },
-    // Outdoor sidewalk / front courtyard patio seats if Lounge gets full
-    { x: 146, y: 323, dir: "up",    floor: 1 },
-    { x: 170, y: 323, dir: "up",    floor: 1 },
-    { x: 70,  y: 323, dir: "up",    floor: 1 },
-    { x: 48,  y: 323, dir: "right", floor: 1 },
-    { x: 26,  y: 323, dir: "up",    floor: 1 },
-    { x: 496, y: 323, dir: "left",  floor: 1 },
-    { x: 520, y: 323, dir: "up",    floor: 1 },
-    { x: 544, y: 323, dir: "up",    floor: 1 },
+    // 6 sofa seats + 4 armchairs (LT.1) + 6 VIP armchairs (LT.4 Ruang Baca) + 4 sidewalk park benches
+    { x: 206, y: 393, dir: "down",  floor: 1 },
+    { x: 224, y: 393, dir: "down",  floor: 1 },
+    { x: 242, y: 393, dir: "down",  floor: 1 },
+    { x: 268, y: 393, dir: "down",  floor: 1 },
+    { x: 286, y: 393, dir: "down",  floor: 1 },
+    { x: 304, y: 393, dir: "down",  floor: 1 },
+    { x: 56,  y: 393, dir: "right", floor: 1 },
+    { x: 78,  y: 393, dir: "left",  floor: 1 },
+    { x: 148, y: 393, dir: "right", floor: 1 },
+    { x: 172, y: 393, dir: "left",  floor: 1 },
+    // 6 Cozy VIP armchairs in LT.4 Ruang Baca VIP
+    { x: 358, y: 101, dir: "down",  floor: 4 },
+    { x: 398, y: 101, dir: "down",  floor: 4 },
+    { x: 438, y: 101, dir: "down",  floor: 4 },
+    { x: 358, y: 120, dir: "down",  floor: 4 },
+    { x: 398, y: 120, dir: "down",  floor: 4 },
+    { x: 438, y: 120, dir: "down",  floor: 4 },
+    // 2 CEO guest armchairs in LT.3 Ruang CEO
+    { x: 212, y: 208, dir: "up",    floor: 3 },
+    { x: 302, y: 208, dir: "up",    floor: 3 },
+    // 4 Outdoor wooden park benches on sidewalk
+    { x: 18,  y: 411, dir: "down",  floor: 1 },
+    { x: 42,  y: 411, dir: "down",  floor: 1 },
+    { x: 506, y: 411, dir: "down",  floor: 1 },
+    { x: 530, y: 411, dir: "down",  floor: 1 },
+    // Extra patio benches if > 34 rest at once
+    { x: 72,  y: 411, dir: "down",  floor: 1 },
+    { x: 156, y: 411, dir: "down",  floor: 1 },
   ],
   gaming: [
-    { x: 386, y: 303, dir: "up", floor: 1 },
-    { x: 420, y: 303, dir: "up", floor: 1 },
+    { x: 386, y: 391, dir: "up", floor: 1 },
+    { x: 420, y: 391, dir: "up", floor: 1 },
   ],
 };
 
@@ -264,8 +280,8 @@ if (styleBadgeEl) styleBadgeEl.textContent = PAL.label;
 
 const cam = {
   cx: 268,
-  cy: 192,
-  zoom: 1.55,
+  cy: 230,
+  zoom: 1.45,
   dragging: false,
   downX: 0,
   downY: 0,
@@ -285,8 +301,8 @@ function getDefaultCamera() {
   const drawerOpen = window.innerWidth > 820 && !document.getElementById("side-drawer")?.classList.contains("collapsed");
   const usableW = drawerOpen ? window.innerWidth - 344 : window.innerWidth;
   const usableH = window.innerHeight - 136;
-  const zoom = Math.max(0.85, Math.min(usableW / 605, usableH / 385));
-  return { cx: 268 + drawerOffsetForZoom(zoom), cy: 192, zoom };
+  const zoom = Math.max(0.8, Math.min(usableW / 605, usableH / 452));
+  return { cx: 268 + drawerOffsetForZoom(zoom), cy: 230, zoom };
 }
 
 function fitDefaultCamera(animate = false) {
@@ -400,17 +416,18 @@ document.querySelectorAll("[data-cam]").forEach((btn) => {
   btn.addEventListener("click", () => {
     const p = btn.dataset.cam;
     if (p === "iso" || p === "top" || p === "all") fitDefaultCamera(true);
-    if (p === "lounge") focusCameraAt(260, 280, 2.5);
+    if (p === "lounge") focusCameraAt(260, 368, 2.4);
   });
 });
 
 document.querySelectorAll("[data-floor]").forEach((btn) => {
   btn.addEventListener("click", () => {
     const f = btn.dataset.floor;
-    if (f === "1") focusCameraAt(266, 280, 2.5);
-    if (f === "2") focusCameraAt(266, 188, 2.5);
-    if (f === "3") focusCameraAt(266, 92, 2.5);
-    if (f === "roof") focusCameraAt(266, 30, 2.7);
+    if (f === "1") focusCameraAt(266, 368, 2.4);
+    if (f === "2") focusCameraAt(266, 278, 2.4);
+    if (f === "3") focusCameraAt(266, 182, 2.4);
+    if (f === "4") focusCameraAt(266, 90, 2.4);
+    if (f === "roof") focusCameraAt(266, 28, 2.7);
   });
 });
 
@@ -457,9 +474,9 @@ function pPoly(targetCtx, pts, col, strokeCol = null) {
 }
 
 const cars = [
-  { x: -30, y: 332, speed: 26, col: "#d94a3d", hi: "#f07569", type: "hatch", dir: 1 },
-  { x: 310, y: 332, speed: 20, col: "#e68a2e", hi: "#f7ad5c", type: "beetle", dir: 1 },
-  { x: 540, y: 342, speed: 23, col: "#4585c7", hi: "#73b0eb", type: "van", dir: -1 },
+  { x: -30, y: 420, speed: 26, col: "#d94a3d", hi: "#f07569", type: "hatch", dir: 1 },
+  { x: 310, y: 420, speed: 20, col: "#e68a2e", hi: "#f7ad5c", type: "beetle", dir: 1 },
+  { x: 540, y: 430, speed: 23, col: "#4585c7", hi: "#73b0eb", type: "van", dir: -1 },
 ];
 const clouds = [
   { x: -10, y: 12, w: 46, speed: 3.2 },
@@ -468,7 +485,7 @@ const clouds = [
 ];
 
 const elevatorCab = { y: BLDG.floors[2].hallY };
-const elevDoorOpen = { 1: 0, 2: 0, 3: 0 };
+const elevDoorOpen = { 1: 0, 2: 0, 3: 0, 4: 0 };
 
 // -------------------- Detailed 16-Bit Pixel Props --------------------
 function drawPixelCloud(targetCtx, cx, cy, cw) {
@@ -726,8 +743,8 @@ function drawPixelWorld(targetCtx, t, night) {
 
   // 2. Layered City Skyline (Far + Near)
   const farBuildings = [
-    [-56, 170, 26, 120], [-28, 148, 28, 142], [14, 178, 24, 112],
-    [496, 158, 26, 132], [530, 142, 28, 148], [568, 174, 32, 116],
+    [-56, 258, 26, 120], [-28, 236, 28, 142], [14, 266, 24, 112],
+    [496, 246, 26, 132], [530, 230, 28, 148], [568, 262, 32, 116],
   ];
   farBuildings.forEach(([bx, by, bw, bh]) => {
     r(targetCtx, bx, by, bw, bh, night ? PAL.cityFarNight : PAL.cityFarDay);
@@ -740,8 +757,8 @@ function drawPixelWorld(targetCtx, t, night) {
   });
 
   const nearBuildings = [
-    [-38, 156, 30, 134], [-4, 132, 28, 158], [26, 188, 18, 102],
-    [508, 144, 30, 146], [542, 122, 34, 168], [580, 164, 28, 126],
+    [-38, 244, 30, 134], [-4, 220, 28, 158], [26, 276, 18, 102],
+    [508, 232, 30, 146], [542, 210, 34, 168], [580, 252, 28, 126],
   ];
   nearBuildings.forEach(([bx, by, bw, bh], idx) => {
     box(targetCtx, bx, by, bw, bh, night ? PAL.cityNearNight : PAL.cityNearDay, PAL.outlineSoft);
@@ -757,48 +774,48 @@ function drawPixelWorld(targetCtx, t, night) {
   });
 
   // 3. Meadow Grass, Textured Sidewalk & Asphalt Road
-  r(targetCtx, -420, 288, 1500, 420, night ? PAL.grassNight : PAL.grassDay);
-  r(targetCtx, -420, 288, 1500, 2, night ? PAL.grassDarkNight : PAL.grassDarkDay);
+  r(targetCtx, -420, 376, 1500, 420, night ? PAL.grassNight : PAL.grassDay);
+  r(targetCtx, -420, 376, 1500, 2, night ? PAL.grassDarkNight : PAL.grassDarkDay);
   for (let gx = -40; gx < 590; gx += 16) {
-    for (let gy = 294; gy < 320; gy += 10) {
+    for (let gy = 382; gy < 406; gy += 10) {
       if ((gx + gy) % 3 === 0) r(targetCtx, gx, gy, 3, 1, night ? PAL.grassLightNight : PAL.grassLightDay);
       if ((gx + gy) % 5 === 0) r(targetCtx, gx + 5, gy + 2, 2, 2, night ? PAL.grassDarkNight : PAL.grassDarkDay);
     }
   }
-  drawFlowerCluster(targetCtx, 0, 312, "#f472b6");
-  drawFlowerCluster(targetCtx, 28, 313, "#fb7185");
-  drawFlowerCluster(targetCtx, 536, 312, "#f472b6");
+  drawFlowerCluster(targetCtx, 0, 400, "#f472b6");
+  drawFlowerCluster(targetCtx, 28, 401, "#fb7185");
+  drawFlowerCluster(targetCtx, 536, 400, "#f472b6");
 
   // Paved sidewalk with curb & stone tile joints
-  r(targetCtx, -420, 314, 1500, 14, night ? PAL.sidewalkNight : PAL.sidewalkDay);
-  r(targetCtx, -420, 314, 1500, 2, night ? PAL.sidewalkHiNight : PAL.sidewalkHiDay);
-  r(targetCtx, -420, 326, 1500, 2, night ? PAL.sidewalkEdgeNight : PAL.sidewalkEdgeDay);
-  r(targetCtx, -420, 328, 1500, 1, PAL.outline);
+  r(targetCtx, -420, 402, 1500, 14, night ? PAL.sidewalkNight : PAL.sidewalkDay);
+  r(targetCtx, -420, 402, 1500, 2, night ? PAL.sidewalkHiNight : PAL.sidewalkHiDay);
+  r(targetCtx, -420, 414, 1500, 2, night ? PAL.sidewalkEdgeNight : PAL.sidewalkEdgeDay);
+  r(targetCtx, -420, 416, 1500, 1, PAL.outline);
   for (let sx = -100; sx < 640; sx += 18) {
-    r(targetCtx, sx, 316, 1, 10, night ? PAL.sidewalkEdgeNight : PAL.sidewalkEdgeDay);
+    r(targetCtx, sx, 404, 1, 10, night ? PAL.sidewalkEdgeNight : PAL.sidewalkEdgeDay);
   }
 
   // Asphalt road with subtle speckles & lane markings
-  r(targetCtx, -420, 329, 1500, 26, PAL.roadMain);
-  r(targetCtx, -420, 329, 1500, 2, PAL.roadDark);
-  r(targetCtx, -420, 353, 1500, 2, PAL.roadDark);
+  r(targetCtx, -420, 417, 1500, 26, PAL.roadMain);
+  r(targetCtx, -420, 417, 1500, 2, PAL.roadDark);
+  r(targetCtx, -420, 441, 1500, 2, PAL.roadDark);
   for (let rx = -80; rx < 640; rx += 17) {
-    r(targetCtx, rx, 334 + (rx % 5), 2, 1, PAL.roadSpeck);
-    r(targetCtx, rx + 7, 346 + (rx % 4), 2, 1, PAL.roadDark);
+    r(targetCtx, rx, 422 + (rx % 5), 2, 1, PAL.roadSpeck);
+    r(targetCtx, rx + 7, 434 + (rx % 4), 2, 1, PAL.roadDark);
   }
   for (let lx = -80; lx < 640; lx += 22) {
-    r(targetCtx, lx, 341, 11, 2, "#f1f5f9");
+    r(targetCtx, lx, 429, 11, 2, "#f1f5f9");
   }
   // Bottom grass verge under road
-  r(targetCtx, -420, 355, 1500, 140, night ? PAL.grassNight : PAL.grassDay);
-  r(targetCtx, -420, 355, 1500, 2, PAL.outline);
+  r(targetCtx, -420, 443, 1500, 160, night ? PAL.grassNight : PAL.grassDay);
+  r(targetCtx, -420, 443, 1500, 2, PAL.outline);
 
   cars.forEach((c) => drawPixelCar(targetCtx, c, night));
 
-  // 4. 2.5D CUTAWAY BUILDING SHELL WITH BRICK & SHINGLE TEXTURE
+  // 4. 2.5D CUTAWAY 4-STORY BUILDING SHELL
   const { left, right, depthW } = BLDG;
   const bTop = 38;
-  const bBottom = 316;
+  const bBottom = 404;
   const bW = right - left;
 
   // Ground shadow under building
@@ -817,8 +834,8 @@ function drawPixelWorld(targetCtx, t, night) {
     r(targetCtx, right + 2, by, depthW - 3, 1, PAL.sideWallDark);
   }
 
-  // Side wall framed windows
-  [64, 160, 256].forEach((wy) => {
+  // Side wall framed windows (4 stories)
+  [64, 154, 250, 344].forEach((wy) => {
     box(targetCtx, right + 3, wy, 7, 24, night ? PAL.cityNearWinNight : PAL.winSkyDay, PAL.outline);
     r(targetCtx, right + 6, wy + 1, 1, 22, PAL.slabMain);
     r(targetCtx, right + 4, wy + 12, 5, 1, PAL.slabMain);
@@ -867,7 +884,6 @@ function drawPixelWorld(targetCtx, t, night) {
   box(targetCtx, 198, bTop - 23, 136, 16, PAL.signBorder, PAL.outline);
   r(targetCtx, 199, bTop - 22, 134, 1, PAL.signHi);
   box(targetCtx, 202, bTop - 20, 128, 10, PAL.signBg, PAL.outline);
-  // Glowing marquee bulbs along border
   for (let bx = 200; bx <= 331; bx += 8) {
     const lit = (Math.floor(t * 3) + Math.floor(bx / 8)) % 2 === 0;
     const bc = lit ? "#fef08a" : "#f59e0b";
@@ -880,25 +896,21 @@ function drawPixelWorld(targetCtx, t, night) {
   targetCtx.fillStyle = PAL.signText;
   targetCtx.fillText("ANTIGRAVITY CORP HQ", 210, bTop - 12.5);
 
-  // 5. COZY INTERIORS (Lt.3, Lt.2, Lt.1)
-  [3, 2].forEach((flNum) => {
+  // 5. COZY INTERIORS (Lt.4, Lt.3, Lt.2)
+  [4, 3, 2].forEach((flNum) => {
     const fl = BLDG.floors[flNum];
     const topY = fl.ceilingY;
     const h = fl.floorY - fl.ceilingY;
 
-    // Cream plaster upper wall + wainscoting
     r(targetCtx, left + 5, topY, bW - 10, 18, night ? PAL.wallNight : PAL.wallDay);
     r(targetCtx, left + 5, topY + 18, bW - 10, 6, night ? PAL.wainscotNight : PAL.wainscotDay);
     r(targetCtx, left + 5, topY + 18, bW - 10, 1, PAL.outlineSoft);
-    // Ceiling shadow AO
     r(targetCtx, left + 5, topY, bW - 10, 3, PAL.ao);
 
-    // Curtained windows per room
     [66, 210, 352].forEach((wx) => {
       drawCurtainedWindow(targetCtx, wx, topY + 3, 94, 14, night);
     });
 
-    // Wood plank floor base
     r(targetCtx, left + 5, topY + 24, bW - 10, h - 24, night ? PAL.woodFloorNightA : PAL.woodFloorA);
     for (let y = topY + 28; y < fl.floorY; y += 5) {
       r(targetCtx, left + 5, y, bW - 10, 1, PAL.woodLine);
@@ -906,7 +918,6 @@ function drawPixelWorld(targetCtx, t, night) {
         r(targetCtx, left + 5, y + 1, bW - 10, 2, night ? PAL.woodFloorNightB : PAL.woodFloorB);
       }
     }
-    // Wall-floor junction AO shadow
     r(targetCtx, left + 5, topY + 24, bW - 10, 2, PAL.ao);
 
     if (night) {
@@ -938,24 +949,24 @@ function drawPixelWorld(targetCtx, t, night) {
     r(targetCtx, lx - 5, fl1.ceilingY + 8, 11, 6, "rgba(254, 240, 138, 0.14)");
   }
 
-  // Distinct Room Floor Zones / Woven Rugs (Lt.3 & Lt.2)
+  // Distinct Room Floor Zones / Woven Rugs (Lt.4, Lt.3 & Lt.2)
   Object.entries(ROOMS).forEach(([name, rm]) => {
     if (!rm.floorTint) return;
     targetCtx.save();
     targetCtx.globalAlpha = night ? 0.25 : 0.42;
     r(targetCtx, rm.x + 2, rm.y + 22, rm.w - 4, rm.h - 24, rm.floorTint);
     targetCtx.restore();
-    // Subtle woven rug border
     r(targetCtx, rm.x + 3, rm.y + 23, rm.w - 6, 1, "rgba(255,255,255,0.18)");
   });
 
-  // Wooden Room Dividers + Exposed Knee-Braces
+  // Wooden Room Dividers + Exposed Knee-Braces (Lt.4, Lt.3, Lt.2)
   [185, 327].forEach((px) => {
-    [3, 2].forEach((f) => {
-      const cy = BLDG.floors[f].ceilingY;
-      box(targetCtx, px - 1, cy, 4, 86, PAL.slabMain, PAL.outline);
-      r(targetCtx, px, cy + 1, 1, 84, PAL.slabTop);
-      // Diagonal knee-braces left & right of pillar
+    [4, 3, 2].forEach((f) => {
+      const fl = BLDG.floors[f];
+      const cy = fl.ceilingY;
+      const dh = fl.floorY - cy;
+      box(targetCtx, px - 1, cy, 4, dh, PAL.slabMain, PAL.outline);
+      r(targetCtx, px, cy + 1, 1, dh - 2, PAL.slabTop);
       for (let d = 0; d < 6; d++) {
         r(targetCtx, px - 2 - d, cy + 6 - d, 2, 2, PAL.slabMain);
         r(targetCtx, px + 3 + d, cy + 6 - d, 2, 2, PAL.slabMain);
@@ -963,41 +974,37 @@ function drawPixelWorld(targetCtx, t, night) {
     });
   });
 
-  // 6. VERTICAL ELEVATOR SHAFT + METALLIC SLIDING DOORS
-  box(targetCtx, BLDG.elevLeft, 48, BLDG.elevW, 268, PAL.elevShaft, PAL.outline);
-  r(targetCtx, BLDG.elevLeft + 3, 50, 1, 264, PAL.elevRail);
-  r(targetCtx, BLDG.elevLeft + BLDG.elevW - 4, 50, 1, 264, PAL.elevRail);
-  // Elevator cables
+  // 6. VERTICAL ELEVATOR SHAFT + METALLIC SLIDING DOORS (4 Stories)
+  box(targetCtx, BLDG.elevLeft, 48, BLDG.elevW, 356, PAL.elevShaft, PAL.outline);
+  r(targetCtx, BLDG.elevLeft + 3, 50, 1, 352, PAL.elevRail);
+  r(targetCtx, BLDG.elevLeft + BLDG.elevW - 4, 50, 1, 352, PAL.elevRail);
   r(targetCtx, BLDG.elevLeft + 9, 50, 1, Math.max(2, Math.round(elevatorCab.y - 70)), "#6b7280");
   r(targetCtx, BLDG.elevLeft + 12, 50, 1, Math.max(2, Math.round(elevatorCab.y - 70)), "#6b7280");
 
-  // Moving elevator cab
   const cabTop = Math.round(elevatorCab.y - 20);
   box(targetCtx, BLDG.elevLeft + 3, cabTop, BLDG.elevW - 6, 18, PAL.elevCab, PAL.outline);
   r(targetCtx, BLDG.elevLeft + 5, cabTop + 2, BLDG.elevW - 10, 14, PAL.elevInner);
 
-  [3, 2, 1].forEach((f) => {
+  [4, 3, 2, 1].forEach((f) => {
     const fy = BLDG.floors[f].floorY - 22;
     const doorOpen = elevDoorOpen[f] || 0;
     const halfW = (BLDG.elevW - 6) * 0.5;
     const panelW = Math.max(1, Math.round(halfW * (1 - doorOpen * 0.85)));
     box(targetCtx, BLDG.elevLeft + 2, fy, BLDG.elevW - 4, 21, PAL.elevFrame, PAL.outline);
-    // Left & right metallic doors
     r(targetCtx, BLDG.elevLeft + 3, fy + 3, panelW, 17, PAL.elevDoor);
     r(targetCtx, BLDG.elevLeft + 4, fy + 4, Math.max(1, panelW - 2), 15, PAL.elevDoorHi);
     r(targetCtx, BLDG.elevLeft + BLDG.elevW - 3 - panelW, fy + 3, panelW, 17, PAL.elevDoor);
     r(targetCtx, BLDG.elevLeft + BLDG.elevW - 2 - panelW, fy + 4, Math.max(1, panelW - 2), 15, PAL.elevDoorDark);
-    // Floor indicator light
     const cabHere = Math.abs(elevatorCab.y - BLDG.floors[f].hallY) < 10;
     r(targetCtx, BLDG.elevLeft + 9, fy + 1, 4, 1, cabHere ? "#22c55e" : "#fbbf24");
   });
 
-  // Floor Slabs with Wooden Truss Pattern
-  [BLDG.floors[3].floorY, BLDG.floors[2].floorY, BLDG.floors[1].floorY].forEach((sy) => {
+  // Floor Slabs with Wooden Truss Pattern (4 Floors)
+  [4, 3, 2, 1].forEach((f) => {
+    const sy = BLDG.floors[f].floorY;
     box(targetCtx, left, sy, bW, 10, PAL.slabMain, PAL.outline);
     r(targetCtx, left + 1, sy + 1, bW - 2, 2, PAL.slabTop);
     r(targetCtx, left + 1, sy + 7, bW - 2, 2, PAL.slabBot);
-    // Subtle diagonal truss marks inside slab
     for (let tx = left + 10; tx < right - 12; tx += 16) {
       r(targetCtx, tx, sy + 4, 2, 1, PAL.trussDark);
       r(targetCtx, tx + 2, sy + 5, 2, 1, PAL.trussDark);
@@ -1014,8 +1021,8 @@ function drawPixelWorld(targetCtx, t, night) {
     r(targetCtx, right - 4, by, 3, 1, PAL.outline);
   }
 
-  // Wooden Floor Plaques on Left Wall (LT.3, LT.2, LT.1)
-  [3, 2, 1].forEach((f) => {
+  // Wooden Floor Plaques on Left Wall (LT.4, LT.3, LT.2, LT.1)
+  [4, 3, 2, 1].forEach((f) => {
     const fl = BLDG.floors[f];
     const py = fl.ceilingY + 26;
     r(targetCtx, left - 2, py + 4, 3, 2, PAL.outline);
@@ -1026,222 +1033,285 @@ function drawPixelWorld(targetCtx, t, night) {
     targetCtx.fillText(fl.label, left - 19, py + 8);
   });
 
-  // 7. DISTINCT PER-ROOM FURNITURE & PROPS (36 Base Desks + 5 CEO Subagent Pods)
+  // 7. DISTINCT PER-ROOM FURNITURE & CHAIRS (48 Working Desks + 35 Break Seats)
+
+  // --- LT.4 LEFT: POS SUBAGENT & QA (6 Dedicated Subagent Desks) ---
+  drawBookshelf(targetCtx, 50, 62);
+  box(targetCtx, 164, 58, 12, 18, "#334155", PAL.outline);
+  r(targetCtx, 166, 61, 8, 3, "#38bdf8");
+  r(targetCtx, 166, 66, 8, 3, "#22c55e");
+  [72, 114, 156].forEach((dx, i) => {
+    drawMiniDesk(targetCtx, night, dx, 94, "#0284c7", t, i + 1);
+    drawMiniDesk(targetCtx, night, dx, 113, "#38bdf8", t, i + 4);
+  });
+
+  // --- LT.4 CENTER: RUANG RAPAT & KOLABORASI (6 Work / Conference Desks) ---
+  box(targetCtx, 222, 54, 68, 13, "#fffdf8", PAL.outline);
+  r(targetCtx, 226, 58, 22, 2, "#7c3aed");
+  r(targetCtx, 226, 62, 34, 1, "#94a3b8");
+  r(targetCtx, 266, 58, 18, 5, "#a78bfa");
+  [214, 257, 300].forEach((dx, i) => {
+    drawMiniDesk(targetCtx, night, dx, 94, "#7c3aed", t, i + 8);
+    drawMiniDesk(targetCtx, night, dx, 113, "#a78bfa", t, i + 11);
+  });
+
+  // --- LT.4 RIGHT: RUANG BACA VIP (6 Real Lounge Armchairs + Bookshelves) ---
+  drawBookshelf(targetCtx, 338, 60);
+  drawBookshelf(targetCtx, 444, 60);
+  drawIndoorPotPlant(targetCtx, 398, 72, false);
+  [358, 398, 438].forEach((ax, i) => {
+    [94, 113].forEach((ay, row) => {
+      const col = (i + row) % 2 === 0 ? "#059669" : "#0d9488";
+      const hi = (i + row) % 2 === 0 ? "#34d399" : "#2dd4bf";
+      r(targetCtx, ax - 7, ay + 6, 14, 2, PAL.ao);
+      box(targetCtx, ax - 7, ay - 3, 14, 10, col, PAL.outline);
+      r(targetCtx, ax - 5, ay - 2, 10, 3, hi);
+    });
+  });
 
   // --- LT.3 LEFT: DIVISI ENGINEERING ---
-  drawBookshelf(targetCtx, 50, 66);
-  r(targetCtx, 164, 80, 12, 2, PAL.ao);
-  box(targetCtx, 164, 60, 12, 20, "#334155", PAL.outline);
-  r(targetCtx, 166, 62, 8, 3, "#1e293b");
-  r(targetCtx, 166, 67, 8, 3, "#1e293b");
-  r(targetCtx, 166, 72, 8, 3, "#1e293b");
-  r(targetCtx, 167, 63, 2, 1, Math.floor(t * 4) % 2 === 0 ? "#22c55e" : "#14532d");
-  r(targetCtx, 171, 68, 2, 1, Math.floor(t * 3) % 2 === 1 ? "#38bdf8" : "#0c4a6e");
-  r(targetCtx, 167, 73, 2, 1, "#f59e0b");
-  drawCozyDesk(targetCtx, night, 114, 80, "#3b82f6", t, 1, true);
+  drawBookshelf(targetCtx, 50, 154);
+  r(targetCtx, 164, 168, 12, 2, PAL.ao);
+  box(targetCtx, 164, 148, 12, 20, "#334155", PAL.outline);
+  r(targetCtx, 166, 150, 8, 3, "#1e293b");
+  r(targetCtx, 166, 155, 8, 3, "#1e293b");
+  r(targetCtx, 166, 160, 8, 3, "#1e293b");
+  r(targetCtx, 167, 151, 2, 1, Math.floor(t * 4) % 2 === 0 ? "#22c55e" : "#14532d");
+  r(targetCtx, 171, 156, 2, 1, Math.floor(t * 3) % 2 === 1 ? "#38bdf8" : "#0c4a6e");
+  r(targetCtx, 167, 161, 2, 1, "#f59e0b");
+  drawCozyDesk(targetCtx, night, 114, 168, "#3b82f6", t, 1, true);
   [72, 114, 156].forEach((dx, i) => {
-    drawMiniDesk(targetCtx, night, dx, 101, "#3b82f6", t, i + 1);
-    drawMiniDesk(targetCtx, night, dx, 120, "#60a5fa", t, i + 4);
+    drawMiniDesk(targetCtx, night, dx, 189, "#3b82f6", t, i + 1);
+    drawMiniDesk(targetCtx, night, dx, 208, "#60a5fa", t, i + 4);
   });
 
   // --- LT.3 CENTER: RUANG CEO ---
-  box(targetCtx, 222, 55, 68, 15, "#fffdf8", PAL.outline);
-  r(targetCtx, 226, 64, 5, 4, "#3b82f6");
-  r(targetCtx, 232, 61, 5, 7, "#6366f1");
-  r(targetCtx, 238, 59, 5, 9, "#ec4899");
-  r(targetCtx, 250, 60, 9, 7, "#fde047");
-  r(targetCtx, 254, 60, 5, 4, "#22c55e");
-  r(targetCtx, 266, 59, 16, 1, "#94a3b8");
-  r(targetCtx, 266, 62, 12, 1, "#94a3b8");
-  r(targetCtx, 266, 65, 14, 1, "#94a3b8");
-  box(targetCtx, 306, 68, 9, 10, PAL.slabMain, PAL.outline);
-  r(targetCtx, 308, 63, 5, 4, "#f59e0b");
-  r(targetCtx, 309, 64, 3, 2, "#fef08a");
-  r(targetCtx, 309, 67, 3, 1, PAL.outline);
-  drawIndoorPotPlant(targetCtx, 195, 86, false);
-  drawCozyDesk(targetCtx, night, 257, 82, "#6366f1", t, 0, true);
-  [[216, 103], [298, 103], [216, 121], [257, 121], [298, 121]].forEach(([dx, dy], i) => {
-    drawMiniDesk(targetCtx, night, dx, dy, "#818cf8", t, i + 2);
+  box(targetCtx, 222, 143, 68, 15, "#fffdf8", PAL.outline);
+  r(targetCtx, 226, 152, 5, 4, "#3b82f6");
+  r(targetCtx, 232, 149, 5, 7, "#6366f1");
+  r(targetCtx, 238, 147, 5, 9, "#ec4899");
+  r(targetCtx, 250, 148, 9, 7, "#fde047");
+  r(targetCtx, 254, 148, 5, 4, "#22c55e");
+  r(targetCtx, 266, 147, 16, 1, "#94a3b8");
+  r(targetCtx, 266, 150, 12, 1, "#94a3b8");
+  r(targetCtx, 266, 153, 14, 1, "#94a3b8");
+  box(targetCtx, 306, 156, 9, 10, PAL.slabMain, PAL.outline);
+  r(targetCtx, 308, 151, 5, 4, "#f59e0b");
+  r(targetCtx, 309, 152, 3, 2, "#fef08a");
+  r(targetCtx, 309, 155, 3, 1, PAL.outline);
+  drawIndoorPotPlant(targetCtx, 195, 174, false);
+  drawCozyDesk(targetCtx, night, 257, 170, "#6366f1", t, 0, true);
+  // 2 Executive Guest Armchairs + Coffee Table
+  [212, 302].forEach((ax) => {
+    r(targetCtx, ax - 7, 209, 14, 2, PAL.ao);
+    box(targetCtx, ax - 7, 200, 14, 9, "#4f46e5", PAL.outline);
+    r(targetCtx, ax - 5, 201, 10, 3, "#818cf8");
   });
+  box(targetCtx, 244, 201, 26, 8, PAL.deskFront, PAL.outline);
+  r(targetCtx, 245, 202, 24, 3, PAL.deskTop);
 
   // --- LT.3 RIGHT: STUDIO DESAIN ---
-  r(targetCtx, 338, 84, 14, 3, PAL.ao);
-  box(targetCtx, 338, 75, 14, 10, "#9333ea", PAL.outline);
-  r(targetCtx, 340, 76, 9, 3, "#c084fc");
-  r(targetCtx, 442, 85, 12, 2, PAL.ao);
-  box(targetCtx, 441, 72, 13, 10, "#cbd5e1", PAL.outline);
-  r(targetCtx, 443, 74, 9, 6, "#1e293b");
-  r(targetCtx, 445, 76, 4, 2, "#ec4899");
-  r(targetCtx, 444, 82, 2, 4, PAL.outline);
-  r(targetCtx, 450, 82, 2, 4, PAL.outline);
-  drawIndoorPotPlant(targetCtx, 456, 94, true);
-  drawCozyDesk(targetCtx, night, 398, 80, "#ec4899", t, 2, true);
+  r(targetCtx, 338, 172, 14, 3, PAL.ao);
+  box(targetCtx, 338, 163, 14, 10, "#9333ea", PAL.outline);
+  r(targetCtx, 340, 164, 9, 3, "#c084fc");
+  r(targetCtx, 442, 173, 12, 2, PAL.ao);
+  box(targetCtx, 441, 160, 13, 10, "#cbd5e1", PAL.outline);
+  r(targetCtx, 443, 162, 9, 6, "#1e293b");
+  r(targetCtx, 445, 164, 4, 2, "#ec4899");
+  r(targetCtx, 444, 170, 2, 4, PAL.outline);
+  r(targetCtx, 450, 170, 2, 4, PAL.outline);
+  drawIndoorPotPlant(targetCtx, 456, 182, true);
+  drawCozyDesk(targetCtx, night, 398, 168, "#ec4899", t, 2, true);
   [358, 398, 438].forEach((dx, i) => {
-    drawMiniDesk(targetCtx, night, dx, 101, "#ec4899", t, i + 7);
-    drawMiniDesk(targetCtx, night, dx, 120, "#f472b6", t, i + 10);
+    drawMiniDesk(targetCtx, night, dx, 189, "#ec4899", t, i + 7);
+    drawMiniDesk(targetCtx, night, dx, 208, "#f472b6", t, i + 10);
   });
 
   // --- LT.2 LEFT: LAB RISET ---
-  drawBookshelf(targetCtx, 50, 162);
-  box(targetCtx, 70, 174, 16, 8, "#e2e8f0", PAL.outline);
-  r(targetCtx, 73, 170, 2, 4, "#22c55e");
-  r(targetCtx, 76, 169, 2, 5, "#38bdf8");
-  r(targetCtx, 79, 171, 2, 3, "#f472b6");
-  r(targetCtx, 158, 165, 3, 6, "#334155");
-  r(targetCtx, 156, 170, 7, 2, PAL.outline);
-  r(targetCtx, 157, 164, 4, 2, "#94a3b8");
-  drawCozyDesk(targetCtx, night, 114, 176, "#0891b2", t, 3, true);
+  drawBookshelf(targetCtx, 50, 250);
+  box(targetCtx, 70, 262, 16, 8, "#e2e8f0", PAL.outline);
+  r(targetCtx, 73, 258, 2, 4, "#22c55e");
+  r(targetCtx, 76, 257, 2, 5, "#38bdf8");
+  r(targetCtx, 79, 259, 2, 3, "#f472b6");
+  r(targetCtx, 158, 253, 3, 6, "#334155");
+  r(targetCtx, 156, 258, 7, 2, PAL.outline);
+  r(targetCtx, 157, 252, 4, 2, "#94a3b8");
+  drawCozyDesk(targetCtx, night, 114, 264, "#0891b2", t, 3, true);
   [72, 114, 156].forEach((dx, i) => {
-    drawMiniDesk(targetCtx, night, dx, 197, "#0891b2", t, i + 13);
-    drawMiniDesk(targetCtx, night, dx, 216, "#22d3ee", t, i + 16);
+    drawMiniDesk(targetCtx, night, dx, 285, "#0891b2", t, i + 13);
+    drawMiniDesk(targetCtx, night, dx, 304, "#22d3ee", t, i + 16);
   });
 
   // --- LT.2 CENTER: STUDIO KONTEN ---
-  r(targetCtx, 194, 160, 126, 10, "#4a434a");
+  r(targetCtx, 194, 248, 126, 10, "#4a434a");
   for (let ax = 196; ax < 318; ax += 6) {
-    r(targetCtx, ax, 161, 4, 8, "#5c535c");
+    r(targetCtx, ax, 249, 4, 8, "#5c535c");
   }
-  r(targetCtx, 203, 179, 1, 9, PAL.outline);
-  r(targetCtx, 201, 181, 1, 7, PAL.outline);
-  r(targetCtx, 205, 181, 1, 7, PAL.outline);
-  box(targetCtx, 198, 173, 10, 6, "#334155", PAL.outline);
-  r(targetCtx, 208, 174, 3, 4, "#1e293b");
-  r(targetCtx, 200, 174, 2, 2, "#ef4444");
-  r(targetCtx, 308, 172, 2, 16, PAL.outline);
-  box(targetCtx, 304, 162, 10, 10, "#fef08a", PAL.outline);
-  box(targetCtx, 306, 164, 6, 6, night ? PAL.wallNight : PAL.wallDay, PAL.outline);
-  drawIndoorPotPlant(targetCtx, 194, 192, false);
-  drawCozyDesk(targetCtx, night, 257, 176, "#d97706", t, 5, true);
+  r(targetCtx, 203, 267, 1, 9, PAL.outline);
+  r(targetCtx, 201, 269, 1, 7, PAL.outline);
+  r(targetCtx, 205, 269, 1, 7, PAL.outline);
+  box(targetCtx, 198, 261, 10, 6, "#334155", PAL.outline);
+  r(targetCtx, 208, 262, 3, 4, "#1e293b");
+  r(targetCtx, 200, 262, 2, 2, "#ef4444");
+  r(targetCtx, 308, 260, 2, 16, PAL.outline);
+  box(targetCtx, 304, 250, 10, 10, "#fef08a", PAL.outline);
+  box(targetCtx, 306, 252, 6, 6, night ? PAL.wallNight : PAL.wallDay, PAL.outline);
+  drawIndoorPotPlant(targetCtx, 194, 280, false);
+  drawCozyDesk(targetCtx, night, 257, 264, "#d97706", t, 5, true);
   [216, 257, 298].forEach((dx, i) => {
-    drawMiniDesk(targetCtx, night, dx, 197, "#d97706", t, i + 19);
-    drawMiniDesk(targetCtx, night, dx, 216, "#fbbf24", t, i + 22);
+    drawMiniDesk(targetCtx, night, dx, 285, "#d97706", t, i + 19);
+    drawMiniDesk(targetCtx, night, dx, 304, "#fbbf24", t, i + 22);
   });
 
   // --- LT.2 RIGHT: DIVISI OPERASIONAL ---
-  r(targetCtx, 440, 177, 14, 2, PAL.ao);
-  box(targetCtx, 440, 158, 14, 19, "#94a3b8", PAL.outline);
-  r(targetCtx, 442, 161, 10, 4, "#cbd5e1");
-  r(targetCtx, 442, 167, 10, 4, "#cbd5e1");
-  r(targetCtx, 442, 173, 10, 3, "#cbd5e1");
-  r(targetCtx, 446, 162, 2, 1, PAL.outline);
-  r(targetCtx, 446, 168, 2, 1, PAL.outline);
-  box(targetCtx, 440, 180, 15, 10, "#e2e8f0", PAL.outline);
-  r(targetCtx, 442, 182, 11, 3, "#64748b");
-  r(targetCtx, 451, 187, 2, 2, "#22c55e");
-  drawIndoorPotPlant(targetCtx, 340, 192, false);
-  drawCozyDesk(targetCtx, night, 398, 176, "#059669", t, 6, true);
+  r(targetCtx, 440, 265, 14, 2, PAL.ao);
+  box(targetCtx, 440, 246, 14, 19, "#94a3b8", PAL.outline);
+  r(targetCtx, 442, 249, 10, 4, "#cbd5e1");
+  r(targetCtx, 442, 255, 10, 4, "#cbd5e1");
+  r(targetCtx, 442, 261, 10, 3, "#cbd5e1");
+  r(targetCtx, 446, 250, 2, 1, PAL.outline);
+  r(targetCtx, 446, 256, 2, 1, PAL.outline);
+  box(targetCtx, 440, 268, 15, 10, "#e2e8f0", PAL.outline);
+  r(targetCtx, 442, 270, 11, 3, "#64748b");
+  r(targetCtx, 451, 275, 2, 2, "#22c55e");
+  drawIndoorPotPlant(targetCtx, 340, 280, false);
+  drawCozyDesk(targetCtx, night, 398, 264, "#059669", t, 6, true);
   [358, 398, 438].forEach((dx, i) => {
-    drawMiniDesk(targetCtx, night, dx, 197, "#059669", t, i + 25);
-    drawMiniDesk(targetCtx, night, dx, 216, "#34d399", t, i + 28);
+    drawMiniDesk(targetCtx, night, dx, 285, "#059669", t, i + 25);
+    drawMiniDesk(targetCtx, night, dx, 304, "#34d399", t, i + 28);
   });
 
-  // --- LT.1: PANTRY & LOUNGE ---
-  // Reception Counter (left)
-  r(targetCtx, 54, 286, 30, 3, PAL.ao);
-  box(targetCtx, 54, 276, 30, 10, PAL.deskFront, PAL.outline);
-  r(targetCtx, 55, 277, 28, 3, PAL.deskTop);
-  box(targetCtx, 64, 270, 9, 6, "#38bdf8", PAL.outline);
+  // --- LT.1: PANTRY & LOUNGE (All Seats Physical Chairs / Stools / Sofas) ---
+  // Reception Counter + Reception Stool (left)
+  r(targetCtx, 54, 374, 30, 3, PAL.ao);
+  box(targetCtx, 54, 364, 30, 10, PAL.deskFront, PAL.outline);
+  r(targetCtx, 55, 365, 28, 3, PAL.deskTop);
+  box(targetCtx, 64, 358, 9, 6, "#38bdf8", PAL.outline);
+  r(targetCtx, 68, 376, 2, 4, PAL.outline);
+  box(targetCtx, 64, 372, 8, 4, "#c44b47", PAL.outline);
 
   // Double Glass Entrance Doors
-  box(targetCtx, 98, 256, 28, 22, "#bae6fd", PAL.outline);
-  r(targetCtx, 111, 257, 2, 20, PAL.outline);
-  r(targetCtx, 100, 258, 9, 4, "#e0f2fe");
-  r(targetCtx, 115, 258, 9, 4, "#e0f2fe");
-  r(targetCtx, 109, 267, 1, 3, PAL.outline);
-  r(targetCtx, 114, 267, 1, 3, PAL.outline);
+  box(targetCtx, 98, 344, 28, 22, "#bae6fd", PAL.outline);
+  r(targetCtx, 111, 345, 2, 20, PAL.outline);
+  r(targetCtx, 100, 346, 9, 4, "#e0f2fe");
+  r(targetCtx, 115, 346, 9, 4, "#e0f2fe");
+  r(targetCtx, 109, 355, 1, 3, PAL.outline);
+  r(targetCtx, 114, 355, 1, 3, PAL.outline);
 
-  // Vending Machine
-  r(targetCtx, 154, 276, 13, 2, PAL.ao);
-  box(targetCtx, 154, 255, 13, 21, "#475569", PAL.outline);
-  r(targetCtx, 156, 257, 9, 12, "#1e293b");
-  r(targetCtx, 157, 258, 2, 2, "#ef4444");
-  r(targetCtx, 160, 258, 2, 2, "#22c55e");
-  r(targetCtx, 163, 258, 2, 2, "#38bdf8");
-  r(targetCtx, 157, 262, 2, 2, "#f59e0b");
-  r(targetCtx, 160, 262, 2, 2, "#ec4899");
-  r(targetCtx, 163, 262, 2, 2, "#fde047");
-  r(targetCtx, 156, 271, 9, 3, "#0f172a");
-
-  // Long Coffee Bar Counter (center-left)
-  r(targetCtx, 182, 282, 102, 3, PAL.ao);
-  box(targetCtx, 182, 272, 102, 11, PAL.deskFront, PAL.outline);
-  r(targetCtx, 183, 273, 100, 3, PAL.deskTop);
-  // Espresso Machine + Steam
-  box(targetCtx, 218, 264, 14, 9, "#64748b", PAL.outline);
-  r(targetCtx, 221, 268, 8, 3, "#1e293b");
-  r(targetCtx, 224, 269, 2, 2, "#f59e0b");
-  const steamY = 261 - (Math.floor(t * 4) % 4);
-  r(targetCtx, 224, steamY, 2, 2, "rgba(255,255,255,0.8)");
-  // Pastry display case & syrup bottles
-  box(targetCtx, 188, 266, 16, 7, "#e0f2fe", PAL.outline);
-  r(targetCtx, 190, 270, 3, 2, "#d97706");
-  r(targetCtx, 195, 270, 3, 2, "#f59e0b");
-  r(targetCtx, 200, 270, 3, 2, "#ec4899");
-  box(targetCtx, 244, 266, 12, 7, "#f8fafc", PAL.outline);
-  r(targetCtx, 246, 268, 2, 4, "#22c55e");
-  r(targetCtx, 250, 268, 2, 4, "#f59e0b");
-  // 5 Bar stools
-  [196, 214, 232, 250, 268].forEach((sx) => {
-    r(targetCtx, sx, 285, 2, 4, PAL.outline);
-    box(targetCtx, sx - 2, 282, 6, 3, "#c44b47", PAL.outline);
+  // Left Bistro Coffee Table & 3 Chairs (136, 158, 174)
+  box(targetCtx, 142, 364, 22, 7, PAL.deskFront, PAL.outline);
+  r(targetCtx, 143, 365, 20, 2, PAL.deskTop);
+  [136, 158, 174].forEach((cx) => {
+    r(targetCtx, cx, 376, 2, 4, PAL.outline);
+    box(targetCtx, cx - 3, 370, 7, 5, "#d97706", PAL.outline);
   });
 
-  // Cozy Lounge Sofas & Reading Corner (center)
-  r(targetCtx, 194, 304, 62, 3, PAL.ao);
-  box(targetCtx, 194, 294, 62, 10, PAL.sofaMain, PAL.outline);
-  box(targetCtx, 194, 292, 62, 4, PAL.sofaBack, PAL.outline);
-  r(targetCtx, 196, 296, 12, 3, PAL.sofaHi);
-  r(targetCtx, 218, 296, 12, 3, PAL.sofaHi);
-  r(targetCtx, 240, 296, 12, 3, PAL.sofaHi);
-  // Loveseat sofa
-  r(targetCtx, 264, 304, 34, 3, PAL.ao);
-  box(targetCtx, 264, 294, 34, 10, PAL.sofaMain, PAL.outline);
-  box(targetCtx, 264, 292, 34, 4, PAL.sofaBack, PAL.outline);
-  r(targetCtx, 267, 296, 10, 3, PAL.sofaHi);
-  r(targetCtx, 284, 296, 10, 3, PAL.sofaHi);
-  box(targetCtx, 304, 296, 12, 8, "#8b5cf6", PAL.outline);
+  // Vending Machine (top left of pantry)
+  r(targetCtx, 134, 357, 13, 2, PAL.ao);
+  box(targetCtx, 134, 337, 13, 20, "#475569", PAL.outline);
+  r(targetCtx, 136, 339, 9, 11, "#1e293b");
+  r(targetCtx, 137, 340, 2, 2, "#ef4444");
+  r(targetCtx, 140, 340, 2, 2, "#22c55e");
+  r(targetCtx, 143, 340, 2, 2, "#38bdf8");
+
+  // Long Coffee Bar Counter (center-left)
+  r(targetCtx, 182, 370, 102, 3, PAL.ao);
+  box(targetCtx, 182, 360, 102, 11, PAL.deskFront, PAL.outline);
+  r(targetCtx, 183, 361, 100, 3, PAL.deskTop);
+  box(targetCtx, 218, 352, 14, 9, "#64748b", PAL.outline);
+  r(targetCtx, 221, 356, 8, 3, "#1e293b");
+  r(targetCtx, 224, 357, 2, 2, "#f59e0b");
+  const steamY = 349 - (Math.floor(t * 4) % 4);
+  r(targetCtx, 224, steamY, 2, 2, "rgba(255,255,255,0.8)");
+  box(targetCtx, 188, 354, 16, 7, "#e0f2fe", PAL.outline);
+  r(targetCtx, 190, 358, 3, 2, "#d97706");
+  r(targetCtx, 195, 358, 3, 2, "#f59e0b");
+  box(targetCtx, 244, 354, 12, 7, "#f8fafc", PAL.outline);
+  r(targetCtx, 246, 356, 2, 4, "#22c55e");
+  r(targetCtx, 250, 356, 2, 4, "#f59e0b");
+  // 5 Main Bar Stools
+  [196, 214, 232, 250, 268].forEach((sx) => {
+    r(targetCtx, sx, 375, 2, 4, PAL.outline);
+    box(targetCtx, sx - 2, 371, 6, 4, "#c44b47", PAL.outline);
+  });
+
+  // Right Bistro Cafe Tables & 3 Chairs (296, 318, 340)
+  box(targetCtx, 300, 364, 32, 7, PAL.deskFront, PAL.outline);
+  r(targetCtx, 301, 365, 30, 2, PAL.deskTop);
+  [296, 318, 340].forEach((cx) => {
+    r(targetCtx, cx, 376, 2, 4, PAL.outline);
+    box(targetCtx, cx - 3, 370, 7, 5, "#d97706", PAL.outline);
+  });
 
   // Water dispenser
-  box(targetCtx, 326, 267, 8, 14, "#e2e8f0", PAL.outline);
-  box(targetCtx, 327, 261, 6, 6, "#38bdf8", PAL.outline);
+  box(targetCtx, 346, 355, 8, 14, "#e2e8f0", PAL.outline);
+  box(targetCtx, 347, 349, 6, 6, "#38bdf8", PAL.outline);
+
+  // Left Lounge Reading Armchairs (56, 78, 148, 172)
+  [56, 78, 148, 172].forEach((ax, i) => {
+    r(targetCtx, ax - 7, 394, 14, 2, PAL.ao);
+    box(targetCtx, ax - 7, 384, 14, 10, i < 2 ? "#0d9488" : "#8b5cf6", PAL.outline);
+    r(targetCtx, ax - 5, 385, 10, 3, i < 2 ? "#2dd4bf" : "#a78bfa");
+  });
+
+  // Cozy Lounge Sofas (6 seats: 206, 224, 242 & 268, 286, 304)
+  r(targetCtx, 196, 394, 58, 3, PAL.ao);
+  box(targetCtx, 196, 384, 58, 10, PAL.sofaMain, PAL.outline);
+  box(targetCtx, 196, 382, 58, 4, PAL.sofaBack, PAL.outline);
+  r(targetCtx, 199, 386, 12, 3, PAL.sofaHi);
+  r(targetCtx, 219, 386, 12, 3, PAL.sofaHi);
+  r(targetCtx, 239, 386, 12, 3, PAL.sofaHi);
+
+  r(targetCtx, 260, 394, 56, 3, PAL.ao);
+  box(targetCtx, 260, 384, 56, 10, PAL.sofaMain, PAL.outline);
+  box(targetCtx, 260, 382, 56, 4, PAL.sofaBack, PAL.outline);
+  r(targetCtx, 263, 386, 12, 3, PAL.sofaHi);
+  r(targetCtx, 282, 386, 12, 3, PAL.sofaHi);
+  r(targetCtx, 301, 386, 12, 3, PAL.sofaHi);
 
   // PS5 / Single Co-op TV Lounge Corner (right, 1 PS5 for 2 players)
-  drawIndoorPotPlant(targetCtx, 354, 304, true);
-  box(targetCtx, 374, 254, 58, 21, "#1e1b4b", PAL.outline);
-  r(targetCtx, 376, 256, 54, 17, "#1e293b");
-  r(targetCtx, 379, 258, 14, 2, "#22c55e");
-  r(targetCtx, 413, 258, 14, 2, "#ef4444");
-  const p1y = 264 + Math.round(Math.sin(t * 5) * 2);
-  const p2y = 264 + Math.round(Math.cos(t * 4.5) * 2);
+  drawIndoorPotPlant(targetCtx, 354, 394, true);
+  box(targetCtx, 374, 342, 58, 21, "#1e1b4b", PAL.outline);
+  r(targetCtx, 376, 344, 54, 17, "#1e293b");
+  r(targetCtx, 379, 346, 14, 2, "#22c55e");
+  r(targetCtx, 413, 346, 14, 2, "#ef4444");
+  const p1y = 352 + Math.round(Math.sin(t * 5) * 2);
+  const p2y = 352 + Math.round(Math.cos(t * 4.5) * 2);
   r(targetCtx, 386, p1y, 4, 5, "#38bdf8");
   r(targetCtx, 416, p2y, 4, 5, "#f472b6");
-  r(targetCtx, 401 + Math.round(Math.sin(t * 7) * 8), 265, 2, 2, "#fde047");
-  // Single Media Console & 1 PS5 Unit
-  box(targetCtx, 370, 276, 66, 7, PAL.slabMain, PAL.outline);
-  r(targetCtx, 371, 277, 64, 2, PAL.slabTop);
-  box(targetCtx, 439, 270, 5, 13, "#f8fafc", PAL.outline);
-  r(targetCtx, 441, 272, 1, 9, "#38bdf8");
-  // 2 Gaming Armchairs (Side by Side)
+  r(targetCtx, 401 + Math.round(Math.sin(t * 7) * 8), 353, 2, 2, "#fde047");
+  box(targetCtx, 370, 364, 66, 7, PAL.slabMain, PAL.outline);
+  r(targetCtx, 371, 365, 64, 2, PAL.slabTop);
+  box(targetCtx, 439, 358, 5, 13, "#f8fafc", PAL.outline);
+  r(targetCtx, 441, 360, 1, 9, "#38bdf8");
   [379, 413].forEach((gx, i) => {
     const bodyCol = i === 0 ? "#2563eb" : "#7c3aed";
     const hiCol = i === 0 ? "#60a5fa" : "#a78bfa";
-    r(targetCtx, gx, 304, 14, 2, PAL.ao);
-    box(targetCtx, gx, 294, 14, 10, bodyCol, PAL.outline);
-    r(targetCtx, gx + 2, 295, 10, 3, hiCol);
+    r(targetCtx, gx, 392, 14, 2, PAL.ao);
+    box(targetCtx, gx, 382, 14, 10, bodyCol, PAL.outline);
+    r(targetCtx, gx + 2, 383, 10, 3, hiCol);
   });
 
   // Front Entrance Steps
-  box(targetCtx, 92, 316, 40, 8, PAL.sidewalkDay, PAL.outline);
-  r(targetCtx, 93, 320, 38, 1, PAL.sidewalkEdgeDay);
+  box(targetCtx, 92, 404, 40, 8, PAL.sidewalkDay, PAL.outline);
+  r(targetCtx, 93, 408, 38, 1, PAL.sidewalkEdgeDay);
+
+  // Outdoor Wooden Park Benches on Sidewalk (seats at 18, 42, 72, 156, 506, 530)
+  [[10, 404, 40], [64, 405, 16], [148, 405, 16], [498, 404, 40]].forEach(([bx, by, bw]) => {
+    box(targetCtx, bx, by, bw, 7, PAL.deskFront, PAL.outline);
+    r(targetCtx, bx + 1, by + 1, bw - 2, 2, PAL.deskTop);
+    r(targetCtx, bx + 2, by + 7, 2, 2, PAL.outline);
+    r(targetCtx, bx + bw - 4, by + 7, 2, 2, PAL.outline);
+  });
 
   // Outdoor Outlined Trees & Vintage Streetlights
-  drawOutlinedTree(targetCtx, 2, 304, 1.15, 0.2, t, night);
-  drawOutlinedTree(targetCtx, 22, 307, 0.85, 1.6, t, night);
-  drawOutlinedTree(targetCtx, 524, 307, 0.85, 2.5, t, night);
-  drawOutlinedTree(targetCtx, 548, 304, 1.15, 3.8, t, night);
+  drawOutlinedTree(targetCtx, 2, 392, 1.15, 0.2, t, night);
+  drawOutlinedTree(targetCtx, 22, 395, 0.85, 1.6, t, night);
+  drawOutlinedTree(targetCtx, 524, 395, 0.85, 2.5, t, night);
+  drawOutlinedTree(targetCtx, 548, 392, 1.15, 3.8, t, night);
 
-  drawStreetLamp(targetCtx, 31, 316, night);
-  drawStreetLamp(targetCtx, 513, 316, night);
+  drawStreetLamp(targetCtx, 31, 404, night);
+  drawStreetLamp(targetCtx, 513, 404, night);
 
   // Crisp Outlined Room Name Plaques (mounted on floor beam so desks stay clear)
   Object.entries(ROOMS).forEach(([name, rm]) => {
@@ -1316,12 +1386,13 @@ function drawPixelCharacter(targetCtx, ch, t) {
   r(targetCtx, x - 5, y + 1, 10, 3, PAL.ao);
 
   const walkFrame = Math.floor(t * 8 + ch.phase) % 4;
+  const isSeated = !ch.isWalking && !ch.meeting;
   const bobY = st === "walking" ? (walkFrame % 2 === 1 ? -1 : 0) : (st === "chatting" ? Math.round(Math.sin(t * 4 + ch.phase) * 0.6) : 0);
-  const seatOffset = (st === "working" || st === "rest" || st === "gaming") ? 2 : 0;
+  const seatOffset = isSeated ? 2 : 0;
   const baseY = y + bobY + seatOffset;
 
-  // Legs with crisp dark outline
-  if (st === "working" || st === "rest" || st === "gaming") {
+  // Legs with crisp dark outline (keep seated legs whenever at a desk or lounge chair!)
+  if (isSeated) {
     box(targetCtx, x - 4, baseY - 5, 4, 5, pants, PAL.outline);
     box(targetCtx, x, baseY - 5, 4, 5, pants, PAL.outline);
   } else if (st === "walking") {
@@ -1500,8 +1571,9 @@ function clearMeeting(ch) {
 }
 
 function floorFromY(y) {
-  if (y < 138) return 3;
-  if (y < 234) return 2;
+  if (y < 133) return 4;
+  if (y < 229) return 3;
+  if (y < 325) return 2;
   return 1;
 }
 
@@ -1569,7 +1641,7 @@ function syncAgents(agents, selectedId = null) {
 
     let pool;
     if (ag.state === "working" || ag.state === "chatting") {
-      pool = [...SUBAGENT_DESK_SLOTS, ...LOUNGE_SPOTS.rest];
+      pool = SUBAGENT_DESK_SLOTS;
     } else if (ag.state === "gaming") {
       pool = [...LOUNGE_SPOTS.gaming, ...LOUNGE_SPOTS.rest];
     } else if (ag.state === "coffee") {
@@ -1580,7 +1652,7 @@ function syncAgents(agents, selectedId = null) {
 
     let chosen = null;
     for (let k = 0; k < pool.length; k++) {
-      const cand = pool[(idx + k) % pool.length];
+      const cand = pool[k];
       if (isSpotFree(cand)) {
         chosen = cand;
         break;
@@ -1589,7 +1661,7 @@ function syncAgents(agents, selectedId = null) {
     if (!chosen) {
       // Dynamic non-overlapping fallback scan in Lt.1 hall if all preset seats are taken
       for (let fx = 56; fx <= 452 && !chosen; fx += 18) {
-        for (const fy of [295, 305, 285]) {
+        for (const fy of [383, 393, 374]) {
           const cand = { x: fx, y: fy, dir: "down", floor: 1 };
           if (isSpotFree(cand)) {
             chosen = cand;
@@ -1689,7 +1761,7 @@ function spawnBeam(fromId, toId, type, label = "") {
     fromId,
     toId,
     x1: src ? src.px : 112,
-    y1: src ? src.py - 12 : 306,
+    y1: src ? src.py - 12 : 394,
     x2: dst.px,
     y2: dst.py - 12,
     col,
@@ -1703,38 +1775,16 @@ function spawnBeam(fromId, toId, type, label = "") {
   }
 
   const tNow = performance.now() / 1000;
-  const anyBusy = [...characterMap.values()].some((c) => Boolean(c.meeting));
-  if (!anyBusy && tNow >= globalNextMeetingAt && (type === "delegate" || type === "reply")) {
-    globalNextMeetingAt = tNow + 6.5;
-    const meetOffset = dst.destX > 257 ? -16 : 16;
-    const meetX = Math.max(54, Math.min(454, dst.destX + meetOffset));
-    const meetY = dst.destY;
-    const meetFloor = floorFromY(meetY);
-    const msgA = (label || (type === "delegate" ? "Tolong cek dan review tugas ini ya!" : "Bos, tugas sudah selesai dicek!")).slice(0, 160);
-    const msgB = type === "delegate"
+  const msgA = (label || (type === "delegate" ? "Tolong cek dan review tugas ini ya!" : "Bos, tugas sudah selesai dicek!")).slice(0, 160);
+  setSocialReaction(src, msgA, type === "delegate" ? "alert" : "star", 3.4, tNow, "chat");
+  pendingReplies.push({
+    at: tNow + 1.5,
+    charId: toId,
+    text: type === "delegate"
       ? REPLY_LINES_DELEGATE[Math.floor(Math.random() * REPLY_LINES_DELEGATE.length)]
-      : REPLY_LINES_DONE[Math.floor(Math.random() * REPLY_LINES_DONE.length)];
-
-    src.meeting = { partnerId: toId, role: "visitor", phase: "approaching", timer: 0, msgA, msgB };
-    dst.meeting = { partnerId: fromId, role: "host", phase: "waiting", timer: 0, msgA, msgB };
-    src.waypoints = computeWaypoints(src.px, src.py, meetX, meetY, meetFloor);
-    setSocialReaction(src, msgA, type === "delegate" ? "alert" : "star", 3.2, tNow);
-  } else {
-    const msgA = (label || "").slice(0, 160);
-    if (msgA) {
-      setSocialReaction(src, msgA, type === "delegate" ? "alert" : "star", 3.4, tNow, "chat");
-      pendingReplies.push({
-        at: tNow + 1.5,
-        charId: toId,
-        text: type === "delegate"
-          ? REPLY_LINES_DELEGATE[Math.floor(Math.random() * REPLY_LINES_DELEGATE.length)]
-          : REPLY_LINES_DONE[Math.floor(Math.random() * REPLY_LINES_DONE.length)],
-        emote: type === "delegate" ? "think" : "star",
-      });
-    } else {
-      setSocialReaction(dst, null, type === "delegate" ? "think" : "star", 2.4, tNow);
-    }
-  }
+      : REPLY_LINES_DONE[Math.floor(Math.random() * REPLY_LINES_DONE.length)],
+    emote: type === "delegate" ? "think" : "star",
+  });
 }
 
 controller = createOfficeController({
@@ -1778,7 +1828,7 @@ function frame(now) {
 
   let walkingCount = 0;
   let elevRiderY = null;
-  const doorActivity = { 1: false, 2: false, 3: false };
+  const doorActivity = { 1: false, 2: false, 3: false, 4: false };
 
   for (const ch of characterMap.values()) {
     ch.isWalking = false;
@@ -1787,7 +1837,7 @@ function frame(now) {
       const dx = wp.x - ch.px;
       const dy = wp.y - ch.py;
       const dist = Math.hypot(dx, dy);
-      const speed = wp.elev ? 68 : 42;
+      const speed = wp.elev ? 130 : 85;
       if (dist > 1.2) {
         ch.isWalking = true;
         walkingCount += 1;
@@ -1805,7 +1855,7 @@ function frame(now) {
         if (ch.waypoints.length > 0) ch.isWalking = true;
       }
 
-      [1, 2, 3].forEach((f) => {
+      [1, 2, 3, 4].forEach((f) => {
         if (Math.abs(ch.px - BLDG.elevX) < 20 && Math.abs(ch.py - BLDG.floors[f].hallY) < 10) {
           doorActivity[f] = true;
         }
@@ -1958,7 +2008,7 @@ function frame(now) {
   } else {
     elevatorCab.y += (BLDG.floors[2].hallY - elevatorCab.y) * Math.min(1, dt * 2.5);
   }
-  [1, 2, 3].forEach((f) => {
+  [1, 2, 3, 4].forEach((f) => {
     const target = doorActivity[f] && Math.abs(elevatorCab.y - BLDG.floors[f].hallY) < 8 ? 1 : 0;
     elevDoorOpen[f] += (target - elevDoorOpen[f]) * Math.min(1, dt * 8);
   });

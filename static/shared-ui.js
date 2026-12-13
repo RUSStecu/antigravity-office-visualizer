@@ -40,8 +40,9 @@ export function escapeHtml(str) {
 
 export function floorLabelForAgent(ag) {
   if (!ag) return "Lt.1";
-  if (ag.state !== "working" && ag.state !== "chatting") return "Lt.1 · Lounge";
+  if (ag.state !== "working" && ag.state !== "chatting") return ag.room === "Ruang Baca VIP" ? "Lt.4 · Santai" : "Lt.1 · Lounge";
   const rm = ag.room || "";
+  if (rm === "Pos Subagent & QA" || rm === "Ruang Rapat" || rm === "Ruang Baca VIP") return "Lt.4";
   if (rm === "Ruang CEO" || rm === "Divisi Engineering" || rm === "Studio Desain") return "Lt.3";
   if (rm === "Lab Riset" || rm === "Studio Konten" || rm === "Divisi Operasional") return "Lt.2";
   return "Lt.1";
@@ -321,12 +322,12 @@ export function createOfficeController({
     const baseAgents = [
       { id: "koordinator", name: "Budi", fullTitle: "Budi · CEO", division: "Executive", room: "Ruang CEO", color: "#6366f1", gender: "male", avatar: { skin: "#eab68a", hair: "#1f2937", hairStyle: "executive", outfit: "#312e81", pants: "#1e293b", accessory: "glasses" }, state: "chatting", model: "hydrogen-high", thoughtBubble: "Briefing target ke semua lantai", isSubagent: false },
       { id: "tim-ngoding", name: "Raka", fullTitle: "Raka · CTO", division: "Engineering", room: "Divisi Engineering", color: "#2563eb", gender: "male", avatar: { skin: "#d99b72", hair: "#111827", hairStyle: "short_fade", outfit: "#2563eb", pants: "#1e293b", accessory: "headset" }, state: "working", model: "hydrogen-high", thoughtBubble: "Menulis API & skema database", isSubagent: false },
-      { id: "tim-desain", name: "Nadia", fullTitle: "Nadia · Desain", division: "UI/UX", room: "Studio Desain", color: "#ec4899", gender: "female", avatar: { skin: "#f1c29b", hair: "#3b2314", hairStyle: "bob", outfit: "#db2777", pants: "#334155", accessory: "round_glasses" }, state: "working", model: "hydrogen-high", thoughtBubble: "Menyusun gedung 3 lantai", isSubagent: false },
+      { id: "tim-desain", name: "Nadia", fullTitle: "Nadia · Desain", division: "UI/UX", room: "Studio Desain", color: "#ec4899", gender: "female", avatar: { skin: "#f1c29b", hair: "#3b2314", hairStyle: "bob", outfit: "#db2777", pants: "#334155", accessory: "round_glasses" }, state: "working", model: "hydrogen-high", thoughtBubble: "Menyusun gedung 4 lantai", isSubagent: false },
       { id: "tim-riset", name: "Sari", fullTitle: "Sari · Riset", division: "Riset", room: "Lab Riset", color: "#0891b2", gender: "female", avatar: { skin: "#e6b088", hair: "#0f766e", hairStyle: "hijab", outfit: "#0d9488", pants: "#1e293b", accessory: "glasses" }, state: "working", model: "hydrogen-high", thoughtBubble: "Menganalisis referensi Paperclip", isSubagent: false },
       { id: "tim-konten", name: "Dimas", fullTitle: "Dimas · Konten", division: "Konten", room: "Studio Konten", color: "#d97706", gender: "male", avatar: { skin: "#c98b63", hair: "#292524", hairStyle: "pompadour", outfit: "#d97706", pants: "#292524", accessory: "mic_headset" }, state: "coffee", model: "standby", thoughtBubble: "Turun ngopi di Lt.1", isSubagent: false },
       { id: "tim-kantor", name: "Ayu", fullTitle: "Ayu · Kantor", division: "Operasional", room: "Divisi Operasional", color: "#059669", gender: "female", avatar: { skin: "#f3c7a4", hair: "#1c1917", hairStyle: "ponytail", outfit: "#059669", pants: "#1e293b", accessory: "badge" }, state: "coffee", model: "standby", thoughtBubble: "Ngopi santai di Lt.1", isSubagent: false },
-      { id: "sub:demo-browser", name: "Fajar", fullTitle: "Fajar · Browser QA", division: "Subagent (browser)", room: "Lab Riset", color: "#0284c7", gender: "male", avatar: { skin: "#e5b288", hair: "#1e293b", hairStyle: "short_fade", outfit: "#0284c7", pants: "#0f172a", accessory: "headset" }, state: "working", model: "flash", thoughtBubble: "Uji tampilan UI di browser", isSubagent: true },
-      { id: "sub:demo-critic", name: "Intan", fullTitle: "Intan · Reviewer", division: "Subagent (critic)", room: "Divisi Engineering", color: "#7c3aed", gender: "female", avatar: { skin: "#f0c39d", hair: "#be123c", hairStyle: "hijab", outfit: "#7c3aed", pants: "#1e293b", accessory: "round_glasses" }, state: "rest", model: "inherit", thoughtBubble: "Santai di sofa lobi Lt.1", isSubagent: true },
+      { id: "sub:demo-browser", name: "Fajar", fullTitle: "Fajar · Browser QA", division: "Subagent (browser)", room: "Pos Subagent & QA", color: "#0284c7", gender: "male", avatar: { skin: "#e5b288", hair: "#1e293b", hairStyle: "short_fade", outfit: "#0284c7", pants: "#0f172a", accessory: "headset" }, state: "working", model: "flash", thoughtBubble: "Uji tampilan UI di browser", isSubagent: true },
+      { id: "sub:demo-critic", name: "Intan", fullTitle: "Intan · Reviewer", division: "Subagent (critic)", room: "Pos Subagent & QA", color: "#7c3aed", gender: "female", avatar: { skin: "#f0c39d", hair: "#be123c", hairStyle: "hijab", outfit: "#7c3aed", pants: "#1e293b", accessory: "round_glasses" }, state: "rest", model: "inherit", thoughtBubble: "Santai di sofa lobi Lt.1", isSubagent: true },
     ];
 
     const demoSpecialists = [
@@ -383,7 +384,7 @@ export function createOfficeController({
     const demoSteps = [
       { from: "koordinator", to: "tim-riset", label: "Sari, tolong riset referensi arsitektur gedung & UX terbarunya ya!", type: "delegate", actor: "tim-riset", state: "working" },
       { from: "tim-riset", to: "koordinator", label: "Oke Bos! Saya sedang meriset referensi arsitektur dan merangkum poin pentingnya.", type: "reply", actor: "tim-riset", state: "working" },
-      { from: "koordinator", to: "sub:demo-browser", label: "Fajar, tolong cek tampilan 3 lantai di browser dan pastikan 0 console error ya!", type: "delegate", actor: "sub:demo-browser", state: "working" },
+      { from: "koordinator", to: "sub:demo-browser", label: "Fajar, tolong cek tampilan 4 lantai di browser dan pastikan 0 console error ya!", type: "delegate", actor: "sub:demo-browser", state: "working" },
       { from: "tim-ngoding", to: "skill:superpowers", label: "Bayu, tolong cek skema API dan siapkan rencana unit test fiturnya!", type: "delegate", actor: "skill:superpowers", state: "working" },
       { from: "skill:superpowers", to: "tim-ngoding", label: "Siap Raka! Saya sedang mereview kode endpoint dan menyusun rencana testnya.", type: "reply", actor: "skill:superpowers", state: "working" },
       { from: "koordinator", to: "sub:demo-critic", label: "Intan, bantu review diff kode terbaru dan pastikan tidak ada pegawai menumpuk!", type: "delegate", actor: "sub:demo-critic", state: "working" },
@@ -413,8 +414,8 @@ export function createOfficeController({
       const counts = { working: 0, chatting: 0, coffee: 0, rest: 0, gaming: 0, walking: 0 };
       baseAgents.forEach((a) => { counts[a.state] = (counts[a.state] || 0) + 1; });
       renderSnapshot({
-        conversations: [{ id: "demo", title: `Demo Gedung 3 Lantai (${themeLabel})`, active: true }],
-        selected: { id: "demo", title: `Gedung Antigravity Corp 3 Lantai (${themeLabel})`, isLive: true, model: "hydrogen-high + flash", tokens: { input: 48200, output: 4100 } },
+        conversations: [{ id: "demo", title: `Demo Gedung 4 Lantai (${themeLabel})`, active: true }],
+        selected: { id: "demo", title: `Gedung Antigravity Corp 4 Lantai (${themeLabel})`, isLive: true, model: "hydrogen-high + flash", tokens: { input: 48200, output: 4100 } },
         agents: baseAgents,
         interactions,
         stats: counts,

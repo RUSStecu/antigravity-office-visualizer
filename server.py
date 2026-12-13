@@ -142,6 +142,36 @@ TEAM_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("tim-kantor", re.compile(r"(?:plugins/tim-kantor|\bTim Kantor\b)", re.I)),
 ]
 
+SKILL_KEYWORD_PATTERNS: list[tuple[str, str, re.Pattern[str]]] = [
+    ("bmad-method",         "tim-ngoding", re.compile(r"\b(?:bmad(?:-method)?|agile\s+spec|prd)\b", re.I)),
+    ("ponytail",            "tim-ngoding", re.compile(r"\b(?:ponytail|run_workflow)\b", re.I)),
+    ("diagram-design",      "tim-desain",  re.compile(r"\b(?:diagram(?:-design)?|mermaid|flowchart|architecture)\b", re.I)),
+    ("understand-anything", "tim-desain",  re.compile(r"\b(?:understand-anything|dep(?:endency)?\s+graph)\b", re.I)),
+    ("headroom",            "tim-riset",   re.compile(r"\b(?:headroom|compress\(\)|token\s+cost)\b", re.I)),
+    ("career-ops",          "tim-riset",   re.compile(r"\b(?:career-ops|job\s+search|cv/pdf)\b", re.I)),
+    ("ppt-master",          "tim-konten",  re.compile(r"\b(?:ppt(?:-master)?|pptx|slide\s+deck|presentasi)\b", re.I)),
+    ("openmontage",         "tim-konten",  re.compile(r"\b(?:openmontage|video\s+ai)\b", re.I)),
+    ("hyperframes",         "tim-konten",  re.compile(r"\b(?:hyperframes|html-to-video)\b", re.I)),
+    ("marketing-skills",    "tim-konten",  re.compile(r"\b(?:marketing(?:-skills)?|seo|cro|copywriting)\b", re.I)),
+    ("caveman",             "tim-kantor",  re.compile(r"\b(?:caveman|hemat\s+token)\b", re.I)),
+    ("agentskills-spec",    "tim-kantor",  re.compile(r"\b(?:agentskills-spec|agentskills\.io|skill\.md)\b", re.I)),
+]
+SKILL_SLUGS_ALL = [sp["id"].split(":", 1)[1] for sp in SKILL_STAFF]
+SKILL_TEAM_BY_SLUG = {sp["id"].split(":", 1)[1]: sp["team"] for sp in SKILL_STAFF}
+SKILL_SLUG_RE = re.compile(r"\b(" + "|".join(re.escape(s) for s in SKILL_SLUGS_ALL) + r")\b", re.I)
+
+
+def _infer_skills_from_text(text: str) -> list[str]:
+    found: list[str] = []
+    for m in SKILL_SLUG_RE.finditer(text):
+        slug = m.group(1).lower()
+        if slug not in found:
+            found.append(slug)
+    for slug, _team, pat in SKILL_KEYWORD_PATTERNS:
+        if slug not in found and pat.search(text):
+            found.append(slug)
+    return found
+
 SUBAGENT_ID_RE = re.compile(r'"conversationId"\s*:\s*"([0-9a-f-]{8,})"', re.I)
 SYSTEM_SENDER_RE = re.compile(r"sender=([0-9a-f-]{8,})", re.I)
 USER_REQ_RE = re.compile(r"<USER_REQUEST>\s*(.*?)\s*</USER_REQUEST>", re.S)
@@ -170,8 +200,8 @@ def _unquote(val: Any) -> str:
     return s
 
 
-def _summarize_tool(name: str, args: dict[str, Any] | None) -> tuple[str, str | None]:
-    """Return (short Indonesian action label, inferred team id or None)."""
+def _summarize_tool(name: str, args: dict[str, Any] | None) -> tuple[str, str | None, list[str]]:
+    """Return (Indonesian action label, inferred team id or None, contextual skill slugs)."""
     args = args or {}
     inferred_team: str | None = None
     for val in args.values():
@@ -185,34 +215,50 @@ def _summarize_tool(name: str, args: dict[str, Any] | None) -> tuple[str, str | 
         path = _unquote(args.get("Path") or args.get("AbsolutePath"))
         parts = [p for p in Path(path).parts if p] if path else []
         label = "/".join(parts[-2:]) if len(parts) >= 2 and parts[-1] == "SKILL.md" else (parts[-1] if parts else "file")
-        team = inferred_team or ("tim-desain" if path.endswith((".css", ".svg", ".png")) else "tim-riset")
-        return f"Membaca {label[:72]}", team
+        low = path.lower()
+        if low.endswith((".css", ".html", ".svg", ".png", ".jpg", ".jpeg", ".webp")):
+            return f"Membaca {label[:72]}", inferred_team or "tim-desain", ["ui-ux-pro-max", "archify"]
+        if low.endswith((".md", ".txt", ".docx", ".pdf", ".pptx", ".xlsx")):
+            return f"Membaca {label[:72]}", inferred_team or "tim-konten", ["anthropic-skills", "humanizer"]
+        return f"Membaca {label[:72]}", inferred_team or "tim-riset", ["graphify", "rea-agents"]
+
     if name in ("edit_file", "write_file", "replace_file_content", "multi_replace_file_content"):
         path = _unquote(args.get("Path") or args.get("TargetFile"))
         base = os.path.basename(path) or "file"
-        team = inferred_team or ("tim-desain" if path.endswith((".css", ".html", ".svg")) else "tim-ngoding")
-        return f"Mengedit {base[:72]}", team
+        low = path.lower()
+        if low.endswith((".md", ".txt", ".docx", ".pdf", ".pptx", ".xlsx")):
+            return f"Menulis {base[:72]}", inferred_team or "tim-konten", ["anthropic-skills", "humanizer"]
+        if low.endswith((".css", ".html", ".svg")):
+            return f"Mendesain {base[:72]}", inferred_team or "tim-desain", ["ui-ux-pro-max", "taste-skill", "impeccable"]
+        return f"Mengedit {base[:72]}", inferred_team or "tim-ngoding", ["superpowers", "gsd-core", "mattpocock-skills"]
+
     if name == "run_command":
+        cmd = _unquote(args.get("CommandLine")).lower()
         summary = _unquote(args.get("toolSummary")) or "Menjalankan terminal"
-        return summary[:110], inferred_team or "tim-ngoding"
-    if name == "search_web":
-        q = _unquote(args.get("query")) or "web"
-        return f"Riset: {q[:90]}", "tim-riset"
+        if any(tok in cmd for tok in ("git ", "gh ", "manage_task", "pkill", "kill ", "ls ", "mkdir ", "ps ", "lsof", "server.py")):
+            return summary[:110], inferred_team or "tim-kantor", ["ecc", "karpathy-skills", "claude-mem"]
+        if any(tok in cmd for tok in ("grep ", "rg ", "find ", "curl ", "cat ", "head ", "tail ")):
+            return summary[:110], inferred_team or "tim-riset", ["graphify", "agent-reach", "rea-agents"]
+        return summary[:110], inferred_team or "tim-ngoding", ["superpowers", "gstack", "gsd-core"]
+
+    if name in ("search_web", "search_marketplace"):
+        q = _unquote(args.get("query") or args.get("queries")) or "web"
+        return f"Riset: {q[:90]}", "tim-riset", ["last30days", "agent-reach", "rea-agents"]
     if name == "invoke_subagent":
         role = _unquote(args.get("Role") or args.get("TypeName")) or "Subagent"
-        return f"Delegasi ke {role[:72]}", None
+        return f"Delegasi ke {role[:72]}", None, []
     if name == "send_message":
-        return "Koordinasi tugas dengan subagent", None
+        return "Koordinasi tugas dengan subagent", None, []
     if name == "swarm":
         act = _unquote(args.get("action")) or "status"
         who = _unquote(args.get("name"))
-        return f"Swarm {act} {who}".strip(), None
-    if name in ("update_steps", "update_focus"):
-        focus = _unquote(args.get("focus")) or "Menyusun langkah"
-        return focus[:100], None
+        return f"Swarm {act} {who}".strip(), "tim-kantor", ["ecc", "claude-mem"]
+    if name in ("manage_task", "manage_subagents", "schedule", "ask_question", "update_steps", "update_focus"):
+        focus = _unquote(args.get("focus") or args.get("Action") or args.get("toolSummary")) or name
+        return focus[:100], "tim-kantor", ["i-have-adhd", "ecc", "claude-mem"]
     if name.startswith("browser") or "click" in name or "navigate" in name:
-        return f"Aksi browser: {name}", "tim-riset"
-    return f"Tool: {name}", inferred_team
+        return f"Aksi browser: {name}", "tim-riset", ["agent-reach", "rea-agents"]
+    return f"Tool: {name}", inferred_team, []
 
 
 def _infer_teams(text: str) -> list[str]:
@@ -284,6 +330,11 @@ def parse_transcript(conv_id: str, path: Path) -> dict[str, Any]:
                         first_prompt_seen = True
                     elif prompt_txt and prompt_txt != "Percakapan Baru":
                         last_coord_bubble = f"Prompt: {prompt_txt[:110]}"
+                    for sk in _infer_skills_from_text(prompt_txt):
+                        active_skills.add(sk)
+                        tm = SKILL_TEAM_BY_SLUG.get(sk)
+                        if tm and tm not in active_teams:
+                            active_teams[tm] = {"team": tm, "ts": ts, "action": f"Prompt: {prompt_txt[:80]}"}
                     interactions.append({
                         "ts": ts,
                         "from": "user",
@@ -316,6 +367,11 @@ def parse_transcript(conv_id: str, path: Path) -> dict[str, Any]:
                             "ts": ts,
                             "action": "Koordinasi tim aktif",
                         }
+                    for sk in _infer_skills_from_text(thinking[:600] + "\n" + content_txt[:500]):
+                        active_skills.add(sk)
+                        tm = SKILL_TEAM_BY_SLUG.get(sk)
+                        if tm and tm not in active_teams:
+                            active_teams[tm] = {"team": tm, "ts": ts, "action": "Koordinasi spesialis aktif"}
 
                     tool_calls = ev.get("tool_calls") or []
                     for tc in tool_calls:
@@ -325,7 +381,9 @@ def parse_transcript(conv_id: str, path: Path) -> dict[str, Any]:
                         sm = SKILL_PATH_RE.search(path_arg)
                         if sm:
                             active_skills.add(sm.group(1).lower())
-                        label, inferred_team = _summarize_tool(tname, targs)
+                        label, inferred_team, ctx_skills = _summarize_tool(tname, targs)
+                        for sk in ctx_skills:
+                            active_skills.add(sk)
                         last_coord_tool = tname
                         last_coord_bubble = label
 
@@ -362,6 +420,7 @@ def parse_transcript(conv_id: str, path: Path) -> dict[str, Any]:
                             if rec in subagents:
                                 raw_msg = _unquote(targs.get("Message") or "")
                                 clean_msg = " ".join(raw_msg.split())[:120]
+                                subagents[rec]["state"] = "working"
                                 subagents[rec]["lastAction"] = clean_msg or "Siap Bos, menerima instruksi lanjutan!"
                                 subagents[rec]["ts"] = ts
                                 interactions.append({
@@ -587,7 +646,7 @@ def build_snapshot(selected_conv: str = "auto") -> dict[str, Any]:
             "isSubagent": False,
         })
 
-    # Attach 30 Skill Specialists: only actively working skills sit at desks; idle staff go to Lounge
+    # Attach 30 Skill Specialists: strictly only invoked/contextual active skills sit at desks
     active_skill_set = set(target.get("activeSkills", []))
     for idx, sp in enumerate(SKILL_STAFF):
         team_meta = TEAM_META[sp["team"]]
@@ -596,9 +655,6 @@ def build_snapshot(selected_conv: str = "auto") -> dict[str, Any]:
         if slug in active_skill_set and is_live_running:
             st = "working"
             bubble = f"Aktif: {sp['specialty']}"
-        elif t_info and is_live_running:
-            st = "working"
-            bubble = sp["specialty"]
         elif gaming_slots_used < 2 and idx in (5, 19):
             st = "gaming"
             gaming_slots_used += 1
@@ -635,7 +691,16 @@ def build_snapshot(selected_conv: str = "auto") -> dict[str, Any]:
         sub_tokens = {"input": 0, "cacheRead": 0, "output": 0}
         sub_state = sub.get("state", "idle")
 
-        if sub_conv:
+        parent_is_newer = bool(
+            is_live_running
+            and sub.get("state") == "working"
+            and sub.get("ts")
+            and sub_conv
+            and sub_conv.get("lastTs")
+            and sub["ts"] > sub_conv["lastTs"]
+        )
+
+        if sub_conv and not parent_is_newer:
             sub_age = now - sub_conv["mtime"]
             sub_running = sub_age < 20 or sub_conv["lastStatus"] != "DONE"
             sub_model = sub_conv["model"] or sub_model
@@ -649,6 +714,9 @@ def build_snapshot(selected_conv: str = "auto") -> dict[str, Any]:
             else:
                 sub_state = "rest"
                 sub_bubble = "Tugas selesai"
+        elif parent_is_newer:
+            sub_state = "working"
+            sub_bubble = sub["lastAction"]
         elif not is_live_running:
             sub_state = "rest"
 
@@ -656,7 +724,7 @@ def build_snapshot(selected_conv: str = "auto") -> dict[str, Any]:
         role_lbl = sub.get("role") or type_name
         persona = _persona_for_subagent(sid, role_lbl)
         color = "#0284c7" if type_name == "browser" else ("#0d9488" if type_name == "research" else "#7c3aed")
-        room = "Lab Riset" if type_name in ("browser", "research") else "Divisi Engineering"
+        room = "Pos Subagent & QA"
         agents.append({
             "id": f"sub:{sid}",
             "name": persona["name"],
