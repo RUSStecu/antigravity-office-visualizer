@@ -651,6 +651,10 @@ class OfficeHandler(BaseHTTPRequestHandler):
             mime = "text/css; charset=utf-8"
         elif file_path.suffix == ".html":
             mime = "text/html; charset=utf-8"
+        elif file_path.suffix in (".json", ".ldtk"):
+            mime = "application/json; charset=utf-8"
+        elif file_path.suffix == ".png":
+            mime = "image/png"
         data = file_path.read_bytes()
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", mime or "application/octet-stream")

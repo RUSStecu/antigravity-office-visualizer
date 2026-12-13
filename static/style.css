@@ -38,19 +38,25 @@ html, body, #app {
   background: #121026;
 }
 
-#office-canvas {
+#office-canvas,
+#phaser-container,
+#phaser-container canvas {
   display: block;
   width: 100%;
   height: 100%;
   cursor: grab;
 }
 
-#office-canvas.pixelated {
+#office-canvas.pixelated,
+#phaser-container.pixelated,
+#phaser-container.pixelated canvas {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
 
-#office-canvas:active {
+#office-canvas:active,
+#phaser-container:active,
+#phaser-container canvas:active {
   cursor: grabbing;
 }
 

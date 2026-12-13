@@ -11,7 +11,7 @@
 </head>
 <body>
   <div id="app">
-    <canvas id="office-canvas" class="pixelated"></canvas>
+    <div id="phaser-container" class="pixelated"></div>
     <div id="labels-layer"></div>
 
     <!-- Top Floating Bar -->
@@ -19,7 +19,7 @@
       <div class="brand">
         <span class="pulse-dot" id="live-indicator"></span>
         <div>
-          <div class="brand-title">Antigravity Corp <span class="badge-3d" id="style-badge">16-Bit Cozy HQ</span></div>
+          <div class="brand-title">Antigravity Corp <span class="badge-3d" id="style-badge">Phaser 3 · LDtk · Aseprite</span></div>
           <div class="brand-sub" id="conv-subtitle">Memuat aktivitas kantor...</div>
         </div>
       </div>
@@ -101,7 +101,8 @@
     </footer>
   </div>
 
-  <script type="module" src="/static/pixel2d.js"></script>
+  <script src="/static/vendor/phaser.min.js"></script>
+  <script type="module" src="/static/phaser-office.js"></script>
   <script>
     const topBarEl = document.querySelector(".top-bar");
     const sideDrawerEl = document.getElementById("side-drawer");
