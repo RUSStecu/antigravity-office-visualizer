@@ -39,9 +39,12 @@ export function escapeHtml(str) {
 }
 
 export function floorLabelForAgent(ag) {
-  if (!ag) return "Studio";
-  if (ag.state !== "working" && ag.state !== "chatting") return "Pantry & Lounge";
-  return ag.room || "Open Office";
+  if (!ag) return "Lt.1";
+  if (ag.state !== "working" && ag.state !== "chatting") return "Lt.1 · Lounge";
+  const rm = ag.room || "";
+  if (rm === "Ruang CEO" || rm === "Divisi Engineering" || rm === "Studio Desain") return "Lt.3";
+  if (rm === "Lab Riset" || rm === "Studio Konten" || rm === "Divisi Operasional") return "Lt.2";
+  return "Lt.1";
 }
 
 export function createOfficeController({
