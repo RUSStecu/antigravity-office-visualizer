@@ -1,8 +1,8 @@
 /**
- * Antigravity Corp — Isometric Stardew Valley Diorama Office
- * Floating 3/4 isometric pixel-art island with pastel sky, fluffy clouds,
- * earthy soil rim, wooden fences, Stardew trees, pumpkin garden, cozy open-wall
- * studio deck, Y-sorted (u+v) depth, and human-like AI agent interactions.
+ * Antigravity Corp — 3-Story Isometric Stardew Valley Diorama Office
+ * Floating 3/4 isometric pixel-art island with 3 cutaway floors (Lt.1–Lt.3),
+ * animated isometric elevator, pastel sky, fluffy clouds, earthy soil rim,
+ * Stardew trees, pumpkin garden, fireplace, and human-like AI agent interactions.
  */
 import { STATE_LABELS, STATE_COLORS, createOfficeController } from "./shared-ui.js";
 
@@ -23,7 +23,6 @@ const PALETTE = {
   grassNightA: "#27452e",
   grassNightB: "#2f5236",
   grassNightDark: "#1b3020",
-  soilTop: "#5c341f",
   soilSideL: "#472716",
   soilSideR: "#381d10",
   woodA: "#d99d66",
@@ -32,6 +31,8 @@ const PALETTE = {
   woodNightA: "#63442e",
   woodNightB: "#573b27",
   woodNightLine: "#382416",
+  slabEdgeL: "#8c5230",
+  slabEdgeR: "#6e3e22",
   wallTop: "#faecd2",
   wallWainscot: "#9e6236",
   wallNightTop: "#473b4f",
@@ -41,9 +42,6 @@ const PALETTE = {
   deskTop: "#e3af78",
   deskHi: "#f0c392",
   deskFront: "#a3683b",
-  sofaMain: "#d4654a",
-  sofaHi: "#e88268",
-  sofaDark: "#9c3e28",
   parchmentBg: "#f5deb3",
   parchmentShade: "#e0be84",
   parchmentBorder: "#7a4424",
@@ -51,57 +49,72 @@ const PALETTE = {
 
 let isNightTheme = false;
 
-// -------------------- Isometric World & Grid Geometry --------------------
+// -------------------- 3-Story Isometric World Geometry --------------------
 const WORLD_W = 540;
-const WORLD_H = 360;
+const WORLD_H = 420;
 const ORIGIN_X = 270;
-const ORIGIN_Y = 74;
-const TILE_W = 24; // half-width = 12
-const TILE_H = 12; // half-height = 6
-const GRID_U = 16; // 0..16
-const GRID_V = 16; // 0..16
+const ORIGIN_Y = 186;
+const TILE_W = 24;
+const TILE_H = 12;
+const GRID_U = 16;
+const GRID_V = 16;
 
-function iso(u, v) {
+const FLOOR_Z = {
+  1: 0,
+  2: 56,
+  3: 112,
+};
+
+const BLDG = {
+  u0: 2,
+  u1: 12,
+  v0: 2,
+  v1: 7,
+  wallH: 30,
+  elevU: 12.6,
+  elevV: 4.5,
+};
+
+function iso(u, v, zPx = 0) {
   return {
     x: ORIGIN_X + (u - v) * (TILE_W * 0.5),
-    y: ORIGIN_Y + (u + v) * (TILE_H * 0.5),
+    y: ORIGIN_Y + (u + v) * (TILE_H * 0.5) - zPx,
   };
 }
 
-// Desk & lounge spots in isometric (u, v) coordinates on the 16x16 island
 const DESK_SPOTS = {
-  "tim-ngoding": { u: 3.4, v: 3.6, dir: "up",   room: "Divisi Engineering" },
-  "koordinator": { u: 7.4, v: 3.2, dir: "up",   room: "Ruang CEO" },
-  "tim-desain":  { u: 11.4, v: 3.6, dir: "up",  room: "Studio Desain" },
-  "tim-riset":   { u: 3.4, v: 7.4, dir: "up",   room: "Lab Riset" },
-  "tim-konten":  { u: 11.4, v: 7.4, dir: "up",  room: "Studio Konten" },
-  "tim-kantor":  { u: 11.4, v: 11.0, dir: "up", room: "Divisi Operasional" },
+  "tim-ngoding": { u: 3.6,  v: 4.5, floor: 3, dir: "up", room: "Divisi Engineering" },
+  "koordinator": { u: 7.0,  v: 4.3, floor: 3, dir: "up", room: "Ruang CEO" },
+  "tim-desain":  { u: 10.4, v: 4.5, floor: 3, dir: "up", room: "Studio Desain" },
+  "tim-riset":   { u: 3.6,  v: 4.5, floor: 2, dir: "up", room: "Lab Riset" },
+  "tim-konten":  { u: 7.0,  v: 4.5, floor: 2, dir: "up", room: "Studio Konten" },
+  "tim-kantor":  { u: 10.4, v: 4.5, floor: 2, dir: "up", room: "Divisi Operasional" },
 };
 
 const SUBAGENT_DESK_SLOTS = [
-  { u: 5.2, v: 7.4, dir: "up" },
-  { u: 5.2, v: 3.6, dir: "up" },
-  { u: 9.2, v: 3.6, dir: "up" },
-  { u: 9.2, v: 7.4, dir: "up" },
-  { u: 6.2, v: 5.2, dir: "up" },
+  { u: 5.2, v: 5.0, floor: 2, dir: "up" },
+  { u: 5.2, v: 5.0, floor: 3, dir: "up" },
+  { u: 8.8, v: 5.0, floor: 2, dir: "up" },
+  { u: 8.8, v: 5.0, floor: 3, dir: "up" },
+  { u: 7.0, v: 5.6, floor: 2, dir: "up" },
 ];
 
 const LOUNGE_SPOTS = {
   coffee: [
-    { u: 3.2, v: 11.8, dir: "up" },
-    { u: 4.3, v: 12.1, dir: "up" },
-    { u: 5.2, v: 12.2, dir: "left" },
+    { u: 3.6, v: 5.2, floor: 1, dir: "up" },
+    { u: 4.8, v: 5.4, floor: 1, dir: "up" },
+    { u: 5.8, v: 5.4, floor: 1, dir: "left" },
   ],
   rest: [
-    { u: 6.8, v: 11.5, dir: "down" },
-    { u: 7.8, v: 11.5, dir: "down" },
-    { u: 6.4, v: 12.5, dir: "right" },
-    { u: 8.2, v: 12.5, dir: "left" },
-    { u: 7.3, v: 13.0, dir: "up" },
+    { u: 6.4, v: 10.6, floor: 1, dir: "down" },
+    { u: 7.6, v: 10.6, floor: 1, dir: "down" },
+    { u: 6.0, v: 11.8, floor: 1, dir: "right" },
+    { u: 8.0, v: 11.8, floor: 1, dir: "left" },
+    { u: 7.0, v: 12.2, floor: 1, dir: "up" },
   ],
   gaming: [
-    { u: 9.5, v: 12.6, dir: "up" },
-    { u: 10.6, v: 12.6, dir: "up" },
+    { u: 9.4,  v: 5.2, floor: 1, dir: "up" },
+    { u: 10.6, v: 5.2, floor: 1, dir: "up" },
   ],
 };
 
@@ -111,12 +124,12 @@ const ctx = canvas.getContext("2d");
 const labelsLayer = document.getElementById("labels-layer");
 const appEl = document.getElementById("app");
 const styleBadgeEl = document.getElementById("style-badge");
-if (styleBadgeEl) styleBadgeEl.textContent = "Stardew Isometric";
+if (styleBadgeEl) styleBadgeEl.textContent = "Stardew 3 Lantai";
 
 const cam = {
   cx: WORLD_W * 0.5,
-  cy: WORLD_H * 0.5,
-  zoom: 2.0,
+  cy: WORLD_H * 0.5 - 14,
+  zoom: 1.85,
   dragging: false,
   downX: 0,
   downY: 0,
@@ -134,8 +147,8 @@ function getDefaultCamera() {
   const drawerOpen = window.innerWidth > 820 && !document.getElementById("side-drawer")?.classList.contains("collapsed");
   const usableW = drawerOpen ? window.innerWidth - 330 : window.innerWidth;
   const usableH = window.innerHeight - 120;
-  const zoom = Math.max(1.15, Math.min(usableW / 460, usableH / 315));
-  return { cx: WORLD_W * 0.5 + drawerOffsetForZoom(zoom), cy: WORLD_H * 0.5 + 2, zoom };
+  const zoom = Math.max(1.05, Math.min(usableW / 460, usableH / 380));
+  return { cx: WORLD_W * 0.5 + drawerOffsetForZoom(zoom), cy: WORLD_H * 0.5 - 12, zoom };
 }
 
 function fitDefaultCamera(animate = false) {
@@ -151,7 +164,7 @@ function fitDefaultCamera(animate = false) {
 }
 fitDefaultCamera(false);
 
-function focusCameraAt(wx, wy, zoom = 2.95) {
+function focusCameraAt(wx, wy, zoom = 2.8) {
   cam.goal = { cx: wx + drawerOffsetForZoom(zoom), cy: wy, zoom };
 }
 
@@ -196,7 +209,7 @@ window.addEventListener("pointerup", (e) => {
     let hitId = null;
     let bestDist = Infinity;
     for (const ch of characterMap.values()) {
-      const p = iso(ch.u, ch.v);
+      const p = iso(ch.u, ch.v, ch.z);
       if (w.x >= p.x - 10 && w.x <= p.x + 10 && w.y >= p.y - 24 && w.y <= p.y + 5) {
         const d = Math.hypot(w.x - p.x, w.y - (p.y - 10));
         if (d < bestDist) {
@@ -226,7 +239,7 @@ canvas.addEventListener("wheel", (e) => {
   e.preventDefault();
   cam.goal = null;
   const factor = e.deltaY < 0 ? 1.1 : 0.9;
-  cam.zoom = Math.max(1.05, Math.min(5.0, cam.zoom * factor));
+  cam.zoom = Math.max(1.0, Math.min(4.8, cam.zoom * factor));
 }, { passive: false });
 
 document.querySelectorAll("[data-cam]").forEach((btn) => {
@@ -234,21 +247,28 @@ document.querySelectorAll("[data-cam]").forEach((btn) => {
     const p = btn.dataset.cam;
     if (p === "all" || p === "iso" || p === "top") fitDefaultCamera(true);
     if (p === "lounge") {
-      const pt = iso(7.0, 12.0);
-      focusCameraAt(pt.x, pt.y, 2.95);
+      const pt = iso(7.0, 11.2, 0);
+      focusCameraAt(pt.x, pt.y, 2.75);
     }
   });
 });
 
-document.querySelectorAll("[data-zone]").forEach((btn) => {
+document.querySelectorAll("[data-floor]").forEach((btn) => {
   btn.addEventListener("click", () => {
-    const z = btn.dataset.zone;
-    let pt = iso(7.5, 7.5);
-    if (z === "ceo") pt = iso(7.4, 3.4);
-    if (z === "eng") pt = iso(3.8, 5.2);
-    if (z === "design") pt = iso(11.4, 5.2);
-    if (z === "ops") pt = iso(11.4, 11.0);
-    focusCameraAt(pt.x, pt.y, 2.95);
+    const f = btn.dataset.floor;
+    if (f === "1") {
+      const pt = iso(7.0, 5.5, FLOOR_Z[1] + 10);
+      focusCameraAt(pt.x, pt.y, 2.75);
+    } else if (f === "2") {
+      const pt = iso(7.0, 4.5, FLOOR_Z[2] + 10);
+      focusCameraAt(pt.x, pt.y, 2.75);
+    } else if (f === "3") {
+      const pt = iso(7.0, 4.5, FLOOR_Z[3] + 10);
+      focusCameraAt(pt.x, pt.y, 2.75);
+    } else if (f === "roof") {
+      const pt = iso(7.0, 4.5, FLOOR_Z[3] + 38);
+      focusCameraAt(pt.x, pt.y, 2.65);
+    }
   });
 });
 
@@ -281,11 +301,11 @@ function poly(targetCtx, pts, fill, stroke = null) {
   }
 }
 
-function drawIsoTile(targetCtx, u, v, fill, stroke = null) {
-  const p0 = iso(u, v);
-  const p1 = iso(u + 1, v);
-  const p2 = iso(u + 1, v + 1);
-  const p3 = iso(u, v + 1);
+function drawIsoTile(targetCtx, u, v, zPx, fill, stroke = null) {
+  const p0 = iso(u, v, zPx);
+  const p1 = iso(u + 1, v, zPx);
+  const p2 = iso(u + 1, v + 1, zPx);
+  const p3 = iso(u, v + 1, zPx);
   poly(targetCtx, [p0, p1, p2, p3], fill, stroke);
 }
 
@@ -305,14 +325,13 @@ function drawParchmentBanner(targetCtx, bx, by, w, text, night) {
   const sh = night ? "#362519" : PALETTE.parchmentShade;
   const bd = night ? "#1f140c" : PALETTE.parchmentBorder;
   const txtCol = night ? "#fde68a" : "#3b2112";
-  r(targetCtx, bx - w * 0.5, by, w, 16, bd);
-  r(targetCtx, bx - w * 0.5 + 1, by + 1, w - 2, 14, bg);
-  r(targetCtx, bx - w * 0.5 + 1, by + 12, w - 2, 3, sh);
-  // Scroll end caps
-  r(targetCtx, bx - w * 0.5 - 3, by + 1, 4, 14, bd);
-  r(targetCtx, bx - w * 0.5 - 2, by + 2, 2, 12, sh);
-  r(targetCtx, bx + w * 0.5 - 1, by + 1, 4, 14, bd);
-  r(targetCtx, bx + w * 0.5, by + 2, 2, 12, sh);
+  r(targetCtx, bx - w * 0.5, by, w, 15, bd);
+  r(targetCtx, bx - w * 0.5 + 1, by + 1, w - 2, 13, bg);
+  r(targetCtx, bx - w * 0.5 + 1, by + 11, w - 2, 3, sh);
+  r(targetCtx, bx - w * 0.5 - 3, by + 1, 4, 13, bd);
+  r(targetCtx, bx - w * 0.5 - 2, by + 2, 2, 11, sh);
+  r(targetCtx, bx + w * 0.5 - 1, by + 1, 4, 13, bd);
+  r(targetCtx, bx + w * 0.5, by + 2, 2, 11, sh);
 
   targetCtx.fillStyle = txtCol;
   targetCtx.font = "bold 7px monospace";
@@ -325,7 +344,6 @@ function drawPineTree(targetCtx, x, y, phase, t) {
   r(targetCtx, x - 7, y - 1, 14, 4, "rgba(35, 20, 10, 0.25)");
   r(targetCtx, x - 3, y - 10, 6, 11, PALETTE.outline);
   r(targetCtx, x - 2, y - 9, 4, 10, "#6e3d24");
-  // Layered pine tiers
   const tiers = [
     { dy: -16, w: 22, h: 9, c1: "#1e5128", c2: "#2d7335" },
     { dy: -24, w: 18, h: 9, c1: "#245e2e", c2: "#3a8c40" },
@@ -359,9 +377,8 @@ function drawFencePost(targetCtx, x, y) {
 }
 
 function drawIsoFenceRun(targetCtx, u1, v1, u2, v2, steps) {
-  const pA = iso(u1, v1);
-  const pB = iso(u2, v2);
-  // Two horizontal wooden rails
+  const pA = iso(u1, v1, 0);
+  const pB = iso(u2, v2, 0);
   targetCtx.strokeStyle = PALETTE.outline;
   targetCtx.lineWidth = 3;
   targetCtx.beginPath();
@@ -382,7 +399,7 @@ function drawIsoFenceRun(targetCtx, u1, v1, u2, v2, steps) {
 
   for (let i = 0; i <= steps; i++) {
     const f = i / steps;
-    const p = iso(u1 + (u2 - u1) * f, v1 + (v2 - v1) * f);
+    const p = iso(u1 + (u2 - u1) * f, v1 + (v2 - v1) * f, 0);
     drawFencePost(targetCtx, p.x, p.y);
   }
 }
@@ -405,29 +422,24 @@ function drawIndoorPlant(targetCtx, x, y) {
 }
 
 function drawCozyDesk(targetCtx, x, y, accentCol, night, t, phase = 0) {
-  r(targetCtx, x - 11, y - 2, 22, 6, "rgba(35, 20, 10, 0.22)");
-  // Desk front & legs
-  r(targetCtx, x - 11, y - 9, 22, 9, PALETTE.outline);
-  r(targetCtx, x - 10, y - 5, 20, 4, PALETTE.deskFront);
-  // Desk top
-  r(targetCtx, x - 10, y - 10, 20, 6, PALETTE.deskTop);
-  r(targetCtx, x - 10, y - 10, 20, 2, PALETTE.deskHi);
-  // Monitor
+  r(targetCtx, x - 10, y - 2, 20, 5, "rgba(35, 20, 10, 0.22)");
+  r(targetCtx, x - 10, y - 9, 20, 9, PALETTE.outline);
+  r(targetCtx, x - 9, y - 5, 18, 4, PALETTE.deskFront);
+  r(targetCtx, x - 9, y - 10, 18, 6, PALETTE.deskTop);
+  r(targetCtx, x - 9, y - 10, 18, 2, PALETTE.deskHi);
   const blink = Math.sin(t * 4 + phase) > 0;
   r(targetCtx, x - 5, y - 15, 10, 6, PALETTE.outline);
   r(targetCtx, x - 4, y - 14, 8, 4, night ? "#60a5fa" : accentCol);
   r(targetCtx, x - 3, y - 13, blink ? 4 : 6, 1, "#fffbeb");
-  // Mug & tiny lamp
-  r(targetCtx, x - 9, y - 9, 3, 3, "#fef3c7");
-  r(targetCtx, x + 6, y - 11, 3, 3, "#f59e0b");
-  r(targetCtx, x + 7, y - 10, 1, 1, "#fef08a");
+  r(targetCtx, x - 8, y - 9, 3, 3, "#fef3c7");
+  r(targetCtx, x + 5, y - 11, 3, 3, "#f59e0b");
 }
 
 function drawFireplace(targetCtx, x, y, t) {
-  r(targetCtx, x - 11, y - 22, 22, 23, PALETTE.outline);
-  r(targetCtx, x - 10, y - 21, 20, 21, "#9e4736");
-  r(targetCtx, x - 12, y - 11, 24, 3, PALETTE.deskTop);
-  r(targetCtx, x - 6, y - 8, 12, 8, "#1c1917");
+  r(targetCtx, x - 10, y - 20, 20, 21, PALETTE.outline);
+  r(targetCtx, x - 9, y - 19, 18, 19, "#9e4736");
+  r(targetCtx, x - 11, y - 10, 22, 3, PALETTE.deskTop);
+  r(targetCtx, x - 5, y - 7, 10, 7, "#1c1917");
   const f = Math.round(Math.sin(t * 9) * 1);
   r(targetCtx, x - 4, y - 5 + f, 8, 5, "#ea580c");
   r(targetCtx, x - 2, y - 6 - f, 4, 5, "#f59e0b");
@@ -435,21 +447,155 @@ function drawFireplace(targetCtx, x, y, t) {
 }
 
 function drawPetCat(targetCtx, u, v, t) {
-  const p = iso(u, v);
+  const p = iso(u, v, 0);
   const hop = Math.abs(Math.round(Math.sin(t * 3.5) * 1));
   const x = Math.round(p.x);
   const y = Math.round(p.y - hop);
   r(targetCtx, x - 3, p.y - 1, 6, 2, "rgba(35, 20, 10, 0.2)");
   r(targetCtx, x - 3, y - 5, 6, 5, PALETTE.outline);
   r(targetCtx, x - 2, y - 4, 4, 3, "#ffffff");
-  r(targetCtx, x - 2, y - 7, 4, 3, "#1f2937"); // cute tuxedo cat head
-  r(targetCtx, x - 2, y - 8, 1, 1, "#1f2937"); // ears
+  r(targetCtx, x - 2, y - 7, 4, 3, "#1f2937");
+  r(targetCtx, x - 2, y - 8, 1, 1, "#1f2937");
   r(targetCtx, x + 1, y - 8, 1, 1, "#1f2937");
-  r(targetCtx, x + 2, y - 4, 2, 1, "#1f2937"); // tail
+  r(targetCtx, x + 2, y - 4, 2, 1, "#1f2937");
 }
 
-// -------------------- Stardew Isometric Diorama World Renderer --------------------
-function drawPixelWorld(targetCtx, t, night, chars = []) {
+// -------------------- Floor Shell & Cutaway Building Renderer --------------------
+function drawBuildingFloor(targetCtx, f, t, night, charsOnFloor, elevatorCabZ) {
+  const z = FLOOR_Z[f];
+  const wA = night ? PALETTE.woodNightA : PALETTE.woodA;
+  const wB = night ? PALETTE.woodNightB : PALETTE.woodB;
+  const wLine = night ? PALETTE.woodNightLine : PALETTE.woodLine;
+
+  // Floor Slab Thickness for Lt.2 & Lt.3
+  if (f > 1) {
+    const pFL = iso(BLDG.u0, BLDG.v1, z);
+    const pFC = iso(BLDG.u1, BLDG.v1, z);
+    const pFR = iso(BLDG.u1, BLDG.v0, z);
+    poly(targetCtx, [pFL, pFC, { x: pFC.x, y: pFC.y + 5 }, { x: pFL.x, y: pFL.y + 5 }], PALETTE.slabEdgeL, PALETTE.outline);
+    poly(targetCtx, [pFC, pFR, { x: pFR.x, y: pFR.y + 5 }, { x: pFC.x, y: pFC.y + 5 }], PALETTE.slabEdgeR, PALETTE.outline);
+  }
+
+  // Wood Plank Floor Tiles
+  for (let u = BLDG.u0; u < BLDG.u1; u++) {
+    for (let v = BLDG.v0; v < BLDG.v1; v++) {
+      const alt = (u + v) % 2 === 0;
+      drawIsoTile(targetCtx, u, v, z, alt ? wA : wB, wLine);
+    }
+  }
+
+  // Open-Air Cutaway Back Walls (v = v0 and u = u0)
+  const wTop = night ? PALETTE.wallNightTop : PALETTE.wallTop;
+  const wWain = night ? PALETTE.wallNightWain : PALETTE.wallWainscot;
+  const pBL = iso(BLDG.u0, BLDG.v0, z);
+  const pBR = iso(BLDG.u1, BLDG.v0, z);
+  const pBD = iso(BLDG.u0, BLDG.v1, z);
+
+  // Back-right wall
+  poly(targetCtx, [pBL, pBR, { x: pBR.x, y: pBR.y - BLDG.wallH }, { x: pBL.x, y: pBL.y - BLDG.wallH }], wTop, PALETTE.outline);
+  poly(targetCtx, [pBL, pBR, { x: pBR.x, y: pBR.y - 9 }, { x: pBL.x, y: pBL.y - 9 }], wWain, PALETTE.outline);
+
+  // Back-left wall
+  poly(targetCtx, [pBL, pBD, { x: pBD.x, y: pBD.y - BLDG.wallH }, { x: pBL.x, y: pBL.y - BLDG.wallH }], wTop, PALETTE.outline);
+  poly(targetCtx, [pBL, pBD, { x: pBD.x, y: pBD.y - 9 }, { x: pBL.x, y: pBL.y - 9 }], wWain, PALETTE.outline);
+
+  // Mullioned Windows on Back Wall
+  [3.6, 10.2].forEach((wu) => {
+    const wp = iso(wu, BLDG.v0, z);
+    r(targetCtx, wp.x - 6, wp.y - 24, 12, 11, PALETTE.outline);
+    r(targetCtx, wp.x - 5, wp.y - 23, 10, 9, night ? "#fde047" : "#9cd3f7");
+    r(targetCtx, wp.x - 1, wp.y - 23, 2, 9, PALETTE.outline);
+  });
+
+  // Floor Badge on Left Wall Edge
+  const badgePos = iso(BLDG.u0, BLDG.v1, z);
+  r(targetCtx, badgePos.x - 16, badgePos.y - 22, 18, 9, PALETTE.outline);
+  r(targetCtx, badgePos.x - 15, badgePos.y - 21, 16, 7, PALETTE.parchmentBg);
+  targetCtx.fillStyle = PALETTE.outline;
+  targetCtx.font = "bold 5px monospace";
+  targetCtx.textAlign = "center";
+  targetCtx.fillText(`LT.${f}`, badgePos.x - 7, badgePos.y - 16);
+
+  // Y-Sorted (u + v) Furniture & Characters on this Floor
+  const items = [];
+  const push = (depth, drawFn) => items.push({ depth, drawFn });
+
+  if (f === 3) {
+    push(9.2, () => {
+      const fp = iso(7.0, 2.3, z);
+      drawFireplace(targetCtx, fp.x, fp.y, t);
+    });
+    [
+      { u: 3.6, v: 3.9, col: "#3b82f6", ph: 0.2 },
+      { u: 7.0, v: 3.7, col: "#6366f1", ph: 1.1 },
+      { u: 10.4, v: 3.9, col: "#ec4899", ph: 2.0 },
+    ].forEach((d) => {
+      push(d.u + d.v, () => {
+        const p = iso(d.u, d.v, z);
+        drawCozyDesk(targetCtx, p.x, p.y, d.col, night, t, d.ph);
+      });
+    });
+    push(4.8, () => { const p = iso(2.4, 2.4, z); drawIndoorPlant(targetCtx, p.x, p.y); });
+    push(14.0, () => { const p = iso(11.5, 2.5, z); drawIndoorPlant(targetCtx, p.x, p.y); });
+  } else if (f === 2) {
+    [
+      { u: 3.6, v: 3.9, col: "#0891b2", ph: 3.1 },
+      { u: 7.0, v: 3.9, col: "#d97706", ph: 4.0 },
+      { u: 10.4, v: 3.9, col: "#10b981", ph: 4.9 },
+    ].forEach((d) => {
+      push(d.u + d.v, () => {
+        const p = iso(d.u, d.v, z);
+        drawCozyDesk(targetCtx, p.x, p.y, d.col, night, t, d.ph);
+      });
+    });
+    push(4.8, () => { const p = iso(2.4, 2.4, z); drawIndoorPlant(targetCtx, p.x, p.y); });
+  } else if (f === 1) {
+    // Pantry Coffee Counter (Lt.1 inside left)
+    push(8.4, () => {
+      const p = iso(4.2, 4.2, z);
+      r(targetCtx, p.x - 14, p.y - 10, 28, 11, PALETTE.outline);
+      r(targetCtx, p.x - 13, p.y - 9, 26, 5, "#faf0dc");
+      r(targetCtx, p.x - 13, p.y - 4, 26, 4, "#9c5e35");
+      r(targetCtx, p.x - 8, p.y - 14, 8, 6, PALETTE.outline);
+      r(targetCtx, p.x - 7, p.y - 13, 6, 4, "#b45309");
+      const steamY = Math.round((t * 6) % 4);
+      r(targetCtx, p.x - 5, p.y - 17 - steamY, 2, 2, "rgba(255,255,255,0.75)");
+    });
+    // PS5 Gaming Corner (Lt.1 inside right)
+    push(14.4, () => {
+      const p = iso(10.0, 4.4, z);
+      r(targetCtx, p.x - 12, p.y - 11, 24, 11, PALETTE.outline);
+      r(targetCtx, p.x - 11, p.y - 10, 22, 6, "#1e293b");
+      const gx = Math.round((t * 14) % 14);
+      r(targetCtx, p.x - 9 + gx, p.y - 8, 3, 2, "#22d3ee");
+      r(targetCtx, p.x + 6, p.y - 8, 2, 3, "#ec4899");
+    });
+  }
+
+  for (const ch of charsOnFloor) {
+    push(ch.u + ch.v, () => drawPixelCharacter(targetCtx, ch, t));
+  }
+
+  items.sort((a, b) => a.depth - b.depth);
+  for (const it of items) {
+    it.drawFn();
+  }
+
+  // Front Corner Wooden Pillars (thin so they frame the cutaway cleanly)
+  const pFrontR = iso(BLDG.u1, BLDG.v0, z);
+  r(targetCtx, pFrontR.x - 2, pFrontR.y - BLDG.wallH, 4, BLDG.wallH, PALETTE.outline);
+  r(targetCtx, pFrontR.x - 1, pFrontR.y - BLDG.wallH + 1, 2, BLDG.wallH - 2, PALETTE.fenceHi);
+
+  // Elevator Cab segment if near this floor
+  if (Math.abs(elevatorCabZ - z) < 28) {
+    const ep = iso(BLDG.elevU, BLDG.elevV, elevatorCabZ);
+    r(targetCtx, ep.x - 9, ep.y - 22, 18, 22, PALETTE.outline);
+    r(targetCtx, ep.x - 8, ep.y - 21, 16, 20, "rgba(186, 230, 253, 0.72)");
+    r(targetCtx, ep.x - 8, ep.y - 4, 16, 3, PALETTE.woodA);
+  }
+}
+
+function drawPixelWorld(targetCtx, t, night, chars = [], elevatorCabZ = 56) {
   // 1. Pastel Peach Sky Backdrop + Fluffy Stardew Clouds
   const skyGrad = targetCtx.createLinearGradient(0, 0, 0, WORLD_H);
   skyGrad.addColorStop(0, night ? PALETTE.skyNightTop : PALETTE.skyDayTop);
@@ -457,23 +603,21 @@ function drawPixelWorld(targetCtx, t, night, chars = []) {
   targetCtx.fillStyle = skyGrad;
   targetCtx.fillRect(0, 0, WORLD_W, WORLD_H);
 
-  drawStardewCloud(targetCtx, 95 + Math.sin(t * 0.25) * 4, 92, 1.0, night);
-  drawStardewCloud(targetCtx, 180 + Math.cos(t * 0.2) * 3, 62, 0.8, night);
-  drawStardewCloud(targetCtx, 355 + Math.sin(t * 0.22) * 4, 72, 1.05, night);
-  drawStardewCloud(targetCtx, 445 + Math.cos(t * 0.18) * 3, 112, 0.9, night);
+  drawStardewCloud(targetCtx, 88 + Math.sin(t * 0.25) * 4, 118, 1.0, night);
+  drawStardewCloud(targetCtx, 155 + Math.cos(t * 0.2) * 3, 68, 0.85, night);
+  drawStardewCloud(targetCtx, 388 + Math.sin(t * 0.22) * 4, 82, 1.05, night);
+  drawStardewCloud(targetCtx, 452 + Math.cos(t * 0.18) * 3, 142, 0.9, night);
 
-  // Top & Bottom Stardew Parchment Banners
-  drawParchmentBanner(targetCtx, WORLD_W * 0.5, 16, 178, "Antigravity Corp Studio", night);
-  drawParchmentBanner(targetCtx, WORLD_W * 0.5, WORLD_H - 30, 152, "Cozy Loft · Open Office", night);
+  drawParchmentBanner(targetCtx, WORLD_W * 0.5, 14, 194, "Antigravity Corp · 3 Lantai", night);
+  drawParchmentBanner(targetCtx, WORLD_W * 0.5, WORLD_H - 26, 158, "Stardew Cozy Studio", night);
 
-  // 2. Floating Isometric Diorama Earth Slab (Bottom Cut Edges)
-  const topCorner = iso(0, 0);
-  const rightCorner = iso(GRID_U, 0);
-  const bottomCorner = iso(GRID_U, GRID_V);
-  const leftCorner = iso(0, GRID_V);
+  // 2. Floating Isometric Diorama Earth Slab
+  const topCorner = iso(0, 0, 0);
+  const rightCorner = iso(GRID_U, 0, 0);
+  const bottomCorner = iso(GRID_U, GRID_V, 0);
+  const leftCorner = iso(0, GRID_V, 0);
   const SLAB_D = 16;
 
-  // Drop shadow below floating island
   poly(
     targetCtx,
     [
@@ -484,258 +628,96 @@ function drawPixelWorld(targetCtx, t, night, chars = []) {
     ],
     "rgba(56, 31, 20, 0.16)"
   );
-
-  // Left soil face
   poly(
     targetCtx,
-    [
-      leftCorner,
-      bottomCorner,
-      { x: bottomCorner.x, y: bottomCorner.y + SLAB_D },
-      { x: leftCorner.x, y: leftCorner.y + SLAB_D },
-    ],
+    [leftCorner, bottomCorner, { x: bottomCorner.x, y: bottomCorner.y + SLAB_D }, { x: leftCorner.x, y: leftCorner.y + SLAB_D }],
     PALETTE.soilSideL,
     PALETTE.outline
   );
-  // Right soil face
   poly(
     targetCtx,
-    [
-      bottomCorner,
-      rightCorner,
-      { x: rightCorner.x, y: rightCorner.y + SLAB_D },
-      { x: bottomCorner.x, y: bottomCorner.y + SLAB_D },
-    ],
+    [bottomCorner, rightCorner, { x: rightCorner.x, y: rightCorner.y + SLAB_D }, { x: bottomCorner.x, y: bottomCorner.y + SLAB_D }],
     PALETTE.soilSideR,
     PALETTE.outline
   );
 
-  // 3. Isometric Ground Tiles (Grass + Wooden Office Deck + Pumpkin Garden)
+  // 3. Base Island Grass & Pumpkin Garden Tiles
   const gA = night ? PALETTE.grassNightA : PALETTE.grassA;
   const gB = night ? PALETTE.grassNightB : PALETTE.grassB;
-  const wA = night ? PALETTE.woodNightA : PALETTE.woodA;
-  const wB = night ? PALETTE.woodNightB : PALETTE.woodB;
 
   for (let u = 0; u < GRID_U; u++) {
     for (let v = 0; v < GRID_V; v++) {
       const alt = (u + v) % 2 === 0;
-      const inOfficeDeck = u >= 2 && u <= 12 && v >= 2 && v <= 10;
-      const inGarden = u >= 13 && u <= 14 && v >= 6 && v <= 12;
-
-      let fill = alt ? gA : gB;
-      let stroke = null;
-      if (inOfficeDeck) {
-        fill = alt ? wA : wB;
-        stroke = night ? PALETTE.woodNightLine : PALETTE.woodLine;
-      } else if (inGarden) {
-        fill = alt ? "#b07d4f" : "#9c6b3f";
-      }
-      drawIsoTile(targetCtx, u, v, fill, stroke);
+      const inGarden = u >= 12 && u <= 14 && v >= 9 && v <= 13;
+      drawIsoTile(targetCtx, u, v, 0, inGarden ? (alt ? "#b07d4f" : "#9c6b3f") : (alt ? gA : gB));
     }
   }
 
   // Overhanging grass tufts along bottom-left & bottom-right island rim
   const rimCol = night ? PALETTE.grassNightDark : PALETTE.grassDark;
   for (let i = 0; i < 15; i++) {
-    const pL = iso(i + 0.4, GRID_V);
+    const pL = iso(i + 0.4, GRID_V, 0);
     r(targetCtx, pL.x - 2, pL.y - 1, 5, 4, rimCol);
-    const pR = iso(GRID_U, i + 0.4);
+    const pR = iso(GRID_U, i + 0.4, 0);
     r(targetCtx, pR.x - 2, pR.y - 1, 5, 4, rimCol);
   }
 
-  // Cozy Red & Cream Checkered Picnic/Lounge Rug on grass (u: 6..9, v: 11..13)
+  // Checkered Red-Cream Picnic Lounge Rug on sunny front lawn (u: 6..9, v: 10..13)
   for (let u = 6; u < 9; u++) {
-    for (let v = 11; v < 14; v++) {
+    for (let v = 10; v < 13; v++) {
       const chk = (u + v) % 2 === 0;
-      drawIsoTile(targetCtx, u, v, chk ? "#d9534f" : "#faecd2");
+      drawIsoTile(targetCtx, u, v, 0, chk ? "#d9534f" : "#faecd2");
     }
   }
 
-  // 4. Open-Air Back Walls (along u=2..13 at v=2, and along u=2 at v=2..11)
-  const wTop = night ? PALETTE.wallNightTop : PALETTE.wallTop;
-  const wWain = night ? PALETTE.wallNightWain : PALETTE.wallWainscot;
-  const WALL_H = 22;
+  // Isometric Glass Elevator Shaft Frame on Right Side of Building
+  const epBot = iso(BLDG.elevU, BLDG.elevV, 0);
+  const epTop = iso(BLDG.elevU, BLDG.elevV, FLOOR_Z[3] + BLDG.wallH);
+  r(targetCtx, epBot.x - 10, epTop.y, 20, epBot.y - epTop.y, "rgba(56, 189, 248, 0.14)");
+  r(targetCtx, epBot.x - 10, epTop.y, 2, epBot.y - epTop.y, PALETTE.outline);
+  r(targetCtx, epBot.x + 8, epTop.y, 2, epBot.y - epTop.y, PALETTE.outline);
 
-  const pBackL = iso(2, 2);
-  const pBackR = iso(13, 2);
-  const pBackD = iso(2, 11);
-
-  // Back-right wall (CEO / Engineering / Design)
-  poly(
-    targetCtx,
-    [
-      pBackL,
-      pBackR,
-      { x: pBackR.x, y: pBackR.y - WALL_H },
-      { x: pBackL.x, y: pBackL.y - WALL_H },
-    ],
-    wTop,
-    PALETTE.outline
-  );
-  poly(
-    targetCtx,
-    [
-      pBackL,
-      pBackR,
-      { x: pBackR.x, y: pBackR.y - 8 },
-      { x: pBackL.x, y: pBackL.y - 8 },
-    ],
-    wWain,
-    PALETTE.outline
-  );
-
-  // Back-left wall (Lab Riset)
-  poly(
-    targetCtx,
-    [
-      pBackL,
-      pBackD,
-      { x: pBackD.x, y: pBackD.y - WALL_H },
-      { x: pBackL.x, y: pBackL.y - WALL_H },
-    ],
-    wTop,
-    PALETTE.outline
-  );
-  poly(
-    targetCtx,
-    [
-      pBackL,
-      pBackD,
-      { x: pBackD.x, y: pBackD.y - 8 },
-      { x: pBackL.x, y: pBackL.y - 8 },
-    ],
-    wWain,
-    PALETTE.outline
-  );
-
-  // Cottage Windows on back-right wall
-  [4.5, 10.2].forEach((wu) => {
-    const wp = iso(wu, 2);
-    r(targetCtx, wp.x - 6, wp.y - 19, 12, 10, PALETTE.outline);
-    r(targetCtx, wp.x - 5, wp.y - 18, 10, 8, night ? "#fde047" : "#9cd3f7");
-    r(targetCtx, wp.x - 1, wp.y - 18, 2, 8, PALETTE.outline);
+  // 4. Draw 3 Cutaway Floors Bottom-to-Top (Lt.1 -> Lt.2 -> Lt.3)
+  [1, 2, 3].forEach((f) => {
+    const floorChars = chars.filter((c) => Math.round(c.currentFloor || 1) === f);
+    drawBuildingFloor(targetCtx, f, t, night, floorChars, elevatorCabZ);
   });
 
-  // 5. Y-Sorted (u + v) Renderables: Fences, Trees, Pumpkins, Furniture, Cat, Characters
-  const renderables = [];
-  const push = (depth, drawFn) => renderables.push({ depth, drawFn });
+  // Shingled Cottage Roof Overhang along the Back Walls of Lt.3
+  const roofZ = FLOOR_Z[3] + BLDG.wallH;
+  const rBL = iso(BLDG.u0 - 0.3, BLDG.v0 - 0.3, roofZ);
+  const rBR = iso(BLDG.u1 + 0.2, BLDG.v0 - 0.3, roofZ);
+  const rBD = iso(BLDG.u0 - 0.3, BLDG.v1 + 0.2, roofZ);
+  poly(targetCtx, [rBL, rBR, { x: rBR.x, y: rBR.y - 9 }, { x: rBL.x, y: rBL.y - 9 }], "#b55239", PALETTE.outline);
+  poly(targetCtx, [rBL, rBD, { x: rBD.x, y: rBD.y - 9 }, { x: rBL.x, y: rBL.y - 9 }], "#963f2a", PALETTE.outline);
 
-  // Wooden Fences on island perimeter
-  push(1.2, () => drawIsoFenceRun(targetCtx, 3.2, 0.7, 9.5, 0.7, 4));
-  push(24.5, () => drawIsoFenceRun(targetCtx, 9.5, 15.1, 14.5, 15.1, 4));
+  // 5. Exterior Yard Props (Trees, Fences, Pumpkins, Tuxedo Cat, Lawn Characters)
+  const lawnItems = [];
+  const pushLawn = (depth, drawFn) => lawnItems.push({ depth, drawFn });
 
-  // Stardew Trees & Golden Harvest Crates on left lush corner
-  push(3.5, () => {
-    const p = iso(0.9, 2.2);
-    drawPlumTree(targetCtx, p.x, p.y, 0.4, t);
-  });
-  push(5.5, () => {
-    const p = iso(1.2, 4.3);
-    drawPineTree(targetCtx, p.x, p.y, 1.4, t);
-  });
-  push(7.5, () => {
-    const p = iso(0.9, 6.6);
-    drawPlumTree(targetCtx, p.x, p.y, 2.2, t);
-  });
+  pushLawn(6.5, () => { const p = iso(0.9, 5.5, 0); drawPlumTree(targetCtx, p.x, p.y, 0.4, t); });
+  pushLawn(9.0, () => { const p = iso(1.1, 7.9, 0); drawPineTree(targetCtx, p.x, p.y, 1.4, t); });
+  pushLawn(11.5, () => { const p = iso(0.9, 10.4, 0); drawPlumTree(targetCtx, p.x, p.y, 2.2, t); });
 
-  // Pumpkin Garden (u: 13.5..14.5, v: 6.5..11.5)
-  for (let pv = 6.6; pv <= 11.6; pv += 1.6) {
-    push(13.5 + pv, () => {
-      const p = iso(13.5, pv);
-      drawPumpkin(targetCtx, p.x, p.y);
-    });
-    push(14.5 + pv, () => {
-      const p = iso(14.5, pv + 0.5);
-      drawPumpkin(targetCtx, p.x, p.y);
-    });
+  pushLawn(24.5, () => drawIsoFenceRun(targetCtx, 9.2, 15.1, 14.5, 15.1, 4));
+  pushLawn(25.0, () => drawIsoFenceRun(targetCtx, 1.2, 15.1, 5.2, 15.1, 3));
+
+  for (let pv = 9.4; pv <= 12.6; pv += 1.6) {
+    pushLawn(12.6 + pv, () => { const p = iso(12.6, pv, 0); drawPumpkin(targetCtx, p.x, p.y); });
+    pushLawn(13.8 + pv, () => { const p = iso(13.8, pv + 0.5, 0); drawPumpkin(targetCtx, p.x, p.y); });
   }
 
-  // Cozy Fireplace at CEO back wall (u: 7.4, v: 2.3)
-  push(9.6, () => {
-    const p = iso(7.4, 2.3);
-    drawFireplace(targetCtx, p.x, p.y, t);
-  });
+  pushLawn(7.4 + 12.6, () => drawPetCat(targetCtx, 7.4 + Math.sin(t * 0.6) * 0.3, 12.6, t));
 
-  // Office Desks
-  const deskDefs = [
-    { u: 3.4,  v: 3.2, col: "#3b82f6", ph: 0.2 },
-    { u: 7.4,  v: 2.9, col: "#6366f1", ph: 1.0 },
-    { u: 11.4, v: 3.2, col: "#ec4899", ph: 2.1 },
-    { u: 3.4,  v: 7.0, col: "#0891b2", ph: 3.0 },
-    { u: 11.4, v: 7.0, col: "#d97706", ph: 3.9 },
-    { u: 11.4, v: 10.6, col: "#10b981", ph: 4.7 },
-  ];
-  deskDefs.forEach((d) => {
-    push(d.u + d.v, () => {
-      const p = iso(d.u, d.v);
-      drawCozyDesk(targetCtx, p.x, p.y, d.col, night, t, d.ph);
-    });
-  });
+  // Characters currently on the front lawn (v > BLDG.v1 on Lt.1)
+  chars
+    .filter((c) => Math.round(c.currentFloor || 1) === 1 && c.v > BLDG.v1)
+    .forEach((ch) => pushLawn(ch.u + ch.v, () => drawPixelCharacter(targetCtx, ch, t)));
 
-  // Potted Plants
-  [
-    { u: 2.3, v: 2.5 },
-    { u: 12.4, v: 2.5 },
-    { u: 2.3, v: 10.2 },
-    { u: 12.4, v: 10.2 },
-  ].forEach((pl) => {
-    push(pl.u + pl.v, () => {
-      const p = iso(pl.u, pl.v);
-      drawIndoorPlant(targetCtx, p.x, p.y);
-    });
-  });
-
-  // Pantry Coffee Bar (u: 3.8, v: 11.4)
-  push(15.2, () => {
-    const p = iso(3.8, 11.4);
-    r(targetCtx, p.x - 14, p.y - 10, 28, 11, PALETTE.outline);
-    r(targetCtx, p.x - 13, p.y - 9, 26, 5, "#faf0dc");
-    r(targetCtx, p.x - 13, p.y - 4, 26, 4, "#9c5e35");
-    r(targetCtx, p.x - 8, p.y - 14, 8, 6, PALETTE.outline);
-    r(targetCtx, p.x - 7, p.y - 13, 6, 4, "#b45309");
-    const steamY = Math.round((t * 6) % 4);
-    r(targetCtx, p.x - 5, p.y - 17 - steamY, 2, 2, "rgba(255,255,255,0.75)");
-  });
-
-  // PS5 Gaming Corner (u: 10.0, v: 12.0)
-  push(22.0, () => {
-    const p = iso(10.0, 12.0);
-    r(targetCtx, p.x - 12, p.y - 11, 24, 11, PALETTE.outline);
-    r(targetCtx, p.x - 11, p.y - 10, 22, 6, "#1e293b");
-    const gx = Math.round((t * 14) % 14);
-    r(targetCtx, p.x - 9 + gx, p.y - 8, 3, 2, "#22d3ee");
-    r(targetCtx, p.x + 6, p.y - 8, 2, 3, "#ec4899");
-  });
-
-  // Cute Tuxedo Office Cat near the picnic rug!
-  push(7.5 + 12.2, () => drawPetCat(targetCtx, 7.5 + Math.sin(t * 0.6) * 0.3, 12.2, t));
-
-  // Push all AI Agent characters
-  for (const ch of chars) {
-    push(ch.u + ch.v, () => drawPixelCharacter(targetCtx, ch, t));
+  lawnItems.sort((a, b) => a.depth - b.depth);
+  for (const it of lawnItems) {
+    it.drawFn();
   }
-
-  renderables.sort((a, b) => a.depth - b.depth);
-  for (const item of renderables) {
-    item.drawFn();
-  }
-
-  // Zone Labels (subtle Stardew parchment tags)
-  const zoneLabels = [
-    { u: 3.4, v: 2.3, text: "ENG" },
-    { u: 7.4, v: 2.3, text: "CEO" },
-    { u: 11.4, v: 2.3, text: "DESAIN" },
-    { u: 3.4, v: 6.3, text: "RISET" },
-    { u: 11.4, v: 6.3, text: "KONTEN" },
-    { u: 7.3, v: 13.7, text: "LOUNGE" },
-  ];
-  targetCtx.font = "bold 5px monospace";
-  targetCtx.textAlign = "center";
-  zoneLabels.forEach((zl) => {
-    const p = iso(zl.u, zl.v);
-    targetCtx.fillStyle = night ? "rgba(254, 243, 199, 0.78)" : "rgba(56, 31, 20, 0.72)";
-    targetCtx.fillText(zl.text, p.x, p.y - 24);
-  });
 }
 
 // -------------------- Stardew-Style Chibi Character Renderer --------------------
@@ -778,7 +760,7 @@ function drawPixelEmote(targetCtx, emote, ex, ey, t) {
 }
 
 function drawPixelCharacter(targetCtx, ch, t) {
-  const pos = iso(ch.u, ch.v);
+  const pos = iso(ch.u, ch.v, ch.z);
   const x = Math.round(pos.x);
   const y = Math.round(pos.y);
 
@@ -876,12 +858,13 @@ function drawPixelCharacter(targetCtx, ch, t) {
   }
 }
 
-// -------------------- Human-Like Social Engine, Iso Pathfinding & Beams --------------------
+// -------------------- Multi-Floor Social Engine, Iso Elevator & Beams --------------------
 const characterMap = new Map();
 const activeBeams = [];
 const pairGreetCooldowns = new Map();
 let globalNextMeetingAt = 0;
 let nextLoungeBanterAt = 3.5;
+let elevatorCabZ = FLOOR_Z[2];
 
 const REPLY_LINES_DELEGATE = [
   "Siap, langsung kucek!",
@@ -926,16 +909,28 @@ function clearMeeting(ch) {
   }
 }
 
-function computeWaypoints(fu, fv, tu, tv) {
+function computeWaypoints(fu, fv, ff, tu, tv, tf) {
   const pts = [];
-  if (Math.hypot(tu - fu, tv - fv) < 2.2) {
-    pts.push({ u: tu, v: tv });
+  const fz = FLOOR_Z[ff];
+  const tz = FLOOR_Z[tf];
+
+  if (ff === tf) {
+    if (Math.hypot(tu - fu, tv - fv) < 2.2) {
+      pts.push({ u: tu, v: tv, z: tz, floor: tf });
+      return pts;
+    }
+    const aisleV = ff === 1 && (fv > 7 || tv > 7) ? 8.2 : 5.8;
+    pts.push({ u: fu, v: aisleV, z: fz, floor: ff });
+    pts.push({ u: tu, v: aisleV, z: fz, floor: ff });
+    pts.push({ u: tu, v: tv, z: tz, floor: tf });
     return pts;
   }
-  const aisleV = 9.0;
-  pts.push({ u: fu, v: aisleV });
-  pts.push({ u: tu, v: aisleV });
-  pts.push({ u: tu, v: tv });
+
+  pts.push({ u: fu, v: 5.8, z: fz, floor: ff });
+  pts.push({ u: BLDG.elevU, v: BLDG.elevV, z: fz, floor: ff, elev: true });
+  pts.push({ u: BLDG.elevU, v: BLDG.elevV, z: tz, floor: tf, elev: true });
+  pts.push({ u: tu, v: 5.8, z: tz, floor: tf });
+  pts.push({ u: tu, v: tv, z: tz, floor: tf });
   return pts;
 }
 
@@ -982,10 +977,13 @@ function syncAgents(agents, selectedId = null) {
       ch = {
         u: spot.u,
         v: spot.v,
+        z: FLOOR_Z[spot.floor],
+        currentFloor: spot.floor,
         dir: spot.dir || "down",
         targetDir: spot.dir || "down",
         destU: spot.u,
         destV: spot.v,
+        destFloor: spot.floor,
         waypoints: [],
         isWalking: false,
         isSelected: false,
@@ -1008,11 +1006,12 @@ function syncAgents(agents, selectedId = null) {
       const titleParts = (ag.fullTitle || ag.name).split("·");
       ch.nameSpan.textContent = ag.name;
       ch.roleSpan.textContent = titleParts[1] ? `·${titleParts[1]}` : "";
-      if (Math.abs(ch.destU - spot.u) > 0.15 || Math.abs(ch.destV - spot.v) > 0.15) {
+      if (Math.abs(ch.destU - spot.u) > 0.15 || Math.abs(ch.destV - spot.v) > 0.15 || ch.destFloor !== spot.floor) {
         clearMeeting(ch);
         ch.destU = spot.u;
         ch.destV = spot.v;
-        ch.waypoints = computeWaypoints(ch.u, ch.v, spot.u, spot.v);
+        ch.destFloor = spot.floor;
+        ch.waypoints = computeWaypoints(ch.u, ch.v, ch.currentFloor, spot.u, spot.v, spot.floor);
       }
       ch.targetDir = spot.dir || "down";
       ch.data = ag;
@@ -1030,8 +1029,8 @@ function spawnBeam(fromId, toId, type, label = "") {
   const src = fromId === "user" ? null : characterMap.get(fromId);
   if (fromId !== "user" && (!src || src === dst)) return;
 
-  const pSrc = src ? iso(src.u, src.v) : iso(7.5, 15.0);
-  const pDst = iso(dst.u, dst.v);
+  const pSrc = src ? iso(src.u, src.v, src.z) : iso(7.0, 14.5, 0);
+  const pDst = iso(dst.u, dst.v, dst.z);
 
   const col = type === "reply" ? "#22c55e" : (type === "delegate" ? "#38bdf8" : "#f59e0b");
   const tag = type === "reply" ? "TERIMA" : (type === "delegate" ? "KIRIM" : "PROMPT");
@@ -1056,9 +1055,10 @@ function spawnBeam(fromId, toId, type, label = "") {
   const anyBusy = [...characterMap.values()].some((c) => Boolean(c.meeting));
   if (!anyBusy && tNow >= globalNextMeetingAt && (type === "delegate" || type === "reply")) {
     globalNextMeetingAt = tNow + 6.5;
-    const meetOffset = dst.destU > 7.5 ? -1.1 : 1.1;
-    const meetU = Math.max(2.5, Math.min(12.5, dst.destU + meetOffset));
+    const meetOffset = dst.destU > 7.0 ? -1.1 : 1.1;
+    const meetU = Math.max(2.6, Math.min(11.4, dst.destU + meetOffset));
     const meetV = dst.destV;
+    const meetFloor = dst.destFloor;
     const msgA = (label || (type === "delegate" ? "Tolong cek ini ya" : "Task sudah beres!")).slice(0, 48);
     const msgB = type === "delegate"
       ? REPLY_LINES_DELEGATE[Math.floor(Math.random() * REPLY_LINES_DELEGATE.length)]
@@ -1066,7 +1066,7 @@ function spawnBeam(fromId, toId, type, label = "") {
 
     src.meeting = { partnerId: toId, role: "visitor", phase: "approaching", timer: 0, msgA, msgB };
     dst.meeting = { partnerId: fromId, role: "host", phase: "waiting", timer: 0, msgA, msgB };
-    src.waypoints = computeWaypoints(src.u, src.v, meetU, meetV);
+    src.waypoints = computeWaypoints(src.u, src.v, src.currentFloor, meetU, meetV, meetFloor);
     setSocialReaction(src, msgA, type === "delegate" ? "alert" : "star", 2.4, tNow);
   } else {
     setSocialReaction(dst, null, type === "delegate" ? "think" : "star", 2.0, tNow);
@@ -1074,14 +1074,14 @@ function spawnBeam(fromId, toId, type, label = "") {
 }
 
 controller = createOfficeController({
-  themeLabel: "Stardew Isometric",
+  themeLabel: "Stardew 3 Lantai",
   syncAgents,
   spawnBeam,
   focusAgent: (id) => {
     const ch = characterMap.get(id);
     if (ch) {
-      const p = iso(ch.u, ch.v);
-      focusCameraAt(p.x, p.y - 10, 3.05);
+      const p = iso(ch.u, ch.v, ch.z);
+      focusCameraAt(p.x, p.y - 10, 2.95);
     }
   },
   onDrawerToggle: () => fitDefaultCamera(true),
@@ -1106,30 +1106,38 @@ function frame(now) {
   }
 
   let walkingCount = 0;
+  let elevRiderZ = null;
   for (const ch of characterMap.values()) {
     ch.isWalking = false;
     if (ch.waypoints.length > 0) {
       const wp = ch.waypoints[0];
       const du = wp.u - ch.u;
       const dv = wp.v - ch.v;
-      const dist = Math.hypot(du, dv);
-      const speed = 2.8;
-      if (dist > 0.08) {
+      const dz = wp.z - ch.z;
+      const distUV = Math.hypot(du, dv);
+      const distZ = Math.abs(dz);
+
+      if (distUV > 0.08) {
         ch.isWalking = true;
         walkingCount += 1;
-        const step = Math.min(dist, speed * dt);
-        ch.u += (du / dist) * step;
-        ch.v += (dv / dist) * step;
+        const step = Math.min(distUV, 3.0 * dt);
+        ch.u += (du / distUV) * step;
+        ch.v += (dv / distUV) * step;
         const scrDx = du - dv;
         const scrDy = du + dv;
-        if (Math.abs(scrDx) > Math.abs(scrDy)) {
-          ch.dir = scrDx > 0 ? "right" : "left";
-        } else {
-          ch.dir = scrDy > 0 ? "down" : "up";
-        }
+        ch.dir = Math.abs(scrDx) > Math.abs(scrDy) ? (scrDx > 0 ? "right" : "left") : (scrDy > 0 ? "down" : "up");
+      } else if (distZ > 1.0) {
+        ch.isWalking = true;
+        walkingCount += 1;
+        const stepZ = Math.min(distZ, 78 * dt);
+        ch.z += Math.sign(dz) * stepZ;
+        elevRiderZ = ch.z;
+        ch.currentFloor = ch.z > 84 ? 3 : (ch.z > 28 ? 2 : 1);
       } else {
         ch.u = wp.u;
         ch.v = wp.v;
+        ch.z = wp.z;
+        ch.currentFloor = wp.floor;
         ch.waypoints.shift();
         if (ch.waypoints.length > 0) ch.isWalking = true;
       }
@@ -1147,8 +1155,8 @@ function frame(now) {
           partner.socialPose = "chat";
         } else if (ch.meeting.phase === "talking") {
           ch.meeting.timer += dt;
-          const pA = iso(ch.u, ch.v);
-          const pB = iso(partner.u, partner.v);
+          const pA = iso(ch.u, ch.v, ch.z);
+          const pB = iso(partner.u, partner.v, partner.z);
           ch.dir = pA.x < pB.x ? "right" : "left";
           ch.socialPose = "chat";
           if (ch.meeting.role === "visitor") {
@@ -1162,7 +1170,7 @@ function frame(now) {
               host.meeting = null;
               host.socialPose = null;
               host.dir = host.targetDir;
-              ch.waypoints = computeWaypoints(ch.u, ch.v, ch.destU, ch.destV);
+              ch.waypoints = computeWaypoints(ch.u, ch.v, ch.currentFloor, ch.destU, ch.destV, ch.destFloor);
             }
           }
         } else {
@@ -1175,6 +1183,12 @@ function frame(now) {
     }
   }
 
+  if (elevRiderZ !== null) {
+    elevatorCabZ = elevRiderZ;
+  } else {
+    elevatorCabZ += (FLOOR_Z[2] - elevatorCabZ) * Math.min(1, dt * 2.5);
+  }
+
   const allChars = [...characterMap.values()];
   for (let i = 0; i < allChars.length; i++) {
     for (let j = i + 1; j < allChars.length; j++) {
@@ -1182,6 +1196,7 @@ function frame(now) {
       const b = allChars[j];
       if (a.meeting || b.meeting) continue;
       if (!a.isWalking && !b.isWalking) continue;
+      if (a.currentFloor !== b.currentFloor) continue;
       if (Math.hypot(a.u - b.u, a.v - b.v) < 1.3) {
         const pairKey = a.data.id < b.data.id ? `${a.data.id}|${b.data.id}` : `${b.data.id}|${a.data.id}`;
         if ((pairGreetCooldowns.get(pairKey) || 0) < t) {
@@ -1220,7 +1235,7 @@ function frame(now) {
   ctx.translate(-cam.cx, -cam.cy);
   ctx.imageSmoothingEnabled = false;
 
-  drawPixelWorld(ctx, t, isNightTheme, allChars);
+  drawPixelWorld(ctx, t, isNightTheme, allChars, elevatorCabZ);
 
   for (let i = activeBeams.length - 1; i >= 0; i--) {
     const b = activeBeams[i];
@@ -1232,12 +1247,12 @@ function frame(now) {
     const liveSrc = b.fromId === "user" ? null : characterMap.get(b.fromId);
     const liveDst = characterMap.get(b.toId);
     if (liveSrc) {
-      const ps = iso(liveSrc.u, liveSrc.v);
+      const ps = iso(liveSrc.u, liveSrc.v, liveSrc.z);
       b.x1 = ps.x;
       b.y1 = ps.y - 12;
     }
     if (liveDst) {
-      const pd = iso(liveDst.u, liveDst.v);
+      const pd = iso(liveDst.u, liveDst.v, liveDst.z);
       b.x2 = pd.x;
       b.y2 = pd.y - 12;
     }
@@ -1297,7 +1312,7 @@ function frame(now) {
 
   ctx.restore();
 
-  const sortedChars = [...allChars].sort((a, b) => (a.u + a.v) - (b.u + b.v));
+  const sortedChars = [...allChars].sort((a, b) => (a.currentFloor - b.currentFloor) || ((a.u + a.v) - (b.u + b.v)));
   const placedPills = [];
   for (const ch of sortedChars) {
     const hasSocial = Boolean(ch.socialBubble && ch.socialUntil > t);
@@ -1309,7 +1324,7 @@ function frame(now) {
       ch.bubbleEl.textContent = ag.thoughtBubble || STATE_LABELS[ag.state] || "Aktif";
       ch.bubbleEl.style.display = (ag.state === "working" || ag.state === "chatting" || ch.isSelected) ? "block" : "none";
     }
-    const p = iso(ch.u, ch.v);
+    const p = iso(ch.u, ch.v, ch.z);
     const scr = worldToScreen(p.x, p.y - 22);
     let sx = scr.x;
     let sy = scr.y;
