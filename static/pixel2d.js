@@ -1,144 +1,107 @@
 /**
- * Antigravity Corp — Stardew-Style 3/4 Top-Down 2D Pixel Art AI Office
- * Cozy Pelican-Town inspired single-floor studio with rich pixel textures,
- * warm outlines, fireplace, mullioned windows with curtains, tasseled rugs,
- * Y-sorted depth, 2D aisle pathfinding, and 3 switchable pixel art styles.
+ * Antigravity Corp — Isometric Stardew Valley Diorama Office
+ * Floating 3/4 isometric pixel-art island with pastel sky, fluffy clouds,
+ * earthy soil rim, wooden fences, Stardew trees, pumpkin garden, cozy open-wall
+ * studio deck, Y-sorted (u+v) depth, and human-like AI agent interactions.
  */
 import { STATE_LABELS, STATE_COLORS, createOfficeController } from "./shared-ui.js";
 
-// -------------------- Locked Cozy Pastel Loft Pixel Art Preset --------------------
-const PIXEL_STYLES = {
-  cozy: {
-    id: "cozy",
-    label: "Cozy Pastel Loft",
-    outline: "#381f14",
-    grassDay: "#b59645",
-    grassMidDay: "#c7a854",
-    grassSpeckDay: "#947832",
-    grassNight: "#2b2a24",
-    grassMidNight: "#38352c",
-    grassSpeckNight: "#1e1d18",
-    pathDay: "#e3c598",
-    pathEdgeDay: "#b89161",
-    pathStoneDay: "#cfa776",
-    pathNight: "#544538",
-    pathEdgeNight: "#382d24",
-    pathStoneNight: "#473a2f",
-    treeTrunk: "#6e3d24",
-    treeTrunkHi: "#8c5132",
-    treeDark: "#9e4722",
-    treeMid: "#cf6a2b",
-    treeLight: "#f09d43",
-    roofDay: "#9e4332",
-    roofHiDay: "#ba5643",
-    roofTrimDay: "#4d2718",
-    roofNight: "#471e17",
-    roofHiNight: "#5c2920",
-    roofTrimNight: "#24110a",
-    wallTopDay: "#faecd2",
-    wallShadeDay: "#edd9b7",
-    wallWainscotDay: "#8c5230",
-    wallWainscotHiDay: "#a6653f",
-    wallTopNight: "#423347",
-    wallShadeNight: "#332638",
-    wallWainscotNight: "#472c1e",
-    wallWainscotHiNight: "#593827",
-    woodA: "#c78954",
-    woodB: "#bd7e48",
-    woodHi: "#d49863",
-    woodLine: "#875126",
-    woodNightA: "#573b27",
-    woodNightB: "#4d3321",
-    woodNightHi: "#63442e",
-    woodNightLine: "#332013",
-    tileA: "#f7ebd7",
-    tileB: "#e6cfb1",
-    tileNightA: "#3d3336",
-    tileNightB: "#2e2528",
-    trimOuter: "#381f14",
-    trimInner: "#7d4627",
-    winDay: "#fde68a",
-    winNight: "#fbbf24",
-    curtainMain: "#638c5e",
-    curtainDark: "#456641",
-    deskTop: "#dba26b",
-    deskHi: "#ebb784",
-    deskFront: "#995f34",
-    sofaMain: "#d97745",
-    sofaHi: "#eb9163",
-    sofaDark: "#a35027",
-    counterTop: "#faf0dc",
-    counterFront: "#9c5e35",
-    neonTrim: null,
-    fairyLights: true,
-    extraPlants: true,
-  },
+// -------------------- Cozy Stardew Palette --------------------
+const PALETTE = {
+  outline: "#381f14",
+  skyDayTop: "#fcd9c8",
+  skyDayBot: "#fce6d8",
+  skyNightTop: "#1b1630",
+  skyNightBot: "#2b2247",
+  cloudTop: "#ffffff",
+  cloudShade: "#d4d8f2",
+  cloudNightTop: "#5c5482",
+  cloudNightShade: "#3f3861",
+  grassA: "#73a83b",
+  grassB: "#82b846",
+  grassDark: "#578728",
+  grassNightA: "#27452e",
+  grassNightB: "#2f5236",
+  grassNightDark: "#1b3020",
+  soilTop: "#5c341f",
+  soilSideL: "#472716",
+  soilSideR: "#381d10",
+  woodA: "#d99d66",
+  woodB: "#cc8f58",
+  woodLine: "#9c6334",
+  woodNightA: "#63442e",
+  woodNightB: "#573b27",
+  woodNightLine: "#382416",
+  wallTop: "#faecd2",
+  wallWainscot: "#9e6236",
+  wallNightTop: "#473b4f",
+  wallNightWain: "#4d3222",
+  fenceMain: "#8c5b38",
+  fenceHi: "#b0784d",
+  deskTop: "#e3af78",
+  deskHi: "#f0c392",
+  deskFront: "#a3683b",
+  sofaMain: "#d4654a",
+  sofaHi: "#e88268",
+  sofaDark: "#9c3e28",
+  parchmentBg: "#f5deb3",
+  parchmentShade: "#e0be84",
+  parchmentBorder: "#7a4424",
 };
 
-const activeStyleId = "cozy";
 let isNightTheme = false;
 
-// -------------------- Stardew 1-Floor World Geometry --------------------
-const WORLD_W = 480;
-const WORLD_H = 300;
+// -------------------- Isometric World & Grid Geometry --------------------
+const WORLD_W = 540;
+const WORLD_H = 360;
+const ORIGIN_X = 270;
+const ORIGIN_Y = 74;
+const TILE_W = 24; // half-width = 12
+const TILE_H = 12; // half-height = 6
+const GRID_U = 16; // 0..16
+const GRID_V = 16; // 0..16
 
-const OFFICE_BOUNDS = {
-  x: 48,
-  y: 28,
-  w: 384,
-  h: 238,
-  wallTopH: 32,
-  floorY: 60,
-  doorX: 240,
-};
+function iso(u, v) {
+  return {
+    x: ORIGIN_X + (u - v) * (TILE_W * 0.5),
+    y: ORIGIN_Y + (u + v) * (TILE_H * 0.5),
+  };
+}
 
-const AISLES = {
-  mainY: 148,
-};
-
-const ZONES = [
-  { name: "Divisi Engineering", x: 56,  y: 64,  w: 88,  h: 72, col: "#3b82f6", rugFill: "rgba(59,130,246,0.22)", labelX: 100, labelY: 71 },
-  { name: "Ruang CEO",          x: 158, y: 64,  w: 164, h: 72, col: "#b94e48", rugFill: "rgba(185,78,72,0.24)",  labelX: 240, labelY: 71 },
-  { name: "Studio Desain",      x: 336, y: 64,  w: 88,  h: 72, col: "#d95f8c", rugFill: "rgba(217,95,140,0.22)", labelX: 380, labelY: 71 },
-  { name: "Lab Riset",          x: 56,  y: 158, w: 88,  h: 46, col: "#14969e", rugFill: "rgba(20,150,158,0.22)", labelX: 100, labelY: 165 },
-  { name: "Studio Konten",      x: 336, y: 158, w: 88,  h: 46, col: "#d9822b", rugFill: "rgba(217,130,43,0.22)", labelX: 380, labelY: 165 },
-  { name: "Pantry & Lounge",    x: 56,  y: 208, w: 268, h: 52, col: "#c26d47", rugFill: "rgba(194,109,71,0.20)", labelX: 196, labelY: 215 },
-  { name: "Divisi Operasional", x: 336, y: 208, w: 88,  h: 52, col: "#3e8e5c", rugFill: "rgba(62,142,92,0.22)",  labelX: 380, labelY: 215 },
-];
-
+// Desk & lounge spots in isometric (u, v) coordinates on the 16x16 island
 const DESK_SPOTS = {
-  "tim-ngoding": { x: 96,  y: 108, dir: "up", room: "Divisi Engineering" },
-  "koordinator": { x: 240, y: 108, dir: "up", room: "Ruang CEO" },
-  "tim-desain":  { x: 380, y: 108, dir: "up", room: "Studio Desain" },
-  "tim-riset":   { x: 96,  y: 194, dir: "up", room: "Lab Riset" },
-  "tim-konten":  { x: 380, y: 194, dir: "up", room: "Studio Konten" },
-  "tim-kantor":  { x: 380, y: 246, dir: "up", room: "Divisi Operasional" },
+  "tim-ngoding": { u: 3.4, v: 3.6, dir: "up",   room: "Divisi Engineering" },
+  "koordinator": { u: 7.4, v: 3.2, dir: "up",   room: "Ruang CEO" },
+  "tim-desain":  { u: 11.4, v: 3.6, dir: "up",  room: "Studio Desain" },
+  "tim-riset":   { u: 3.4, v: 7.4, dir: "up",   room: "Lab Riset" },
+  "tim-konten":  { u: 11.4, v: 7.4, dir: "up",  room: "Studio Konten" },
+  "tim-kantor":  { u: 11.4, v: 11.0, dir: "up", room: "Divisi Operasional" },
 };
 
 const SUBAGENT_DESK_SLOTS = [
-  { x: 126, y: 194, dir: "up" },
-  { x: 126, y: 112, dir: "up" },
-  { x: 192, y: 116, dir: "up" },
-  { x: 288, y: 116, dir: "up" },
-  { x: 350, y: 194, dir: "up" },
+  { u: 5.2, v: 7.4, dir: "up" },
+  { u: 5.2, v: 3.6, dir: "up" },
+  { u: 9.2, v: 3.6, dir: "up" },
+  { u: 9.2, v: 7.4, dir: "up" },
+  { u: 6.2, v: 5.2, dir: "up" },
 ];
 
 const LOUNGE_SPOTS = {
   coffee: [
-    { x: 82,  y: 242, dir: "up" },
-    { x: 102, y: 244, dir: "up" },
-    { x: 120, y: 244, dir: "left" },
+    { u: 3.2, v: 11.8, dir: "up" },
+    { u: 4.3, v: 12.1, dir: "up" },
+    { u: 5.2, v: 12.2, dir: "left" },
   ],
   rest: [
-    { x: 184, y: 234, dir: "down" },
-    { x: 204, y: 234, dir: "down" },
-    { x: 162, y: 244, dir: "right" },
-    { x: 222, y: 244, dir: "left" },
-    { x: 192, y: 254, dir: "up" },
+    { u: 6.8, v: 11.5, dir: "down" },
+    { u: 7.8, v: 11.5, dir: "down" },
+    { u: 6.4, v: 12.5, dir: "right" },
+    { u: 8.2, v: 12.5, dir: "left" },
+    { u: 7.3, v: 13.0, dir: "up" },
   ],
   gaming: [
-    { x: 274, y: 248, dir: "up" },
-    { x: 298, y: 248, dir: "up" },
+    { u: 9.5, v: 12.6, dir: "up" },
+    { u: 10.6, v: 12.6, dir: "up" },
   ],
 };
 
@@ -148,11 +111,12 @@ const ctx = canvas.getContext("2d");
 const labelsLayer = document.getElementById("labels-layer");
 const appEl = document.getElementById("app");
 const styleBadgeEl = document.getElementById("style-badge");
+if (styleBadgeEl) styleBadgeEl.textContent = "Stardew Isometric";
 
 const cam = {
   cx: WORLD_W * 0.5,
   cy: WORLD_H * 0.5,
-  zoom: 2.2,
+  zoom: 2.0,
   dragging: false,
   downX: 0,
   downY: 0,
@@ -169,9 +133,9 @@ function drawerOffsetForZoom(z) {
 function getDefaultCamera() {
   const drawerOpen = window.innerWidth > 820 && !document.getElementById("side-drawer")?.classList.contains("collapsed");
   const usableW = drawerOpen ? window.innerWidth - 330 : window.innerWidth;
-  const usableH = window.innerHeight - 130;
-  const zoom = Math.max(1.25, Math.min(usableW / 440, usableH / 290));
-  return { cx: WORLD_W * 0.5 + drawerOffsetForZoom(zoom), cy: WORLD_H * 0.5 + 4, zoom };
+  const usableH = window.innerHeight - 120;
+  const zoom = Math.max(1.15, Math.min(usableW / 460, usableH / 315));
+  return { cx: WORLD_W * 0.5 + drawerOffsetForZoom(zoom), cy: WORLD_H * 0.5 + 2, zoom };
 }
 
 function fitDefaultCamera(animate = false) {
@@ -187,7 +151,7 @@ function fitDefaultCamera(animate = false) {
 }
 fitDefaultCamera(false);
 
-function focusCameraAt(wx, wy, zoom = 3.1) {
+function focusCameraAt(wx, wy, zoom = 2.95) {
   cam.goal = { cx: wx + drawerOffsetForZoom(zoom), cy: wy, zoom };
 }
 
@@ -232,8 +196,9 @@ window.addEventListener("pointerup", (e) => {
     let hitId = null;
     let bestDist = Infinity;
     for (const ch of characterMap.values()) {
-      if (w.x >= ch.px - 9 && w.x <= ch.px + 9 && w.y >= ch.py - 22 && w.y <= ch.py + 5) {
-        const d = Math.hypot(w.x - ch.px, w.y - (ch.py - 9));
+      const p = iso(ch.u, ch.v);
+      if (w.x >= p.x - 10 && w.x <= p.x + 10 && w.y >= p.y - 24 && w.y <= p.y + 5) {
+        const d = Math.hypot(w.x - p.x, w.y - (p.y - 10));
         if (d < bestDist) {
           bestDist = d;
           hitId = ch.data.id;
@@ -261,28 +226,31 @@ canvas.addEventListener("wheel", (e) => {
   e.preventDefault();
   cam.goal = null;
   const factor = e.deltaY < 0 ? 1.1 : 0.9;
-  cam.zoom = Math.max(1.1, Math.min(5.2, cam.zoom * factor));
+  cam.zoom = Math.max(1.05, Math.min(5.0, cam.zoom * factor));
 }, { passive: false });
 
 document.querySelectorAll("[data-cam]").forEach((btn) => {
   btn.addEventListener("click", () => {
     const p = btn.dataset.cam;
     if (p === "all" || p === "iso" || p === "top") fitDefaultCamera(true);
-    if (p === "lounge") focusCameraAt(190, 232, 3.15);
+    if (p === "lounge") {
+      const pt = iso(7.0, 12.0);
+      focusCameraAt(pt.x, pt.y, 2.95);
+    }
   });
 });
 
 document.querySelectorAll("[data-zone]").forEach((btn) => {
   btn.addEventListener("click", () => {
     const z = btn.dataset.zone;
-    if (z === "ceo") focusCameraAt(240, 98, 3.1);
-    if (z === "eng") focusCameraAt(100, 128, 2.95);
-    if (z === "design") focusCameraAt(380, 128, 2.95);
-    if (z === "ops") focusCameraAt(380, 232, 3.15);
+    let pt = iso(7.5, 7.5);
+    if (z === "ceo") pt = iso(7.4, 3.4);
+    if (z === "eng") pt = iso(3.8, 5.2);
+    if (z === "design") pt = iso(11.4, 5.2);
+    if (z === "ops") pt = iso(11.4, 11.0);
+    focusCameraAt(pt.x, pt.y, 2.95);
   });
 });
-
-if (styleBadgeEl) styleBadgeEl.textContent = PIXEL_STYLES.cozy.label;
 
 const themeBtn = document.getElementById("theme-btn");
 themeBtn.addEventListener("click", () => {
@@ -291,460 +259,496 @@ themeBtn.addEventListener("click", () => {
   themeBtn.textContent = isNightTheme ? "Malam" : "Siang";
 });
 
-// -------------------- Stardew Pixel Drawing Primitives --------------------
+// -------------------- Pixel & Isometric Primitives --------------------
 function r(targetCtx, x, y, w, h, col) {
   targetCtx.fillStyle = col;
   targetCtx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
 }
 
-function drawGlow(targetCtx, x, y, rad, col) {
-  const g = targetCtx.createRadialGradient(x, y, 2, x, y, rad);
-  g.addColorStop(0, col);
-  g.addColorStop(1, "rgba(255,200,100,0)");
-  targetCtx.fillStyle = g;
-  targetCtx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
-}
-
-function drawStardewTree(targetCtx, st, tx, ty, phase, t) {
-  const sway = Math.round(Math.sin(t * 1.3 + phase) * 0.6);
-  // Soft rounded shadow
-  r(targetCtx, tx - 10, ty + 1, 20, 4, "rgba(35, 20, 10, 0.22)");
-  // Root flare & textured trunk
-  r(targetCtx, tx - 4, ty - 1, 8, 3, st.outline);
-  r(targetCtx, tx - 3, ty - 9, 6, 10, st.outline);
-  r(targetCtx, tx - 2, ty - 8, 4, 9, st.treeTrunk);
-  r(targetCtx, tx - 1, ty - 7, 1, 7, st.treeTrunkHi);
-
-  // Lush Stardew rounded multi-cluster canopy
-  r(targetCtx, tx - 11 + sway, ty - 22, 22, 14, st.outline);
-  r(targetCtx, tx - 9 + sway, ty - 26, 18, 17, st.outline);
-  r(targetCtx, tx - 10 + sway, ty - 21, 20, 12, st.treeDark);
-  r(targetCtx, tx - 8 + sway, ty - 25, 16, 14, st.treeMid);
-  r(targetCtx, tx - 6 + sway, ty - 24, 10, 7, st.treeLight);
-  r(targetCtx, tx + 2 + sway, ty - 20, 5, 4, st.treeLight);
-  // Leaf dither specks
-  r(targetCtx, tx - 4 + sway, ty - 16, 2, 2, st.treeDark);
-  r(targetCtx, tx + 4 + sway, ty - 23, 2, 2, st.treeLight);
-}
-
-function drawFlowerPatch(targetCtx, fx, fy, petalCol) {
-  r(targetCtx, fx - 1, fy, 4, 2, "#3f7d2c");
-  r(targetCtx, fx, fy - 2, 2, 2, petalCol);
-  r(targetCtx, fx + 3, fy - 1, 2, 2, "#fef08a");
-  r(targetCtx, fx + 1, fy + 1, 2, 2, "#ffffff");
-}
-
-function drawIndoorPotPlant(targetCtx, st, px, py) {
-  r(targetCtx, px - 4, py - 1, 8, 3, "rgba(35, 20, 10, 0.18)");
-  r(targetCtx, px - 4, py - 6, 8, 6, st.outline);
-  r(targetCtx, px - 3, py - 5, 6, 4, "#b85d38");
-  r(targetCtx, px - 4, py - 7, 8, 2, "#d4754e");
-  // Bushy fern/monstera leaves
-  r(targetCtx, px - 5, py - 12, 10, 6, st.treeDark);
-  r(targetCtx, px - 4, py - 14, 8, 6, st.treeMid);
-  r(targetCtx, px - 2, py - 13, 3, 3, st.treeLight);
-  r(targetCtx, px + 2, py - 11, 2, 2, st.treeLight);
-}
-
-function drawCozyDesk(targetCtx, st, night, dx, dy, w, accentCol, t, phase = 0) {
-  // Warm drop shadow
-  r(targetCtx, dx + 1, dy + 3, w, 13, "rgba(35, 20, 10, 0.2)");
-  // Desk legs
-  r(targetCtx, dx + 2, dy + 11, 3, 4, st.outline);
-  r(targetCtx, dx + w - 5, dy + 11, 3, 4, st.outline);
-  // Desk front apron + drawer knobs
-  r(targetCtx, dx, dy + 8, w, 5, st.outline);
-  r(targetCtx, dx + 1, dy + 8, w - 2, 4, st.deskFront);
-  r(targetCtx, dx + 4, dy + 10, 2, 1, "#fde047");
-  r(targetCtx, dx + w - 6, dy + 10, 2, 1, "#fde047");
-  // Beveled wood desktop
-  r(targetCtx, dx, dy, w, 9, st.outline);
-  r(targetCtx, dx + 1, dy + 1, w - 2, 7, st.deskTop);
-  r(targetCtx, dx + 1, dy + 1, w - 2, 2, st.deskHi);
-
-  // Monitor
-  const blink = Math.sin(t * 4.5 + phase) > 0;
-  const scrCol = night ? "#60a5fa" : accentCol;
-  const mx = dx + Math.floor(w * 0.5) - 6;
-  r(targetCtx, mx, dy - 4, 12, 7, st.outline);
-  r(targetCtx, mx + 1, dy - 3, 10, 5, scrCol);
-  r(targetCtx, mx + 2, dy - 2, blink ? 5 : 7, 1, "#fffbeb");
-  r(targetCtx, mx + 4, dy + 3, 4, 2, "#64748b");
-
-  // Tiny warm desk lamp on corner
-  r(targetCtx, dx + w - 7, dy + 1, 4, 4, "#f59e0b");
-  r(targetCtx, dx + w - 6, dy + 2, 2, 2, "#fef08a");
-
-  // Keyboard & steaming coffee mug
-  r(targetCtx, mx + 1, dy + 5, 10, 2, "#e2e8f0");
-  r(targetCtx, dx + 3, dy + 3, 3, 3, "#fef3c7");
-  r(targetCtx, dx + 4, dy + 3, 1, 1, "#78350f");
-}
-
-function drawChair(targetCtx, st, cx, cy, col) {
-  r(targetCtx, cx - 4, cy - 2, 8, 3, "rgba(35, 20, 10, 0.16)");
-  r(targetCtx, cx - 4, cy - 6, 8, 5, st.outline);
-  r(targetCtx, cx - 3, cy - 5, 6, 3, col);
-}
-
-function drawBookshelf(targetCtx, st, bx, by, w = 22) {
-  r(targetCtx, bx, by - 15, w, 17, st.outline);
-  r(targetCtx, bx + 1, by - 14, w - 2, 14, st.deskFront);
-  r(targetCtx, bx + 1, by - 14, w - 2, 2, st.deskHi);
-  r(targetCtx, bx + 2, by - 11, w - 4, 4, st.outline);
-  r(targetCtx, bx + 2, by - 5, w - 4, 4, st.outline);
-  const bookCols = ["#d9534f", "#5bc0de", "#f0ad4e", "#5cb85c", "#e879f9", "#a78bfa"];
-  for (let i = 0; i < Math.floor((w - 5) / 3); i++) {
-    r(targetCtx, bx + 3 + i * 3, by - 11, 2, 4, bookCols[i % bookCols.length]);
-    r(targetCtx, bx + 3 + i * 3, by - 5, 2, 4, bookCols[(i + 2) % bookCols.length]);
+function poly(targetCtx, pts, fill, stroke = null) {
+  targetCtx.beginPath();
+  targetCtx.moveTo(Math.round(pts[0].x), Math.round(pts[0].y));
+  for (let i = 1; i < pts.length; i++) {
+    targetCtx.lineTo(Math.round(pts[i].x), Math.round(pts[i].y));
+  }
+  targetCtx.closePath();
+  targetCtx.fillStyle = fill;
+  targetCtx.fill();
+  if (stroke) {
+    targetCtx.strokeStyle = stroke;
+    targetCtx.lineWidth = 1;
+    targetCtx.stroke();
   }
 }
 
-function drawCozySofa(targetCtx, st, sx, sy, w) {
-  r(targetCtx, sx, sy + 2, w, 12, "rgba(35, 20, 10, 0.2)");
-  r(targetCtx, sx, sy - 6, w, 16, st.outline);
-  r(targetCtx, sx + 1, sy - 5, w - 2, 5, st.sofaDark);
-  r(targetCtx, sx + 1, sy, w - 2, 8, st.sofaMain);
-  r(targetCtx, sx + 2, sy + 1, w - 4, 2, st.sofaHi);
-  // Throw pillows
-  r(targetCtx, sx + 6, sy - 1, 5, 4, "#fef08a");
-  r(targetCtx, sx + w - 11, sy - 1, 5, 4, "#fed7aa");
-  // Armrests
-  r(targetCtx, sx + 1, sy - 3, 4, 11, st.sofaDark);
-  r(targetCtx, sx + w - 5, sy - 3, 4, 11, st.sofaDark);
+function drawIsoTile(targetCtx, u, v, fill, stroke = null) {
+  const p0 = iso(u, v);
+  const p1 = iso(u + 1, v);
+  const p2 = iso(u + 1, v + 1);
+  const p3 = iso(u, v + 1);
+  poly(targetCtx, [p0, p1, p2, p3], fill, stroke);
 }
 
-function drawWindowWithCurtains(targetCtx, st, night, wx, wy) {
-  r(targetCtx, wx, wy, 20, 14, st.outline);
-  r(targetCtx, wx + 1, wy + 1, 18, 12, night ? st.winNight : st.winDay);
-  // Windowpanes
-  r(targetCtx, wx + 9, wy + 1, 2, 12, st.outline);
-  r(targetCtx, wx + 1, wy + 6, 18, 2, st.outline);
-  if (!night) {
-    r(targetCtx, wx + 3, wy + 2, 4, 2, "#ffffff");
-  }
-  // Cozy tied curtains on left & right
-  r(targetCtx, wx - 1, wy, 4, 13, st.curtainMain);
-  r(targetCtx, wx + 1, wy + 7, 2, 5, st.curtainDark);
-  r(targetCtx, wx + 17, wy, 4, 13, st.curtainMain);
-  r(targetCtx, wx + 17, wy + 7, 2, 5, st.curtainDark);
-  // Flower box under window
-  r(targetCtx, wx + 2, wy + 13, 16, 3, "#7a4424");
-  r(targetCtx, wx + 4, wy + 12, 3, 2, "#f472b6");
-  r(targetCtx, wx + 9, wy + 12, 3, 2, "#fde047");
-  r(targetCtx, wx + 14, wy + 12, 2, 2, "#4ade80");
+function drawStardewCloud(targetCtx, cx, cy, scale, night) {
+  const top = night ? PALETTE.cloudNightTop : PALETTE.cloudTop;
+  const shade = night ? PALETTE.cloudNightShade : PALETTE.cloudShade;
+  const s = scale;
+  r(targetCtx, cx - 22 * s, cy + 2 * s, 44 * s, 6 * s, shade);
+  r(targetCtx, cx - 18 * s, cy - 3 * s, 36 * s, 7 * s, top);
+  r(targetCtx, cx - 10 * s, cy - 8 * s, 16 * s, 6 * s, top);
+  r(targetCtx, cx + 2 * s, cy - 6 * s, 10 * s, 5 * s, top);
+  r(targetCtx, cx - 16 * s, cy + 5 * s, 32 * s, 2 * s, shade);
 }
 
-// -------------------- Stardew 3/4 Top-Down World Renderer --------------------
-function drawPixelWorld(targetCtx, styleId, t, night, chars = []) {
-  const st = PIXEL_STYLES[styleId] || PIXEL_STYLES.cozy;
+function drawParchmentBanner(targetCtx, bx, by, w, text, night) {
+  const bg = night ? "#4a3525" : PALETTE.parchmentBg;
+  const sh = night ? "#362519" : PALETTE.parchmentShade;
+  const bd = night ? "#1f140c" : PALETTE.parchmentBorder;
+  const txtCol = night ? "#fde68a" : "#3b2112";
+  r(targetCtx, bx - w * 0.5, by, w, 16, bd);
+  r(targetCtx, bx - w * 0.5 + 1, by + 1, w - 2, 14, bg);
+  r(targetCtx, bx - w * 0.5 + 1, by + 12, w - 2, 3, sh);
+  // Scroll end caps
+  r(targetCtx, bx - w * 0.5 - 3, by + 1, 4, 14, bd);
+  r(targetCtx, bx - w * 0.5 - 2, by + 2, 2, 12, sh);
+  r(targetCtx, bx + w * 0.5 - 1, by + 1, 4, 14, bd);
+  r(targetCtx, bx + w * 0.5, by + 2, 2, 12, sh);
 
-  // 1. Exterior Textured Grass & Wildflowers
-  r(targetCtx, 0, 0, WORLD_W, WORLD_H, night ? st.grassNight : st.grassDay);
-  const gMid = night ? st.grassMidNight : st.grassMidDay;
-  const gSpeck = night ? st.grassSpeckNight : st.grassSpeckDay;
-  for (let gx = 6; gx < WORLD_W; gx += 16) {
-    for (let gy = 6; gy < WORLD_H; gy += 14) {
-      if ((gx + gy) % 30 === 0) r(targetCtx, gx, gy, 5, 2, gMid);
-      if ((gx * 3 + gy) % 28 === 0) {
-        r(targetCtx, gx + 4, gy + 4, 1, 2, gSpeck);
-        r(targetCtx, gx + 6, gy + 5, 1, 2, gSpeck);
-      }
-    }
-  }
-
-  // Wildflowers around yard
-  drawFlowerPatch(targetCtx, 18, 88, "#f472b6");
-  drawFlowerPatch(targetCtx, 28, 198, "#60a5fa");
-  drawFlowerPatch(targetCtx, 446, 92, "#fbbf24");
-  drawFlowerPatch(targetCtx, 450, 224, "#f472b6");
-  drawFlowerPatch(targetCtx, 186, 282, "#a78bfa");
-  drawFlowerPatch(targetCtx, 286, 282, "#fb7185");
-
-  // Warm Cobblestone Garden Path leading to front porch
-  const pCol = night ? st.pathNight : st.pathDay;
-  const pEdge = night ? st.pathEdgeNight : st.pathEdgeDay;
-  const pStone = night ? st.pathStoneNight : st.pathStoneDay;
-  r(targetCtx, 222, 266, 36, 34, pEdge);
-  r(targetCtx, 224, 266, 32, 34, pCol);
-  for (let py = 270; py < 298; py += 7) {
-    r(targetCtx, 227, py, 11, 4, pStone);
-    r(targetCtx, 241, py + 2, 11, 4, pStone);
-  }
-
-  // Wooden Picket Fence & Mailbox
-  const fenceCol = night ? "#78716c" : "#f5ebd6";
-  for (let fx = 52; fx <= 210; fx += 12) {
-    r(targetCtx, fx, 272, 3, 9, st.outline);
-    r(targetCtx, fx, 272, 3, 7, fenceCol);
-  }
-  r(targetCtx, 52, 275, 160, 2, fenceCol);
-  for (let fx = 268; fx <= 426; fx += 12) {
-    r(targetCtx, fx, 272, 3, 9, st.outline);
-    r(targetCtx, fx, 272, 3, 7, fenceCol);
-  }
-  r(targetCtx, 268, 275, 160, 2, fenceCol);
-  // Mailbox
-  r(targetCtx, 212, 272, 3, 10, st.outline);
-  r(targetCtx, 209, 267, 9, 6, st.outline);
-  r(targetCtx, 210, 268, 7, 4, "#d9534f");
-
-  // 2. Cottage Exterior Frame, Shingled Roof & Chimney
-  const ox = OFFICE_BOUNDS.x;
-  const oy = OFFICE_BOUNDS.y;
-  const ow = OFFICE_BOUNDS.w;
-  const oh = OFFICE_BOUNDS.h;
-
-  r(targetCtx, ox + 4, oy + 5, ow, oh, "rgba(35, 20, 10, 0.25)");
-  r(targetCtx, ox - 3, oy - 3, ow + 6, oh + 6, st.trimOuter);
-  r(targetCtx, ox - 1, oy - 1, ow + 2, oh + 2, st.trimInner);
-
-  // Shingled roof overhang
-  const rMain = night ? st.roofNight : st.roofDay;
-  const rHi = night ? st.roofHiNight : st.roofHiDay;
-  const rTrim = night ? st.roofTrimNight : st.roofTrimDay;
-  r(targetCtx, ox - 2, oy - 10, ow + 4, 14, st.outline);
-  r(targetCtx, ox, oy - 9, ow, 11, rMain);
-  for (let sx = ox + 4; sx < ox + ow - 6; sx += 10) {
-    r(targetCtx, sx, oy - 8, 6, 3, rHi);
-    r(targetCtx, sx + 5, oy - 4, 6, 3, rHi);
-  }
-  r(targetCtx, ox, oy + 2, ow, 2, rTrim);
-
-  // Brick Chimney on top-left roof with gentle smoke puffs
-  r(targetCtx, ox + 28, oy - 18, 14, 12, st.outline);
-  r(targetCtx, ox + 29, oy - 17, 12, 10, "#9e4736");
-  r(targetCtx, ox + 28, oy - 19, 14, 3, "#6b2d21");
-  const smokeOff = Math.round((t * 7) % 10);
-  r(targetCtx, ox + 33 + Math.round(Math.sin(t * 2) * 1.5), oy - 22 - smokeOff, 4, 3, "rgba(255,250,240,0.45)");
-  r(targetCtx, ox + 35 - Math.round(Math.sin(t * 2) * 1.5), oy - 27 - smokeOff, 3, 2, "rgba(255,250,240,0.28)");
-
-  // 3. Textured Oak Wood Floorboards
-  const wA = night ? st.woodNightA : st.woodA;
-  const wB = night ? st.woodNightB : st.woodB;
-  const wHi = night ? st.woodNightHi : st.woodHi;
-  const wLine = night ? st.woodNightLine : st.woodLine;
-
-  r(targetCtx, ox, OFFICE_BOUNDS.floorY, ow, oh - OFFICE_BOUNDS.wallTopH, wA);
-  for (let py = OFFICE_BOUNDS.floorY; py < oy + oh; py += 6) {
-    const rowIdx = Math.floor((py - OFFICE_BOUNDS.floorY) / 6);
-    if (rowIdx % 2 === 1) r(targetCtx, ox, py, ow, 6, wB);
-    r(targetCtx, ox, py + 5, ow, 1, wLine);
-    r(targetCtx, ox, py, ow, 1, wHi);
-    const offset = (rowIdx % 2) * 12;
-    for (let px = ox + offset; px < ox + ow; px += 24) {
-      r(targetCtx, px, py, 1, 6, wLine);
-    }
-  }
-
-  // Pantry Checkered Tile Floor
-  const tA = night ? st.tileNightA : st.tileA;
-  const tB = night ? st.tileNightB : st.tileB;
-  for (let tx = 54; tx < 150; tx += 8) {
-    for (let ty = 206; ty < 262; ty += 8) {
-      const alt = ((tx / 8) + (ty / 8)) % 2 === 0;
-      r(targetCtx, tx, ty, 8, 8, alt ? tA : tB);
-    }
-  }
-
-  // 4. Back Wall with Wainscoting, Windows & Curtains
-  const wallTop = night ? st.wallTopNight : st.wallTopDay;
-  const wallShade = night ? st.wallShadeNight : st.wallShadeDay;
-  const wain = night ? st.wallWainscotNight : st.wallWainscotDay;
-  const wainHi = night ? st.wallWainscotHiNight : st.wallWainscotHiDay;
-
-  r(targetCtx, ox, oy + 4, ow, 19, wallTop);
-  r(targetCtx, ox, oy + 4, ow, 3, wallShade);
-  r(targetCtx, ox, oy + 23, ow, 9, wain);
-  r(targetCtx, ox, oy + 23, ow, 2, wainHi);
-  for (let px = ox + 8; px < ox + ow; px += 12) {
-    r(targetCtx, px, oy + 25, 1, 6, st.outline);
-  }
-  r(targetCtx, ox, oy + 31, ow, 2, st.outline);
-
-  // Mullioned Windows with Curtains
-  [74, 118, 354, 398].forEach((wx) => drawWindowWithCurtains(targetCtx, st, night, wx, oy + 7));
-
-  // Cozy Brick Fireplace on Back Wall (center-left of CEO zone)
-  r(targetCtx, 174, oy + 8, 28, 24, st.outline);
-  r(targetCtx, 175, oy + 9, 26, 22, "#9e4736");
-  r(targetCtx, 172, oy + 19, 32, 3, st.deskTop); // wood mantel
-  r(targetCtx, 180, oy + 22, 16, 9, "#1c1917"); // hearth
-  const f1 = Math.round(Math.sin(t * 9) * 1);
-  r(targetCtx, 183, oy + 26 + f1, 10, 5, "#ea580c");
-  r(targetCtx, 185, oy + 25 - f1, 6, 5, "#f59e0b");
-  r(targetCtx, 187, oy + 27, 3, 3, "#fef08a");
-
-  // Framed Antigravity Wood Sign & Wall Clock
-  r(targetCtx, 214, oy + 8, 52, 11, st.outline);
-  r(targetCtx, 215, oy + 9, 50, 9, "#6b3e21");
-  targetCtx.fillStyle = "#fef08a";
-  targetCtx.font = "bold 5px monospace";
+  targetCtx.fillStyle = txtCol;
+  targetCtx.font = "bold 7px monospace";
   targetCtx.textAlign = "center";
-  targetCtx.fillText("ANTIGRAVITY", 240, oy + 15);
+  targetCtx.fillText(text, bx, by + 10);
+}
 
-  // Wall Clock
-  r(targetCtx, 284, oy + 9, 9, 9, st.outline);
-  r(targetCtx, 285, oy + 10, 7, 7, "#fef9c3");
-  r(targetCtx, 288, oy + 11, 1, 3, st.outline);
-  r(targetCtx, 288, oy + 13, 2, 1, "#d9534f");
+function drawPineTree(targetCtx, x, y, phase, t) {
+  const sway = Math.round(Math.sin(t * 1.2 + phase) * 0.5);
+  r(targetCtx, x - 7, y - 1, 14, 4, "rgba(35, 20, 10, 0.25)");
+  r(targetCtx, x - 3, y - 10, 6, 11, PALETTE.outline);
+  r(targetCtx, x - 2, y - 9, 4, 10, "#6e3d24");
+  // Layered pine tiers
+  const tiers = [
+    { dy: -16, w: 22, h: 9, c1: "#1e5128", c2: "#2d7335" },
+    { dy: -24, w: 18, h: 9, c1: "#245e2e", c2: "#3a8c40" },
+    { dy: -31, w: 13, h: 8, c1: "#2d7335", c2: "#56ab4b" },
+    { dy: -37, w: 7,  h: 6, c1: "#3a8c40", c2: "#76c456" },
+  ];
+  tiers.forEach((tr) => {
+    r(targetCtx, x - tr.w * 0.5 + sway, y + tr.dy, tr.w, tr.h, PALETTE.outline);
+    r(targetCtx, x - tr.w * 0.5 + 1 + sway, y + tr.dy + 1, tr.w - 2, tr.h - 2, tr.c1);
+    r(targetCtx, x - tr.w * 0.5 + 2 + sway, y + tr.dy + 1, tr.w - 6, Math.ceil(tr.h * 0.5), tr.c2);
+  });
+}
 
-  // Cozy Fairy Lights
-  if (st.fairyLights) {
-    for (let fx = ox + 10; fx < ox + ow - 10; fx += 14) {
-      const glow = Math.sin(t * 3 + fx * 0.2) > 0 ? "#fde047" : "#fb923c";
-      r(targetCtx, fx, oy + 5, 2, 2, glow);
+function drawPlumTree(targetCtx, x, y, phase, t) {
+  const sway = Math.round(Math.sin(t * 1.3 + phase) * 0.6);
+  r(targetCtx, x - 8, y - 1, 16, 4, "rgba(35, 20, 10, 0.25)");
+  r(targetCtx, x - 3, y - 11, 6, 12, PALETTE.outline);
+  r(targetCtx, x - 2, y - 10, 4, 11, "#7a4424");
+  r(targetCtx, x - 11 + sway, y - 28, 22, 17, PALETTE.outline);
+  r(targetCtx, x - 9 + sway, y - 32, 18, 19, PALETTE.outline);
+  r(targetCtx, x - 10 + sway, y - 27, 20, 15, "#7c2254");
+  r(targetCtx, x - 8 + sway, y - 31, 16, 15, "#a8336e");
+  r(targetCtx, x - 6 + sway, y - 30, 9, 8, "#d95b96");
+  r(targetCtx, x + 2 + sway, y - 24, 4, 4, "#f472b6");
+}
+
+function drawFencePost(targetCtx, x, y) {
+  r(targetCtx, x - 2, y - 10, 5, 11, PALETTE.outline);
+  r(targetCtx, x - 1, y - 9, 3, 9, PALETTE.fenceMain);
+  r(targetCtx, x - 1, y - 9, 3, 2, PALETTE.fenceHi);
+}
+
+function drawIsoFenceRun(targetCtx, u1, v1, u2, v2, steps) {
+  const pA = iso(u1, v1);
+  const pB = iso(u2, v2);
+  // Two horizontal wooden rails
+  targetCtx.strokeStyle = PALETTE.outline;
+  targetCtx.lineWidth = 3;
+  targetCtx.beginPath();
+  targetCtx.moveTo(pA.x, pA.y - 7);
+  targetCtx.lineTo(pB.x, pB.y - 7);
+  targetCtx.moveTo(pA.x, pA.y - 3);
+  targetCtx.lineTo(pB.x, pB.y - 3);
+  targetCtx.stroke();
+
+  targetCtx.strokeStyle = PALETTE.fenceMain;
+  targetCtx.lineWidth = 1.6;
+  targetCtx.beginPath();
+  targetCtx.moveTo(pA.x, pA.y - 7);
+  targetCtx.lineTo(pB.x, pB.y - 7);
+  targetCtx.moveTo(pA.x, pA.y - 3);
+  targetCtx.lineTo(pB.x, pB.y - 3);
+  targetCtx.stroke();
+
+  for (let i = 0; i <= steps; i++) {
+    const f = i / steps;
+    const p = iso(u1 + (u2 - u1) * f, v1 + (v2 - v1) * f);
+    drawFencePost(targetCtx, p.x, p.y);
+  }
+}
+
+function drawPumpkin(targetCtx, x, y) {
+  r(targetCtx, x - 4, y - 1, 8, 3, "rgba(35, 20, 10, 0.22)");
+  r(targetCtx, x - 4, y - 6, 8, 6, PALETTE.outline);
+  r(targetCtx, x - 3, y - 5, 6, 4, "#d95b16");
+  r(targetCtx, x - 2, y - 5, 4, 3, "#f97316");
+  r(targetCtx, x - 1, y - 7, 2, 2, "#3f7d2c");
+}
+
+function drawIndoorPlant(targetCtx, x, y) {
+  r(targetCtx, x - 4, y - 1, 8, 3, "rgba(35, 20, 10, 0.2)");
+  r(targetCtx, x - 3, y - 6, 6, 6, PALETTE.outline);
+  r(targetCtx, x - 2, y - 5, 4, 4, "#b85d38");
+  r(targetCtx, x - 5, y - 11, 10, 5, "#2d6a32");
+  r(targetCtx, x - 4, y - 13, 8, 5, "#479441");
+  r(targetCtx, x - 2, y - 12, 3, 2, "#76c456");
+}
+
+function drawCozyDesk(targetCtx, x, y, accentCol, night, t, phase = 0) {
+  r(targetCtx, x - 11, y - 2, 22, 6, "rgba(35, 20, 10, 0.22)");
+  // Desk front & legs
+  r(targetCtx, x - 11, y - 9, 22, 9, PALETTE.outline);
+  r(targetCtx, x - 10, y - 5, 20, 4, PALETTE.deskFront);
+  // Desk top
+  r(targetCtx, x - 10, y - 10, 20, 6, PALETTE.deskTop);
+  r(targetCtx, x - 10, y - 10, 20, 2, PALETTE.deskHi);
+  // Monitor
+  const blink = Math.sin(t * 4 + phase) > 0;
+  r(targetCtx, x - 5, y - 15, 10, 6, PALETTE.outline);
+  r(targetCtx, x - 4, y - 14, 8, 4, night ? "#60a5fa" : accentCol);
+  r(targetCtx, x - 3, y - 13, blink ? 4 : 6, 1, "#fffbeb");
+  // Mug & tiny lamp
+  r(targetCtx, x - 9, y - 9, 3, 3, "#fef3c7");
+  r(targetCtx, x + 6, y - 11, 3, 3, "#f59e0b");
+  r(targetCtx, x + 7, y - 10, 1, 1, "#fef08a");
+}
+
+function drawFireplace(targetCtx, x, y, t) {
+  r(targetCtx, x - 11, y - 22, 22, 23, PALETTE.outline);
+  r(targetCtx, x - 10, y - 21, 20, 21, "#9e4736");
+  r(targetCtx, x - 12, y - 11, 24, 3, PALETTE.deskTop);
+  r(targetCtx, x - 6, y - 8, 12, 8, "#1c1917");
+  const f = Math.round(Math.sin(t * 9) * 1);
+  r(targetCtx, x - 4, y - 5 + f, 8, 5, "#ea580c");
+  r(targetCtx, x - 2, y - 6 - f, 4, 5, "#f59e0b");
+  r(targetCtx, x - 1, y - 4, 2, 3, "#fef08a");
+}
+
+function drawPetCat(targetCtx, u, v, t) {
+  const p = iso(u, v);
+  const hop = Math.abs(Math.round(Math.sin(t * 3.5) * 1));
+  const x = Math.round(p.x);
+  const y = Math.round(p.y - hop);
+  r(targetCtx, x - 3, p.y - 1, 6, 2, "rgba(35, 20, 10, 0.2)");
+  r(targetCtx, x - 3, y - 5, 6, 5, PALETTE.outline);
+  r(targetCtx, x - 2, y - 4, 4, 3, "#ffffff");
+  r(targetCtx, x - 2, y - 7, 4, 3, "#1f2937"); // cute tuxedo cat head
+  r(targetCtx, x - 2, y - 8, 1, 1, "#1f2937"); // ears
+  r(targetCtx, x + 1, y - 8, 1, 1, "#1f2937");
+  r(targetCtx, x + 2, y - 4, 2, 1, "#1f2937"); // tail
+}
+
+// -------------------- Stardew Isometric Diorama World Renderer --------------------
+function drawPixelWorld(targetCtx, t, night, chars = []) {
+  // 1. Pastel Peach Sky Backdrop + Fluffy Stardew Clouds
+  const skyGrad = targetCtx.createLinearGradient(0, 0, 0, WORLD_H);
+  skyGrad.addColorStop(0, night ? PALETTE.skyNightTop : PALETTE.skyDayTop);
+  skyGrad.addColorStop(1, night ? PALETTE.skyNightBot : PALETTE.skyDayBot);
+  targetCtx.fillStyle = skyGrad;
+  targetCtx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+  drawStardewCloud(targetCtx, 95 + Math.sin(t * 0.25) * 4, 92, 1.0, night);
+  drawStardewCloud(targetCtx, 180 + Math.cos(t * 0.2) * 3, 62, 0.8, night);
+  drawStardewCloud(targetCtx, 355 + Math.sin(t * 0.22) * 4, 72, 1.05, night);
+  drawStardewCloud(targetCtx, 445 + Math.cos(t * 0.18) * 3, 112, 0.9, night);
+
+  // Top & Bottom Stardew Parchment Banners
+  drawParchmentBanner(targetCtx, WORLD_W * 0.5, 16, 178, "Antigravity Corp Studio", night);
+  drawParchmentBanner(targetCtx, WORLD_W * 0.5, WORLD_H - 30, 152, "Cozy Loft · Open Office", night);
+
+  // 2. Floating Isometric Diorama Earth Slab (Bottom Cut Edges)
+  const topCorner = iso(0, 0);
+  const rightCorner = iso(GRID_U, 0);
+  const bottomCorner = iso(GRID_U, GRID_V);
+  const leftCorner = iso(0, GRID_V);
+  const SLAB_D = 16;
+
+  // Drop shadow below floating island
+  poly(
+    targetCtx,
+    [
+      { x: leftCorner.x + 4, y: leftCorner.y + SLAB_D + 6 },
+      { x: bottomCorner.x, y: bottomCorner.y + SLAB_D + 10 },
+      { x: rightCorner.x - 4, y: rightCorner.y + SLAB_D + 6 },
+      { x: topCorner.x, y: topCorner.y + SLAB_D + 2 },
+    ],
+    "rgba(56, 31, 20, 0.16)"
+  );
+
+  // Left soil face
+  poly(
+    targetCtx,
+    [
+      leftCorner,
+      bottomCorner,
+      { x: bottomCorner.x, y: bottomCorner.y + SLAB_D },
+      { x: leftCorner.x, y: leftCorner.y + SLAB_D },
+    ],
+    PALETTE.soilSideL,
+    PALETTE.outline
+  );
+  // Right soil face
+  poly(
+    targetCtx,
+    [
+      bottomCorner,
+      rightCorner,
+      { x: rightCorner.x, y: rightCorner.y + SLAB_D },
+      { x: bottomCorner.x, y: bottomCorner.y + SLAB_D },
+    ],
+    PALETTE.soilSideR,
+    PALETTE.outline
+  );
+
+  // 3. Isometric Ground Tiles (Grass + Wooden Office Deck + Pumpkin Garden)
+  const gA = night ? PALETTE.grassNightA : PALETTE.grassA;
+  const gB = night ? PALETTE.grassNightB : PALETTE.grassB;
+  const wA = night ? PALETTE.woodNightA : PALETTE.woodA;
+  const wB = night ? PALETTE.woodNightB : PALETTE.woodB;
+
+  for (let u = 0; u < GRID_U; u++) {
+    for (let v = 0; v < GRID_V; v++) {
+      const alt = (u + v) % 2 === 0;
+      const inOfficeDeck = u >= 2 && u <= 12 && v >= 2 && v <= 10;
+      const inGarden = u >= 13 && u <= 14 && v >= 6 && v <= 12;
+
+      let fill = alt ? gA : gB;
+      let stroke = null;
+      if (inOfficeDeck) {
+        fill = alt ? wA : wB;
+        stroke = night ? PALETTE.woodNightLine : PALETTE.woodLine;
+      } else if (inGarden) {
+        fill = alt ? "#b07d4f" : "#9c6b3f";
+      }
+      drawIsoTile(targetCtx, u, v, fill, stroke);
     }
   }
-  if (st.neonTrim) {
-    r(targetCtx, ox, oy + 31, ow, 1, st.neonTrim);
+
+  // Overhanging grass tufts along bottom-left & bottom-right island rim
+  const rimCol = night ? PALETTE.grassNightDark : PALETTE.grassDark;
+  for (let i = 0; i < 15; i++) {
+    const pL = iso(i + 0.4, GRID_V);
+    r(targetCtx, pL.x - 2, pL.y - 1, 5, 4, rimCol);
+    const pR = iso(GRID_U, i + 0.4);
+    r(targetCtx, pR.x - 2, pR.y - 1, 5, 4, rimCol);
   }
 
-  // 5. Woven Patterned Rugs with Tassels
-  ZONES.forEach((z) => {
-    const rx = z.x + 4;
-    const ry = z.y + 9;
-    const rw = z.w - 8;
-    const rh = z.h - 13;
-    r(targetCtx, rx, ry, rw, rh, z.rugFill);
-    r(targetCtx, rx, ry, rw, 2, z.col);
-    r(targetCtx, rx, ry + rh - 2, rw, 2, z.col);
-    // Rug tassels on left & right edges
-    for (let ty = ry + 2; ty < ry + rh - 2; ty += 4) {
-      r(targetCtx, rx - 2, ty, 2, 1, "#f5ebd6");
-      r(targetCtx, rx + rw, ty, 2, 1, "#f5ebd6");
+  // Cozy Red & Cream Checkered Picnic/Lounge Rug on grass (u: 6..9, v: 11..13)
+  for (let u = 6; u < 9; u++) {
+    for (let v = 11; v < 14; v++) {
+      const chk = (u + v) % 2 === 0;
+      drawIsoTile(targetCtx, u, v, chk ? "#d9534f" : "#faecd2");
     }
+  }
 
-    // Zone nameplate
-    targetCtx.fillStyle = night ? "rgba(254, 243, 199, 0.8)" : "rgba(59, 33, 18, 0.78)";
-    targetCtx.font = "bold 5px monospace";
-    targetCtx.textAlign = "center";
-    targetCtx.fillText(z.name.toUpperCase(), z.labelX, z.labelY);
+  // 4. Open-Air Back Walls (along u=2..13 at v=2, and along u=2 at v=2..11)
+  const wTop = night ? PALETTE.wallNightTop : PALETTE.wallTop;
+  const wWain = night ? PALETTE.wallNightWain : PALETTE.wallWainscot;
+  const WALL_H = 22;
+
+  const pBackL = iso(2, 2);
+  const pBackR = iso(13, 2);
+  const pBackD = iso(2, 11);
+
+  // Back-right wall (CEO / Engineering / Design)
+  poly(
+    targetCtx,
+    [
+      pBackL,
+      pBackR,
+      { x: pBackR.x, y: pBackR.y - WALL_H },
+      { x: pBackL.x, y: pBackL.y - WALL_H },
+    ],
+    wTop,
+    PALETTE.outline
+  );
+  poly(
+    targetCtx,
+    [
+      pBackL,
+      pBackR,
+      { x: pBackR.x, y: pBackR.y - 8 },
+      { x: pBackL.x, y: pBackL.y - 8 },
+    ],
+    wWain,
+    PALETTE.outline
+  );
+
+  // Back-left wall (Lab Riset)
+  poly(
+    targetCtx,
+    [
+      pBackL,
+      pBackD,
+      { x: pBackD.x, y: pBackD.y - WALL_H },
+      { x: pBackL.x, y: pBackL.y - WALL_H },
+    ],
+    wTop,
+    PALETTE.outline
+  );
+  poly(
+    targetCtx,
+    [
+      pBackL,
+      pBackD,
+      { x: pBackD.x, y: pBackD.y - 8 },
+      { x: pBackL.x, y: pBackL.y - 8 },
+    ],
+    wWain,
+    PALETTE.outline
+  );
+
+  // Cottage Windows on back-right wall
+  [4.5, 10.2].forEach((wu) => {
+    const wp = iso(wu, 2);
+    r(targetCtx, wp.x - 6, wp.y - 19, 12, 10, PALETTE.outline);
+    r(targetCtx, wp.x - 5, wp.y - 18, 10, 8, night ? "#fde047" : "#9cd3f7");
+    r(targetCtx, wp.x - 1, wp.y - 18, 2, 8, PALETTE.outline);
   });
 
-  // Welcome Doormat
-  r(targetCtx, OFFICE_BOUNDS.doorX - 16, oy + oh - 5, 32, 8, st.outline);
-  r(targetCtx, OFFICE_BOUNDS.doorX - 14, oy + oh - 4, 28, 6, "#c26d47");
-  r(targetCtx, OFFICE_BOUNDS.doorX - 12, oy + oh - 3, 24, 4, "#e09b6b");
-
-  // 6. Y-Sorted Renderables (Furniture + Props + Trees + Characters)
+  // 5. Y-Sorted (u + v) Renderables: Fences, Trees, Pumpkins, Furniture, Cat, Characters
   const renderables = [];
-  const pushProp = (sortY, drawFn) => renderables.push({ sortY, drawFn });
+  const push = (depth, drawFn) => renderables.push({ depth, drawFn });
 
-  // Exterior Stardew Oak Trees
-  pushProp(74, () => drawStardewTree(targetCtx, st, 22, 74, 0.2, t));
-  pushProp(152, () => drawStardewTree(targetCtx, st, 24, 152, 1.3, t));
-  pushProp(232, () => drawStardewTree(targetCtx, st, 22, 232, 2.4, t));
-  pushProp(78, () => drawStardewTree(targetCtx, st, 458, 78, 0.9, t));
-  pushProp(166, () => drawStardewTree(targetCtx, st, 456, 166, 2.1, t));
-  pushProp(244, () => drawStardewTree(targetCtx, st, 458, 244, 3.0, t));
+  // Wooden Fences on island perimeter
+  push(1.2, () => drawIsoFenceRun(targetCtx, 3.2, 0.7, 9.5, 0.7, 4));
+  push(24.5, () => drawIsoFenceRun(targetCtx, 9.5, 15.1, 14.5, 15.1, 4));
 
-  // Engineering
-  pushProp(104, () => drawCozyDesk(targetCtx, st, night, 78, 92, 36, "#3b82f6", t, 0.3));
-  pushProp(106, () => drawChair(targetCtx, st, 96, 112, "#3b82f6"));
-  pushProp(84, () => drawBookshelf(targetCtx, st, 60, 84, 16));
-  pushProp(86, () => drawIndoorPotPlant(targetCtx, st, 134, 86));
-
-  // CEO
-  pushProp(104, () => drawCozyDesk(targetCtx, st, night, 214, 92, 52, "#6366f1", t, 1.1));
-  pushProp(106, () => drawChair(targetCtx, st, 240, 112, "#4f46e5"));
-  pushProp(110, () => drawCozyDesk(targetCtx, st, night, 176, 98, 28, "#38bdf8", t, 1.5));
-  pushProp(110, () => drawCozyDesk(targetCtx, st, night, 274, 98, 28, "#38bdf8", t, 2.1));
-  pushProp(86, () => drawIndoorPotPlant(targetCtx, st, 166, 86));
-  pushProp(86, () => drawIndoorPotPlant(targetCtx, st, 312, 86));
-
-  // Design Studio
-  pushProp(104, () => drawCozyDesk(targetCtx, st, night, 362, 92, 36, "#ec4899", t, 2.5));
-  pushProp(106, () => drawChair(targetCtx, st, 380, 112, "#ec4899"));
-  pushProp(86, () => drawBookshelf(targetCtx, st, 404, 84, 16));
-  pushProp(88, () => drawIndoorPotPlant(targetCtx, st, 344, 88));
-
-  // Lab Riset
-  pushProp(188, () => drawCozyDesk(targetCtx, st, night, 76, 176, 36, "#14969e", t, 3.1));
-  pushProp(190, () => drawChair(targetCtx, st, 94, 196, "#14969e"));
-  pushProp(188, () => drawCozyDesk(targetCtx, st, night, 116, 178, 22, "#06b6d4", t, 3.6));
-
-  // Studio Konten
-  pushProp(188, () => drawCozyDesk(targetCtx, st, night, 362, 176, 36, "#d9822b", t, 4.2));
-  pushProp(190, () => drawChair(targetCtx, st, 380, 196, "#d9822b"));
-  pushProp(186, () => {
-    r(targetCtx, 352, 176, 2, 10, st.outline);
-    r(targetCtx, 350, 174, 6, 3, "#f59e0b");
+  // Stardew Trees & Golden Harvest Crates on left lush corner
+  push(3.5, () => {
+    const p = iso(0.9, 2.2);
+    drawPlumTree(targetCtx, p.x, p.y, 0.4, t);
+  });
+  push(5.5, () => {
+    const p = iso(1.2, 4.3);
+    drawPineTree(targetCtx, p.x, p.y, 1.4, t);
+  });
+  push(7.5, () => {
+    const p = iso(0.9, 6.6);
+    drawPlumTree(targetCtx, p.x, p.y, 2.2, t);
   });
 
-  // Divisi Operasional
-  pushProp(240, () => drawCozyDesk(targetCtx, st, night, 362, 228, 36, "#3e8e5c", t, 5.0));
-  pushProp(242, () => drawChair(targetCtx, st, 380, 248, "#3e8e5c"));
-  pushProp(246, () => drawIndoorPotPlant(targetCtx, st, 412, 246));
-
-  // Pantry Coffee Bar
-  pushProp(236, () => {
-    r(targetCtx, 66, 224, 58, 12, st.outline);
-    r(targetCtx, 67, 225, 56, 7, st.counterTop);
-    r(targetCtx, 67, 232, 56, 4, st.counterFront);
-    r(targetCtx, 74, 218, 12, 9, st.outline);
-    r(targetCtx, 75, 219, 10, 7, "#b45309");
-    r(targetCtx, 77, 221, 6, 3, "#fde68a");
-    const steamY = Math.round((t * 6) % 5);
-    r(targetCtx, 79, 215 - steamY, 2, 2, "rgba(255,250,240,0.75)");
-    r(targetCtx, 96, 221, 7, 6, "#bae6fd");
-    r(targetCtx, 97, 223, 5, 3, "#d97706");
-  });
-
-  // Lounge Sofa + Coffee Table
-  pushProp(232, () => drawCozySofa(targetCtx, st, 166, 224, 46));
-  pushProp(246, () => {
-    r(targetCtx, 176, 239, 26, 8, st.outline);
-    r(targetCtx, 177, 240, 24, 5, st.deskTop);
-    r(targetCtx, 186, 241, 4, 2, "#d9534f");
-  });
-
-  // Gaming Corner (PS5 + TV)
-  pushProp(234, () => {
-    r(targetCtx, 266, 222, 42, 10, st.outline);
-    r(targetCtx, 268, 223, 38, 7, "#1e293b");
-    const gx = Math.round((t * 16) % 24);
-    r(targetCtx, 270 + gx, 225, 4, 3, "#22d3ee");
-    r(targetCtx, 294, 225, 3, 4, "#ec4899");
-    r(targetCtx, 310, 224, 5, 8, "#f8fafc");
-    r(targetCtx, 312, 225, 1, 6, "#38bdf8");
-  });
-
-  if (st.extraPlants) {
-    pushProp(152, () => drawIndoorPotPlant(targetCtx, st, 240, 148));
-    pushProp(256, () => drawIndoorPotPlant(targetCtx, st, 142, 256));
+  // Pumpkin Garden (u: 13.5..14.5, v: 6.5..11.5)
+  for (let pv = 6.6; pv <= 11.6; pv += 1.6) {
+    push(13.5 + pv, () => {
+      const p = iso(13.5, pv);
+      drawPumpkin(targetCtx, p.x, p.y);
+    });
+    push(14.5 + pv, () => {
+      const p = iso(14.5, pv + 0.5);
+      drawPumpkin(targetCtx, p.x, p.y);
+    });
   }
 
+  // Cozy Fireplace at CEO back wall (u: 7.4, v: 2.3)
+  push(9.6, () => {
+    const p = iso(7.4, 2.3);
+    drawFireplace(targetCtx, p.x, p.y, t);
+  });
+
+  // Office Desks
+  const deskDefs = [
+    { u: 3.4,  v: 3.2, col: "#3b82f6", ph: 0.2 },
+    { u: 7.4,  v: 2.9, col: "#6366f1", ph: 1.0 },
+    { u: 11.4, v: 3.2, col: "#ec4899", ph: 2.1 },
+    { u: 3.4,  v: 7.0, col: "#0891b2", ph: 3.0 },
+    { u: 11.4, v: 7.0, col: "#d97706", ph: 3.9 },
+    { u: 11.4, v: 10.6, col: "#10b981", ph: 4.7 },
+  ];
+  deskDefs.forEach((d) => {
+    push(d.u + d.v, () => {
+      const p = iso(d.u, d.v);
+      drawCozyDesk(targetCtx, p.x, p.y, d.col, night, t, d.ph);
+    });
+  });
+
+  // Potted Plants
+  [
+    { u: 2.3, v: 2.5 },
+    { u: 12.4, v: 2.5 },
+    { u: 2.3, v: 10.2 },
+    { u: 12.4, v: 10.2 },
+  ].forEach((pl) => {
+    push(pl.u + pl.v, () => {
+      const p = iso(pl.u, pl.v);
+      drawIndoorPlant(targetCtx, p.x, p.y);
+    });
+  });
+
+  // Pantry Coffee Bar (u: 3.8, v: 11.4)
+  push(15.2, () => {
+    const p = iso(3.8, 11.4);
+    r(targetCtx, p.x - 14, p.y - 10, 28, 11, PALETTE.outline);
+    r(targetCtx, p.x - 13, p.y - 9, 26, 5, "#faf0dc");
+    r(targetCtx, p.x - 13, p.y - 4, 26, 4, "#9c5e35");
+    r(targetCtx, p.x - 8, p.y - 14, 8, 6, PALETTE.outline);
+    r(targetCtx, p.x - 7, p.y - 13, 6, 4, "#b45309");
+    const steamY = Math.round((t * 6) % 4);
+    r(targetCtx, p.x - 5, p.y - 17 - steamY, 2, 2, "rgba(255,255,255,0.75)");
+  });
+
+  // PS5 Gaming Corner (u: 10.0, v: 12.0)
+  push(22.0, () => {
+    const p = iso(10.0, 12.0);
+    r(targetCtx, p.x - 12, p.y - 11, 24, 11, PALETTE.outline);
+    r(targetCtx, p.x - 11, p.y - 10, 22, 6, "#1e293b");
+    const gx = Math.round((t * 14) % 14);
+    r(targetCtx, p.x - 9 + gx, p.y - 8, 3, 2, "#22d3ee");
+    r(targetCtx, p.x + 6, p.y - 8, 2, 3, "#ec4899");
+  });
+
+  // Cute Tuxedo Office Cat near the picnic rug!
+  push(7.5 + 12.2, () => drawPetCat(targetCtx, 7.5 + Math.sin(t * 0.6) * 0.3, 12.2, t));
+
+  // Push all AI Agent characters
   for (const ch of chars) {
-    pushProp(ch.py, () => drawPixelCharacter(targetCtx, ch, t, st));
+    push(ch.u + ch.v, () => drawPixelCharacter(targetCtx, ch, t));
   }
 
-  renderables.sort((a, b) => a.sortY - b.sortY);
+  renderables.sort((a, b) => a.depth - b.depth);
   for (const item of renderables) {
     item.drawFn();
   }
 
-  // 7. Warm Cozy Lighting Pools (Fireplace + Lamps + Windows)
-  drawGlow(targetCtx, 188, oy + 26, 36, night ? "rgba(255, 160, 60, 0.28)" : "rgba(255, 195, 110, 0.14)");
-  drawGlow(targetCtx, 240, 100, 32, night ? "rgba(255, 210, 120, 0.2)" : "rgba(255, 225, 150, 0.08)");
-
-  if (night) {
-    targetCtx.fillStyle = "rgba(18, 16, 34, 0.24)";
-    targetCtx.fillRect(0, 0, WORLD_W, WORLD_H);
-  }
+  // Zone Labels (subtle Stardew parchment tags)
+  const zoneLabels = [
+    { u: 3.4, v: 2.3, text: "ENG" },
+    { u: 7.4, v: 2.3, text: "CEO" },
+    { u: 11.4, v: 2.3, text: "DESAIN" },
+    { u: 3.4, v: 6.3, text: "RISET" },
+    { u: 11.4, v: 6.3, text: "KONTEN" },
+    { u: 7.3, v: 13.7, text: "LOUNGE" },
+  ];
+  targetCtx.font = "bold 5px monospace";
+  targetCtx.textAlign = "center";
+  zoneLabels.forEach((zl) => {
+    const p = iso(zl.u, zl.v);
+    targetCtx.fillStyle = night ? "rgba(254, 243, 199, 0.78)" : "rgba(56, 31, 20, 0.72)";
+    targetCtx.fillText(zl.text, p.x, p.y - 24);
+  });
 }
 
 // -------------------- Stardew-Style Chibi Character Renderer --------------------
-function drawPixelEmote(targetCtx, emote, ex, ey, t, outline = "#3b2112") {
+function drawPixelEmote(targetCtx, emote, ex, ey, t) {
   if (!emote) return;
   const bob = Math.round(Math.sin(t * 6) * 1);
   const bx = Math.round(ex);
   const by = Math.round(ey + bob);
   r(targetCtx, bx - 4, by - 4, 9, 8, "#fffbeb");
-  r(targetCtx, bx - 3, by - 5, 7, 1, outline);
-  r(targetCtx, bx - 3, by + 4, 7, 1, outline);
-  r(targetCtx, bx - 5, by - 3, 1, 6, outline);
-  r(targetCtx, bx + 5, by - 3, 1, 6, outline);
+  r(targetCtx, bx - 3, by - 5, 7, 1, PALETTE.outline);
+  r(targetCtx, bx - 3, by + 4, 7, 1, PALETTE.outline);
+  r(targetCtx, bx - 5, by - 3, 1, 6, PALETTE.outline);
+  r(targetCtx, bx + 5, by - 3, 1, 6, PALETTE.outline);
 
   if (emote === "alert") {
     r(targetCtx, bx, by - 3, 1, 4, "#ef4444");
@@ -773,8 +777,11 @@ function drawPixelEmote(targetCtx, emote, ex, ey, t, outline = "#3b2112") {
   }
 }
 
-function drawPixelCharacter(targetCtx, ch, t, st) {
-  const outline = st?.outline || "#3b2112";
+function drawPixelCharacter(targetCtx, ch, t) {
+  const pos = iso(ch.u, ch.v);
+  const x = Math.round(pos.x);
+  const y = Math.round(pos.y);
+
   const av = ch.data.avatar || {};
   const skin = av.skin || "#eab68a";
   const hair = av.hair || "#3b2314";
@@ -783,8 +790,6 @@ function drawPixelCharacter(targetCtx, ch, t, st) {
   const pants = av.pants || "#2d3748";
   const acc = av.accessory || "none";
 
-  const x = Math.round(ch.px);
-  const y = Math.round(ch.py);
   const isTalkingPose = Boolean(ch.socialPose === "chat" && !ch.isWalking);
   const state = ch.isWalking ? "walking" : (isTalkingPose ? "chatting" : (ch.data.state || "idle"));
   const walking = ch.isWalking;
@@ -793,21 +798,17 @@ function drawPixelCharacter(targetCtx, ch, t, st) {
   const stride = walking ? Math.round(Math.sin(t * 12 + phase) * 2) : 0;
   const bob = walking ? Math.abs(Math.round(Math.sin(t * 12 + phase))) : (state === "working" ? Math.round(Math.sin(t * 6 + phase) * 0.5) : 0);
 
-  // Soft warm floor shadow
-  r(targetCtx, x - 5, y - 1, 10, 3, "rgba(35, 20, 10, 0.24)");
+  r(targetCtx, x - 5, y - 1, 10, 3, "rgba(35, 20, 10, 0.26)");
   if (ch.isSelected) {
-    r(targetCtx, x - 6, y - 2, 12, 4, "rgba(251, 191, 36, 0.55)");
+    r(targetCtx, x - 6, y - 2, 12, 4, "rgba(251, 191, 36, 0.6)");
   }
 
-  // Legs / boots
   r(targetCtx, x - 3, y - 4 + (walking ? stride : 0), 2, 4, pants);
   r(targetCtx, x + 1, y - 4 - (walking ? stride : 0), 2, 4, pants);
 
-  // Torso / cozy sweater
-  r(targetCtx, x - 4, y - 10 - bob, 8, 6, outline);
+  r(targetCtx, x - 4, y - 10 - bob, 8, 6, PALETTE.outline);
   r(targetCtx, x - 3, y - 9 - bob, 6, 5, outfit);
 
-  // Arms
   const armWave = state === "working" ? Math.round(Math.sin(t * 10 + phase)) : (walking ? -stride : 0);
   r(targetCtx, x - 5, y - 9 - bob + (armWave > 0 ? -1 : 0), 2, 4, outfit);
   r(targetCtx, x + 3, y - 9 - bob + (armWave < 0 ? -1 : 0), 2, 4, outfit);
@@ -819,10 +820,9 @@ function drawPixelCharacter(targetCtx, ch, t, st) {
     r(targetCtx, x + 5, y - 7 - bob, 1, 1, "#78350f");
   }
 
-  // Stardew-style rounded chibi head with warm outline
   const hx = x - 4;
   const hy = y - 18 - bob;
-  r(targetCtx, hx, hy, 8, 8, outline);
+  r(targetCtx, hx, hy, 8, 8, PALETTE.outline);
   r(targetCtx, hx + 1, hy + 1, 6, 6, skin);
 
   if (hairStyle === "hijab") {
@@ -842,16 +842,15 @@ function drawPixelCharacter(targetCtx, ch, t, st) {
     r(targetCtx, hx, hy - 1, 8, 3, hair);
   }
 
-  // Facial direction, blinking, eyes & cozy cheek blush
   if (ch.dir === "down") {
     const isBlinking = ((t + ch.phase * 1.3) % 3.8) > 3.66;
     const glance = state === "working" ? (Math.sin(t * 1.1 + ch.phase) > 0.35 ? 1 : (Math.sin(t * 1.1 + ch.phase) < -0.35 ? -1 : 0)) : 0;
     if (isBlinking) {
-      r(targetCtx, x - 2 + glance, hy + 5, 1, 1, outline);
-      r(targetCtx, x + 1 + glance, hy + 5, 1, 1, outline);
+      r(targetCtx, x - 2 + glance, hy + 5, 1, 1, PALETTE.outline);
+      r(targetCtx, x + 1 + glance, hy + 5, 1, 1, PALETTE.outline);
     } else {
-      r(targetCtx, x - 2 + glance, hy + 4, 1, 2, outline);
-      r(targetCtx, x + 1 + glance, hy + 4, 1, 2, outline);
+      r(targetCtx, x - 2 + glance, hy + 4, 1, 2, PALETTE.outline);
+      r(targetCtx, x + 1 + glance, hy + 4, 1, 2, PALETTE.outline);
     }
     r(targetCtx, x - 3, hy + 6, 1, 1, "#f4a29e");
     r(targetCtx, x + 2, hy + 6, 1, 1, "#f4a29e");
@@ -860,9 +859,9 @@ function drawPixelCharacter(targetCtx, ch, t, st) {
       r(targetCtx, x + 0, hy + 4, 3, 2, "rgba(56,189,248,0.4)");
     }
   } else if (ch.dir === "left") {
-    r(targetCtx, x - 2, hy + 4, 1, 2, outline);
+    r(targetCtx, x - 2, hy + 4, 1, 2, PALETTE.outline);
   } else if (ch.dir === "right") {
-    r(targetCtx, x + 1, hy + 4, 1, 2, outline);
+    r(targetCtx, x + 1, hy + 4, 1, 2, PALETTE.outline);
   } else if (ch.dir === "up") {
     r(targetCtx, hx + 1, hy + 1, 6, 5, hair);
   }
@@ -873,11 +872,11 @@ function drawPixelCharacter(targetCtx, ch, t, st) {
   }
 
   if (ch.emote && ch.emoteUntil > t) {
-    drawPixelEmote(targetCtx, ch.emote, x + 9, hy - 2, t, outline);
+    drawPixelEmote(targetCtx, ch.emote, x + 9, hy - 2, t);
   }
 }
 
-// -------------------- Human-Like Social Engine, 2D Pathfinding & Beams --------------------
+// -------------------- Human-Like Social Engine, Iso Pathfinding & Beams --------------------
 const characterMap = new Map();
 const activeBeams = [];
 const pairGreetCooldowns = new Map();
@@ -927,16 +926,16 @@ function clearMeeting(ch) {
   }
 }
 
-function computeWaypoints(fx, fy, tx, ty) {
+function computeWaypoints(fu, fv, tu, tv) {
   const pts = [];
-  if (Math.hypot(tx - fx, ty - fy) < 32) {
-    pts.push({ x: tx, y: ty });
+  if (Math.hypot(tu - fu, tv - fv) < 2.2) {
+    pts.push({ u: tu, v: tv });
     return pts;
   }
-  const aisleY = AISLES.mainY;
-  pts.push({ x: fx, y: aisleY });
-  pts.push({ x: tx, y: aisleY });
-  pts.push({ x: tx, y: ty });
+  const aisleV = 9.0;
+  pts.push({ u: fu, v: aisleV });
+  pts.push({ u: tu, v: aisleV });
+  pts.push({ u: tu, v: tv });
   return pts;
 }
 
@@ -981,12 +980,12 @@ function syncAgents(agents, selectedId = null) {
       labelsLayer.appendChild(hudEl);
 
       ch = {
-        px: spot.x,
-        py: spot.y,
+        u: spot.u,
+        v: spot.v,
         dir: spot.dir || "down",
         targetDir: spot.dir || "down",
-        destX: spot.x,
-        destY: spot.y,
+        destU: spot.u,
+        destV: spot.v,
         waypoints: [],
         isWalking: false,
         isSelected: false,
@@ -1009,11 +1008,11 @@ function syncAgents(agents, selectedId = null) {
       const titleParts = (ag.fullTitle || ag.name).split("·");
       ch.nameSpan.textContent = ag.name;
       ch.roleSpan.textContent = titleParts[1] ? `·${titleParts[1]}` : "";
-      if (Math.abs(ch.destX - spot.x) > 2 || Math.abs(ch.destY - spot.y) > 2) {
+      if (Math.abs(ch.destU - spot.u) > 0.15 || Math.abs(ch.destV - spot.v) > 0.15) {
         clearMeeting(ch);
-        ch.destX = spot.x;
-        ch.destY = spot.y;
-        ch.waypoints = computeWaypoints(ch.px, ch.py, spot.x, spot.y);
+        ch.destU = spot.u;
+        ch.destV = spot.v;
+        ch.waypoints = computeWaypoints(ch.u, ch.v, spot.u, spot.v);
       }
       ch.targetDir = spot.dir || "down";
       ch.data = ag;
@@ -1031,15 +1030,18 @@ function spawnBeam(fromId, toId, type, label = "") {
   const src = fromId === "user" ? null : characterMap.get(fromId);
   if (fromId !== "user" && (!src || src === dst)) return;
 
+  const pSrc = src ? iso(src.u, src.v) : iso(7.5, 15.0);
+  const pDst = iso(dst.u, dst.v);
+
   const col = type === "reply" ? "#22c55e" : (type === "delegate" ? "#38bdf8" : "#f59e0b");
   const tag = type === "reply" ? "TERIMA" : (type === "delegate" ? "KIRIM" : "PROMPT");
   activeBeams.push({
     fromId,
     toId,
-    x1: src ? src.px : OFFICE_BOUNDS.doorX,
-    y1: src ? src.py - 12 : OFFICE_BOUNDS.y + OFFICE_BOUNDS.h - 4,
-    x2: dst.px,
-    y2: dst.py - 12,
+    x1: pSrc.x,
+    y1: pSrc.y - 12,
+    x2: pDst.x,
+    y2: pDst.y - 12,
     col,
     tag,
     progress: 0,
@@ -1054,9 +1056,9 @@ function spawnBeam(fromId, toId, type, label = "") {
   const anyBusy = [...characterMap.values()].some((c) => Boolean(c.meeting));
   if (!anyBusy && tNow >= globalNextMeetingAt && (type === "delegate" || type === "reply")) {
     globalNextMeetingAt = tNow + 6.5;
-    const meetOffset = dst.destX > 240 ? -16 : 16;
-    const meetX = Math.max(66, Math.min(414, dst.destX + meetOffset));
-    const meetY = dst.destY;
+    const meetOffset = dst.destU > 7.5 ? -1.1 : 1.1;
+    const meetU = Math.max(2.5, Math.min(12.5, dst.destU + meetOffset));
+    const meetV = dst.destV;
     const msgA = (label || (type === "delegate" ? "Tolong cek ini ya" : "Task sudah beres!")).slice(0, 48);
     const msgB = type === "delegate"
       ? REPLY_LINES_DELEGATE[Math.floor(Math.random() * REPLY_LINES_DELEGATE.length)]
@@ -1064,7 +1066,7 @@ function spawnBeam(fromId, toId, type, label = "") {
 
     src.meeting = { partnerId: toId, role: "visitor", phase: "approaching", timer: 0, msgA, msgB };
     dst.meeting = { partnerId: fromId, role: "host", phase: "waiting", timer: 0, msgA, msgB };
-    src.waypoints = computeWaypoints(src.px, src.py, meetX, meetY);
+    src.waypoints = computeWaypoints(src.u, src.v, meetU, meetV);
     setSocialReaction(src, msgA, type === "delegate" ? "alert" : "star", 2.4, tNow);
   } else {
     setSocialReaction(dst, null, type === "delegate" ? "think" : "star", 2.0, tNow);
@@ -1072,12 +1074,15 @@ function spawnBeam(fromId, toId, type, label = "") {
 }
 
 controller = createOfficeController({
-  themeLabel: "Stardew 2D",
+  themeLabel: "Stardew Isometric",
   syncAgents,
   spawnBeam,
   focusAgent: (id) => {
     const ch = characterMap.get(id);
-    if (ch) focusCameraAt(ch.px, ch.py - 10, 3.25);
+    if (ch) {
+      const p = iso(ch.u, ch.v);
+      focusCameraAt(p.x, p.y - 10, 3.05);
+    }
   },
   onDrawerToggle: () => fitDefaultCamera(true),
 });
@@ -1105,24 +1110,26 @@ function frame(now) {
     ch.isWalking = false;
     if (ch.waypoints.length > 0) {
       const wp = ch.waypoints[0];
-      const dx = wp.x - ch.px;
-      const dy = wp.y - ch.py;
-      const dist = Math.hypot(dx, dy);
-      const speed = 46;
-      if (dist > 1.2) {
+      const du = wp.u - ch.u;
+      const dv = wp.v - ch.v;
+      const dist = Math.hypot(du, dv);
+      const speed = 2.8;
+      if (dist > 0.08) {
         ch.isWalking = true;
         walkingCount += 1;
         const step = Math.min(dist, speed * dt);
-        ch.px += (dx / dist) * step;
-        ch.py += (dy / dist) * step;
-        if (Math.abs(dx) > Math.abs(dy)) {
-          ch.dir = dx > 0 ? "right" : "left";
+        ch.u += (du / dist) * step;
+        ch.v += (dv / dist) * step;
+        const scrDx = du - dv;
+        const scrDy = du + dv;
+        if (Math.abs(scrDx) > Math.abs(scrDy)) {
+          ch.dir = scrDx > 0 ? "right" : "left";
         } else {
-          ch.dir = dy > 0 ? "down" : "up";
+          ch.dir = scrDy > 0 ? "down" : "up";
         }
       } else {
-        ch.px = wp.x;
-        ch.py = wp.y;
+        ch.u = wp.u;
+        ch.v = wp.v;
         ch.waypoints.shift();
         if (ch.waypoints.length > 0) ch.isWalking = true;
       }
@@ -1140,7 +1147,9 @@ function frame(now) {
           partner.socialPose = "chat";
         } else if (ch.meeting.phase === "talking") {
           ch.meeting.timer += dt;
-          ch.dir = ch.px < partner.px ? "right" : "left";
+          const pA = iso(ch.u, ch.v);
+          const pB = iso(partner.u, partner.v);
+          ch.dir = pA.x < pB.x ? "right" : "left";
           ch.socialPose = "chat";
           if (ch.meeting.role === "visitor") {
             if (ch.meeting.timer > 1.3 && ch.meeting.timer < 1.3 + dt * 1.5) {
@@ -1153,7 +1162,7 @@ function frame(now) {
               host.meeting = null;
               host.socialPose = null;
               host.dir = host.targetDir;
-              ch.waypoints = computeWaypoints(ch.px, ch.py, ch.destX, ch.destY);
+              ch.waypoints = computeWaypoints(ch.u, ch.v, ch.destU, ch.destV);
             }
           }
         } else {
@@ -1166,7 +1175,6 @@ function frame(now) {
     }
   }
 
-  // Human-like spontaneous corridor greetings & lounge banter
   const allChars = [...characterMap.values()];
   for (let i = 0; i < allChars.length; i++) {
     for (let j = i + 1; j < allChars.length; j++) {
@@ -1174,7 +1182,7 @@ function frame(now) {
       const b = allChars[j];
       if (a.meeting || b.meeting) continue;
       if (!a.isWalking && !b.isWalking) continue;
-      if (Math.hypot(a.px - b.px, a.py - b.py) < 22) {
+      if (Math.hypot(a.u - b.u, a.v - b.v) < 1.3) {
         const pairKey = a.data.id < b.data.id ? `${a.data.id}|${b.data.id}` : `${b.data.id}|${a.data.id}`;
         if ((pairGreetCooldowns.get(pairKey) || 0) < t) {
           pairGreetCooldowns.set(pairKey, t + 14);
@@ -1212,7 +1220,7 @@ function frame(now) {
   ctx.translate(-cam.cx, -cam.cy);
   ctx.imageSmoothingEnabled = false;
 
-  drawPixelWorld(ctx, activeStyleId, t, isNightTheme, allChars);
+  drawPixelWorld(ctx, t, isNightTheme, allChars);
 
   for (let i = activeBeams.length - 1; i >= 0; i--) {
     const b = activeBeams[i];
@@ -1223,8 +1231,16 @@ function frame(now) {
     }
     const liveSrc = b.fromId === "user" ? null : characterMap.get(b.fromId);
     const liveDst = characterMap.get(b.toId);
-    if (liveSrc) { b.x1 = liveSrc.px; b.y1 = liveSrc.py - 12; }
-    if (liveDst) { b.x2 = liveDst.px; b.y2 = liveDst.py - 12; }
+    if (liveSrc) {
+      const ps = iso(liveSrc.u, liveSrc.v);
+      b.x1 = ps.x;
+      b.y1 = ps.y - 12;
+    }
+    if (liveDst) {
+      const pd = iso(liveDst.u, liveDst.v);
+      b.x2 = pd.x;
+      b.y2 = pd.y - 12;
+    }
 
     const p = b.progress;
     const alpha = p > 0.78 ? Math.max(0, (1 - p) / 0.22) : 1;
@@ -1281,7 +1297,7 @@ function frame(now) {
 
   ctx.restore();
 
-  const sortedChars = [...allChars].sort((a, b) => a.py - b.py);
+  const sortedChars = [...allChars].sort((a, b) => (a.u + a.v) - (b.u + b.v));
   const placedPills = [];
   for (const ch of sortedChars) {
     const hasSocial = Boolean(ch.socialBubble && ch.socialUntil > t);
@@ -1293,7 +1309,8 @@ function frame(now) {
       ch.bubbleEl.textContent = ag.thoughtBubble || STATE_LABELS[ag.state] || "Aktif";
       ch.bubbleEl.style.display = (ag.state === "working" || ag.state === "chatting" || ch.isSelected) ? "block" : "none";
     }
-    const scr = worldToScreen(ch.px, ch.py - 22);
+    const p = iso(ch.u, ch.v);
+    const scr = worldToScreen(p.x, p.y - 22);
     let sx = scr.x;
     let sy = scr.y;
     for (const prev of placedPills) {
