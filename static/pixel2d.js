@@ -6,76 +6,11 @@
  */
 import { STATE_LABELS, STATE_COLORS, createOfficeController } from "./shared-ui.js";
 
-// -------------------- 3 Cozy Pixel Art Style Presets --------------------
+// -------------------- Locked Cozy Pastel Loft Pixel Art Preset --------------------
 const PIXEL_STYLES = {
-  retro16: {
-    id: "retro16",
-    label: "Stardew Klasik",
-    outline: "#3b2112",
-    grassDay: "#6ca64b",
-    grassMidDay: "#7ab556",
-    grassSpeckDay: "#568b38",
-    grassNight: "#1f3a2a",
-    grassMidNight: "#274734",
-    grassSpeckNight: "#162b1f",
-    pathDay: "#d9b382",
-    pathEdgeDay: "#b08452",
-    pathStoneDay: "#c49a68",
-    pathNight: "#5c4a38",
-    pathEdgeNight: "#3d3024",
-    pathStoneNight: "#4d3e2f",
-    treeTrunk: "#7a4424",
-    treeTrunkHi: "#9c5c34",
-    treeDark: "#2d6a32",
-    treeMid: "#479441",
-    treeLight: "#76c456",
-    roofDay: "#b55239",
-    roofHiDay: "#cf694e",
-    roofTrimDay: "#5c321c",
-    roofNight: "#542419",
-    roofHiNight: "#6b3123",
-    roofTrimNight: "#2b160c",
-    wallTopDay: "#f7e8c8",
-    wallShadeDay: "#ebd7b0",
-    wallWainscotDay: "#9e6236",
-    wallWainscotHiDay: "#b87646",
-    wallTopNight: "#473c4f",
-    wallShadeNight: "#382f40",
-    wallWainscotNight: "#4d3222",
-    wallWainscotHiNight: "#61412d",
-    woodA: "#d69b63",
-    woodB: "#cc8e55",
-    woodHi: "#e0aa74",
-    woodLine: "#9c6334",
-    woodNightA: "#5e412c",
-    woodNightB: "#543926",
-    woodNightHi: "#6b4b33",
-    woodNightLine: "#3b2517",
-    tileA: "#f5ebd6",
-    tileB: "#e3d1b4",
-    tileNightA: "#3d3538",
-    tileNightB: "#2e272a",
-    trimOuter: "#3b2112",
-    trimInner: "#874f28",
-    winDay: "#9cd3f7",
-    winNight: "#fde047",
-    curtainMain: "#c94c4c",
-    curtainDark: "#943232",
-    deskTop: "#e3af78",
-    deskHi: "#f0c392",
-    deskFront: "#a86c3d",
-    sofaMain: "#c95b42",
-    sofaHi: "#de755d",
-    sofaDark: "#963c28",
-    counterTop: "#f7eedc",
-    counterFront: "#a66d42",
-    neonTrim: null,
-    fairyLights: false,
-    extraPlants: true,
-  },
   cozy: {
     id: "cozy",
-    label: "Cozy Autumn",
+    label: "Cozy Pastel Loft",
     outline: "#381f14",
     grassDay: "#b59645",
     grassMidDay: "#c7a854",
@@ -138,75 +73,9 @@ const PIXEL_STYLES = {
     fairyLights: true,
     extraPlants: true,
   },
-  cyber: {
-    id: "cyber",
-    label: "Cyber Neon",
-    outline: "#0b1120",
-    grassDay: "#1e293b",
-    grassMidDay: "#263449",
-    grassSpeckDay: "#0f172a",
-    grassNight: "#090f1d",
-    grassMidNight: "#111a2e",
-    grassSpeckNight: "#050914",
-    pathDay: "#334155",
-    pathEdgeDay: "#1e293b",
-    pathStoneDay: "#475569",
-    pathNight: "#1e293b",
-    pathEdgeNight: "#0f172a",
-    pathStoneNight: "#334155",
-    treeTrunk: "#334155",
-    treeTrunkHi: "#475569",
-    treeDark: "#065f46",
-    treeMid: "#0d9488",
-    treeLight: "#2dd4bf",
-    roofDay: "#1e293b",
-    roofHiDay: "#334155",
-    roofTrimDay: "#0f172a",
-    roofNight: "#0f172a",
-    roofHiNight: "#1e293b",
-    roofTrimNight: "#020617",
-    wallTopDay: "#162032",
-    wallShadeDay: "#111929",
-    wallWainscotDay: "#0f172a",
-    wallWainscotHiDay: "#1e293b",
-    wallTopNight: "#0f172a",
-    wallShadeNight: "#090f1d",
-    wallWainscotNight: "#070c17",
-    wallWainscotHiNight: "#131c2e",
-    woodA: "#1e293b",
-    woodB: "#192333",
-    woodHi: "#28354a",
-    woodLine: "#0f172a",
-    woodNightA: "#131c2e",
-    woodNightB: "#0f1726",
-    woodNightHi: "#1b273d",
-    woodNightLine: "#090f1a",
-    tileA: "#0f172a",
-    tileB: "#162032",
-    tileNightA: "#090f1d",
-    tileNightB: "#0f172a",
-    trimOuter: "#020617",
-    trimInner: "#22d3ee",
-    winDay: "#38bdf8",
-    winNight: "#a855f7",
-    curtainMain: "#6366f1",
-    curtainDark: "#4338ca",
-    deskTop: "#334155",
-    deskHi: "#475569",
-    deskFront: "#1e293b",
-    sofaMain: "#7c3aed",
-    sofaHi: "#8b5cf6",
-    sofaDark: "#5b21b6",
-    counterTop: "#1e293b",
-    counterFront: "#0f172a",
-    neonTrim: "#22d3ee",
-    fairyLights: false,
-    extraPlants: false,
-  },
 };
 
-const params = new URLSearchParams(window.location.search);
-let activeStyleId = PIXEL_STYLES[params.get("style")] ? params.get("style") : "retro16";
+const activeStyleId = "cozy";
 let isNightTheme = false;
 
 // -------------------- Stardew 1-Floor World Geometry --------------------
@@ -278,7 +147,6 @@ const canvas = document.getElementById("office-canvas");
 const ctx = canvas.getContext("2d");
 const labelsLayer = document.getElementById("labels-layer");
 const appEl = document.getElementById("app");
-const mockupModalEl = document.getElementById("mockup-modal");
 const styleBadgeEl = document.getElementById("style-badge");
 
 const cam = {
@@ -414,51 +282,7 @@ document.querySelectorAll("[data-zone]").forEach((btn) => {
   });
 });
 
-// Style Switcher & 3-Option Mockup Modal
-function setStyle(styleId) {
-  if (!PIXEL_STYLES[styleId]) return;
-  activeStyleId = styleId;
-  const st = PIXEL_STYLES[styleId];
-  styleBadgeEl.textContent = st.label;
-  document.querySelectorAll(".style-switch-btn").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.style === styleId);
-  });
-  document.querySelectorAll(".mockup-card").forEach((card) => {
-    card.classList.toggle("selected", card.dataset.style === styleId);
-  });
-  appEl.classList.toggle("cyber-ui", styleId === "cyber");
-  const url = new URL(window.location.href);
-  url.searchParams.set("style", styleId);
-  window.history.replaceState({}, "", url);
-}
-
-document.querySelectorAll(".style-switch-btn").forEach((btn) => {
-  btn.addEventListener("click", () => setStyle(btn.dataset.style));
-});
-document.querySelectorAll(".mockup-select-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    setStyle(btn.dataset.pickStyle);
-    closeMockupModal();
-  });
-});
-
-function openMockupModal() {
-  mockupModalEl.classList.remove("hidden");
-}
-function closeMockupModal() {
-  mockupModalEl.classList.add("hidden");
-}
-document.getElementById("open-mockups-btn").addEventListener("click", openMockupModal);
-document.getElementById("close-mockups-btn").addEventListener("click", closeMockupModal);
-mockupModalEl.addEventListener("click", (e) => {
-  if (e.target === mockupModalEl) closeMockupModal();
-});
-window.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !mockupModalEl.classList.contains("hidden")) closeMockupModal();
-});
-
-setStyle(activeStyleId);
-if (params.get("view") === "mockups") openMockupModal();
+if (styleBadgeEl) styleBadgeEl.textContent = PIXEL_STYLES.cozy.label;
 
 const themeBtn = document.getElementById("theme-btn");
 themeBtn.addEventListener("click", () => {
@@ -540,7 +364,7 @@ function drawCozyDesk(targetCtx, st, night, dx, dy, w, accentCol, t, phase = 0) 
 
   // Monitor
   const blink = Math.sin(t * 4.5 + phase) > 0;
-  const scrCol = st.id === "cyber" ? "#22d3ee" : (night ? "#60a5fa" : accentCol);
+  const scrCol = night ? "#60a5fa" : accentCol;
   const mx = dx + Math.floor(w * 0.5) - 6;
   r(targetCtx, mx, dy - 4, 12, 7, st.outline);
   r(targetCtx, mx + 1, dy - 3, 10, 5, scrCol);
@@ -613,7 +437,7 @@ function drawWindowWithCurtains(targetCtx, st, night, wx, wy) {
 
 // -------------------- Stardew 3/4 Top-Down World Renderer --------------------
 function drawPixelWorld(targetCtx, styleId, t, night, chars = []) {
-  const st = PIXEL_STYLES[styleId] || PIXEL_STYLES.retro16;
+  const st = PIXEL_STYLES[styleId] || PIXEL_STYLES.cozy;
 
   // 1. Exterior Textured Grass & Wildflowers
   r(targetCtx, 0, 0, WORLD_W, WORLD_H, night ? st.grassNight : st.grassDay);
@@ -753,8 +577,8 @@ function drawPixelWorld(targetCtx, styleId, t, night, chars = []) {
 
   // Framed Antigravity Wood Sign & Wall Clock
   r(targetCtx, 214, oy + 8, 52, 11, st.outline);
-  r(targetCtx, 215, oy + 9, 50, 9, st.id === "cyber" ? "#0f172a" : "#6b3e21");
-  targetCtx.fillStyle = st.id === "cyber" ? "#22d3ee" : "#fef08a";
+  r(targetCtx, 215, oy + 9, 50, 9, "#6b3e21");
+  targetCtx.fillStyle = "#fef08a";
   targetCtx.font = "bold 5px monospace";
   targetCtx.textAlign = "center";
   targetCtx.fillText("ANTIGRAVITY", 240, oy + 15);
@@ -901,10 +725,8 @@ function drawPixelWorld(targetCtx, styleId, t, night, chars = []) {
   }
 
   // 7. Warm Cozy Lighting Pools (Fireplace + Lamps + Windows)
-  if (st.id !== "cyber") {
-    drawGlow(targetCtx, 188, oy + 26, 36, night ? "rgba(255, 160, 60, 0.28)" : "rgba(255, 195, 110, 0.14)");
-    drawGlow(targetCtx, 240, 100, 32, night ? "rgba(255, 210, 120, 0.2)" : "rgba(255, 225, 150, 0.08)");
-  }
+  drawGlow(targetCtx, 188, oy + 26, 36, night ? "rgba(255, 160, 60, 0.28)" : "rgba(255, 195, 110, 0.14)");
+  drawGlow(targetCtx, 240, 100, 32, night ? "rgba(255, 210, 120, 0.2)" : "rgba(255, 225, 150, 0.08)");
 
   if (night) {
     targetCtx.fillStyle = "rgba(18, 16, 34, 0.24)";
@@ -1053,40 +875,6 @@ function drawPixelCharacter(targetCtx, ch, t, st) {
   if (ch.emote && ch.emoteUntil > t) {
     drawPixelEmote(targetCtx, ch.emote, x + 9, hy - 2, t, outline);
   }
-}
-
-// Fallback cast for Mockup previews
-const MOCKUP_SAMPLE_CHARS = [
-  { px: 240, py: 108, dir: "up", isWalking: false, phase: 0.2, data: { state: "working", color: "#6366f1", avatar: { skin: "#eab68a", hair: "#1f2937", hairStyle: "executive", outfit: "#312e81", pants: "#1e293b", accessory: "glasses" } } },
-  { px: 96,  py: 108, dir: "up", isWalking: false, phase: 1.1, data: { state: "working", color: "#2563eb", avatar: { skin: "#d99b72", hair: "#111827", hairStyle: "short_fade", outfit: "#2563eb", pants: "#1e293b", accessory: "headset" } } },
-  { px: 380, py: 108, dir: "up", isWalking: false, phase: 2.0, data: { state: "working", color: "#ec4899", avatar: { skin: "#f1c29b", hair: "#3b2314", hairStyle: "bob", outfit: "#db2777", pants: "#334155", accessory: "round_glasses" } } },
-  { px: 96,  py: 194, dir: "up", isWalking: false, phase: 2.7, data: { state: "chatting", color: "#0891b2", avatar: { skin: "#e6b088", hair: "#0f766e", hairStyle: "hijab", outfit: "#0d9488", pants: "#1e293b", accessory: "glasses" } } },
-  { px: 380, py: 194, dir: "up", isWalking: false, phase: 3.3, data: { state: "working", color: "#d97706", avatar: { skin: "#c98b63", hair: "#292524", hairStyle: "pompadour", outfit: "#d97706", pants: "#292524", accessory: "mic_headset" } } },
-  { px: 82,  py: 242, dir: "up", isWalking: false, phase: 4.1, data: { state: "coffee", color: "#059669", avatar: { skin: "#f3c7a4", hair: "#1c1917", hairStyle: "ponytail", outfit: "#059669", pants: "#1e293b", accessory: "badge" } } },
-  { px: 274, py: 248, dir: "up", isWalking: false, phase: 4.8, data: { state: "gaming", color: "#0284c7", avatar: { skin: "#e5b288", hair: "#1e293b", hairStyle: "short_fade", outfit: "#0284c7", pants: "#0f172a", accessory: "headset" } } },
-];
-
-function renderMockupPreviews(t) {
-  if (mockupModalEl.classList.contains("hidden")) return;
-  const chars = characterMap.size > 0
-    ? [...characterMap.values()]
-    : MOCKUP_SAMPLE_CHARS;
-
-  ["retro16", "cozy", "cyber"].forEach((sid) => {
-    const mc = document.getElementById(`mockup-canvas-${sid}`);
-    if (!mc) return;
-    const mctx = mc.getContext("2d");
-    mctx.imageSmoothingEnabled = false;
-    mctx.clearRect(0, 0, mc.width, mc.height);
-    mctx.save();
-    const scale = Math.min(mc.width / WORLD_W, mc.height / WORLD_H);
-    const ox = (mc.width - WORLD_W * scale) * 0.5;
-    const oy = (mc.height - WORLD_H * scale) * 0.5;
-    mctx.translate(ox, oy);
-    mctx.scale(scale, scale);
-    drawPixelWorld(mctx, sid, t, isNightTheme || sid === "cyber", chars);
-    mctx.restore();
-  });
 }
 
 // -------------------- Human-Like Social Engine, 2D Pathfinding & Beams --------------------
@@ -1492,8 +1280,6 @@ function frame(now) {
   }
 
   ctx.restore();
-
-  renderMockupPreviews(t);
 
   const sortedChars = [...allChars].sort((a, b) => a.py - b.py);
   const placedPills = [];

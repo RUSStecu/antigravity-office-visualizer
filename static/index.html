@@ -16,7 +16,7 @@
       <div class="brand">
         <span class="pulse-dot" id="live-indicator"></span>
         <div>
-          <div class="brand-title">Antigravity Corp <span class="badge-3d" id="style-badge">16-Bit Klasik</span></div>
+          <div class="brand-title">Antigravity Corp <span class="badge-3d" id="style-badge">Cozy Pastel Loft</span></div>
           <div class="brand-sub" id="conv-subtitle">Memuat aktivitas kantor...</div>
         </div>
       </div>
@@ -25,14 +25,6 @@
         <select id="conv-select" class="select-input" title="Pilih percakapan Antigravity">
           <option value="auto">Auto (Sesi Terbaru)</option>
         </select>
-
-        <div class="mode-group" role="group" aria-label="Style Pixel Art">
-          <button class="style-switch-btn active" data-style="retro16">16-Bit</button>
-          <button class="style-switch-btn" data-style="cozy">Cozy Loft</button>
-          <button class="style-switch-btn" data-style="cyber">Cyber Neon</button>
-        </div>
-
-        <button id="open-mockups-btn" class="icon-btn accent-outline" title="Bandingkan 3 opsi mockup style pixel art">3 Mockup</button>
 
         <div class="mode-group" role="group" aria-label="Mode visualisasi">
           <button class="mode-btn active" data-mode="live">Live</button>
@@ -88,72 +80,6 @@
         <div id="interaction-feed" class="interaction-feed"></div>
       </div>
     </aside>
-
-    <!-- 3-Option Pixel Art Style Mockup Showcase Modal -->
-    <section id="mockup-modal" class="mockup-modal hidden" role="dialog" aria-modal="true" aria-label="Mockup 3 Opsi Style Pixel Art">
-      <div class="mockup-shell glass">
-        <div class="mockup-topbar">
-          <div>
-            <h2>3 Opsi Mockup Style Pixel Art (Stardew 1 Lantai)</h2>
-            <p>Bandingkan nuansa visual, palet warna, dan pencahayaan sebelum memilih style utama kantor 2D.</p>
-          </div>
-          <button id="close-mockups-btn" class="icon-btn">&times; Tutup</button>
-        </div>
-
-        <div class="mockup-grid">
-          <article class="mockup-card" data-style="retro16">
-            <div class="mockup-canvas-wrap">
-              <canvas id="mockup-canvas-retro16" class="mockup-canvas pixelated" width="440" height="320"></canvas>
-              <span class="mockup-tag">Opsi 1</span>
-            </div>
-            <div class="mockup-body">
-              <div class="mockup-title-row">
-                <h3>16-Bit Studio Klasik</h3>
-                <div class="swatch-row">
-                  <i style="background:#60a5fa"></i><i style="background:#f1ede4"></i><i style="background:#c99e70"></i><i style="background:#38bdf8"></i><i style="background:#6366f1"></i>
-                </div>
-              </div>
-              <p>Gaya game manajemen klasik ala Kairosoft/SNES: outline piksel tegas, lantai kayu oak cerah, langit biru, dan kontras ruangan super jelas.</p>
-              <button class="mockup-select-btn" data-pick-style="retro16">Pakai Style Ini</button>
-            </div>
-          </article>
-
-          <article class="mockup-card" data-style="cozy">
-            <div class="mockup-canvas-wrap">
-              <canvas id="mockup-canvas-cozy" class="mockup-canvas pixelated" width="440" height="320"></canvas>
-              <span class="mockup-tag">Opsi 2</span>
-            </div>
-            <div class="mockup-body">
-              <div class="mockup-title-row">
-                <h3>Cozy Pastel Loft</h3>
-                <div class="swatch-row">
-                  <i style="background:#fda4af"></i><i style="background:#faedcd"></i><i style="background:#a47148"></i><i style="background:#e07a5f"></i><i style="background:#6b9080"></i>
-                </div>
-              </div>
-              <p>Nuansa butik kafe &amp; lo-fi hangat: langit senja pastel, kayu walnut, bata krem, untaian lampu gantung mini, dan tanaman hijau lembut.</p>
-              <button class="mockup-select-btn" data-pick-style="cozy">Pakai Style Ini</button>
-            </div>
-          </article>
-
-          <article class="mockup-card" data-style="cyber">
-            <div class="mockup-canvas-wrap">
-              <canvas id="mockup-canvas-cyber" class="mockup-canvas pixelated" width="440" height="320"></canvas>
-              <span class="mockup-tag">Opsi 3</span>
-            </div>
-            <div class="mockup-body">
-              <div class="mockup-title-row">
-                <h3>Cyber Neon Corp</h3>
-                <div class="swatch-row">
-                  <i style="background:#090d1e"></i><i style="background:#162032"></i><i style="background:#22d3ee"></i><i style="background:#a855f7"></i><i style="background:#f472b6"></i>
-                </div>
-              </div>
-              <p>Markas AI futuristik bernuansa tech-noir: rangka baja obsidian, trim lantai neon cyan/ungu, monitor holografik, dan skyline kota malam.</p>
-              <button class="mockup-select-btn" data-pick-style="cyber">Pakai Style Ini</button>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
 
     <!-- Bottom Live Activity Counter Bar -->
     <footer class="bottom-bar glass">
