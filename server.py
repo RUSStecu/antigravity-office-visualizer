@@ -93,6 +93,42 @@ SUBAGENT_PERSONAS: list[dict[str, Any]] = [
     {"name": "Maya", "gender": "female", "avatar": {"skin": "#f2c6a5", "hair": "#292524", "hairStyle": "bob", "outfit": "#0891b2", "pants": "#334155", "accessory": "glasses"}},
 ]
 
+# 30 Installed Skill Specialists (6 per division) -> Total 36+ employees in the office
+SKILL_STAFF: list[dict[str, Any]] = [
+    {"id": "skill:superpowers",      "team": "tim-ngoding", "name": "Bayu",   "role": "Superpowers",    "specialty": "TDD & Planning",         "gender": "male",   "avatar": {"skin": "#e5b288", "hair": "#1e293b", "hairStyle": "short_fade", "outfit": "#3b82f6", "pants": "#1e293b", "accessory": "glasses"}},
+    {"id": "skill:gsd-core",         "team": "tim-ngoding", "name": "Dina",   "role": "GSD Core",       "specialty": "Phase Execution",        "gender": "female", "avatar": {"skin": "#f1c29b", "hair": "#451a03", "hairStyle": "ponytail",   "outfit": "#2563eb", "pants": "#334155", "accessory": "headset"}},
+    {"id": "skill:gstack",           "team": "tim-ngoding", "name": "Eko",    "role": "GStack",         "specialty": "Eng Review & QA",        "gender": "male",   "avatar": {"skin": "#c98b63", "hair": "#111827", "hairStyle": "pompadour",  "outfit": "#1d4ed8", "pants": "#1e293b", "accessory": "none"}},
+    {"id": "skill:bmad-method",      "team": "tim-ngoding", "name": "Gita",   "role": "BMAD",           "specialty": "Agile Specs & Arch",     "gender": "female", "avatar": {"skin": "#e6b088", "hair": "#1c1917", "hairStyle": "hijab",      "outfit": "#60a5fa", "pants": "#1e293b", "accessory": "round_glasses"}},
+    {"id": "skill:mattpocock-skills","team": "tim-ngoding", "name": "Ilham",  "role": "MattPocock",     "specialty": "TypeScript & Types",     "gender": "male",   "avatar": {"skin": "#dda277", "hair": "#292524", "hairStyle": "executive",  "outfit": "#1e40af", "pants": "#0f172a", "accessory": "glasses"}},
+    {"id": "skill:ponytail",         "team": "tim-ngoding", "name": "Laras",  "role": "Ponytail",       "specialty": "Skill Workflow",         "gender": "female", "avatar": {"skin": "#f3c7a4", "hair": "#3b2314", "hairStyle": "bob",        "outfit": "#38bdf8", "pants": "#1e293b", "accessory": "badge"}},
+    {"id": "skill:ui-ux-pro-max",    "team": "tim-desain",  "name": "Clara",  "role": "UI/UX Pro",      "specialty": "Design System & UX",     "gender": "female", "avatar": {"skin": "#f2c6a5", "hair": "#be123c", "hairStyle": "bob",        "outfit": "#ec4899", "pants": "#334155", "accessory": "round_glasses"}},
+    {"id": "skill:taste-skill",      "team": "tim-desain",  "name": "Damar",  "role": "Taste Skill",    "specialty": "Anti-Slop Frontend",     "gender": "male",   "avatar": {"skin": "#e5b288", "hair": "#18181b", "hairStyle": "pompadour",  "outfit": "#db2777", "pants": "#1e293b", "accessory": "glasses"}},
+    {"id": "skill:impeccable",       "team": "tim-desain",  "name": "Nisa",   "role": "Impeccable",     "specialty": "Typography & Spacing",   "gender": "female", "avatar": {"skin": "#ebb890", "hair": "#4c1d95", "hairStyle": "hijab",      "outfit": "#f472b6", "pants": "#1e293b", "accessory": "none"}},
+    {"id": "skill:archify",          "team": "tim-desain",  "name": "Kevin",  "role": "Archify",        "specialty": "Visual Arch Review",     "gender": "male",   "avatar": {"skin": "#d99b72", "hair": "#1f2937", "hairStyle": "short_fade", "outfit": "#be185d", "pants": "#1e293b", "accessory": "headset"}},
+    {"id": "skill:diagram-design",   "team": "tim-desain",  "name": "Vina",   "role": "Diagram",        "specialty": "Flowchart & Topology",   "gender": "female", "avatar": {"skin": "#f0c39d", "hair": "#292524", "hairStyle": "ponytail",   "outfit": "#e11d48", "pants": "#334155", "accessory": "glasses"}},
+    {"id": "skill:understand-anything","team":"tim-desain", "name": "Yogi",   "role": "Understand",     "specialty": "Project Dep Graph",      "gender": "male",   "avatar": {"skin": "#c88a64", "hair": "#111827", "hairStyle": "executive",  "outfit": "#9d174d", "pants": "#1e293b", "accessory": "none"}},
+    {"id": "skill:graphify",         "team": "tim-riset",   "name": "Arif",   "role": "Graphify",       "specialty": "Codebase Knowledge",     "gender": "male",   "avatar": {"skin": "#d99b72", "hair": "#1e293b", "hairStyle": "short_fade", "outfit": "#0891b2", "pants": "#1e293b", "accessory": "glasses"}},
+    {"id": "skill:agent-reach",      "team": "tim-riset",   "name": "Bella",  "role": "Agent Reach",    "specialty": "Cross-Platform Read",    "gender": "female", "avatar": {"skin": "#f1c29b", "hair": "#3b2314", "hairStyle": "ponytail",   "outfit": "#06b6d4", "pants": "#334155", "accessory": "headset"}},
+    {"id": "skill:last30days",       "team": "tim-riset",   "name": "Candra", "role": "Last30Days",     "specialty": "Trend Intelligence",     "gender": "male",   "avatar": {"skin": "#e5b288", "hair": "#27272a", "hairStyle": "pompadour",  "outfit": "#0e7490", "pants": "#1e293b", "accessory": "round_glasses"}},
+    {"id": "skill:headroom",         "team": "tim-riset",   "name": "Dewi",   "role": "Headroom",       "specialty": "Context Compression",    "gender": "female", "avatar": {"skin": "#e6b088", "hair": "#0f766e", "hairStyle": "hijab",      "outfit": "#14b8a6", "pants": "#1e293b", "accessory": "glasses"}},
+    {"id": "skill:career-ops",       "team": "tim-riset",   "name": "Farhan", "role": "Career Ops",     "specialty": "Job & Offer Eval",       "gender": "male",   "avatar": {"skin": "#c98b63", "hair": "#18181b", "hairStyle": "executive",  "outfit": "#155e75", "pants": "#0f172a", "accessory": "badge"}},
+    {"id": "skill:rea-agents",       "team": "tim-riset",   "name": "Hana",   "role": "REA Agents",     "specialty": "Research Pipeline",      "gender": "female", "avatar": {"skin": "#f3c7a4", "hair": "#292524", "hairStyle": "bob",        "outfit": "#22d3ee", "pants": "#1e293b", "accessory": "none"}},
+    {"id": "skill:anthropic-skills", "team": "tim-konten",  "name": "Indra",  "role": "Docs Suite",     "specialty": "DOCX / PDF / XLSX",      "gender": "male",   "avatar": {"skin": "#e5b288", "hair": "#1e293b", "hairStyle": "short_fade", "outfit": "#d97706", "pants": "#292524", "accessory": "glasses"}},
+    {"id": "skill:ppt-master",       "team": "tim-konten",  "name": "Kania",  "role": "PPT Master",     "specialty": "Deck & Slide Builder",   "gender": "female", "avatar": {"skin": "#f0c39d", "hair": "#451a03", "hairStyle": "bob",        "outfit": "#f59e0b", "pants": "#1e293b", "accessory": "round_glasses"}},
+    {"id": "skill:openmontage",      "team": "tim-konten",  "name": "Luthfi", "role": "OpenMontage",    "specialty": "AI Video Pipeline",      "gender": "male",   "avatar": {"skin": "#c88a64", "hair": "#111827", "hairStyle": "pompadour",  "outfit": "#b45309", "pants": "#1e293b", "accessory": "mic_headset"}},
+    {"id": "skill:hyperframes",      "team": "tim-konten",  "name": "Mega",   "role": "HyperFrames",    "specialty": "HTML-to-Video",          "gender": "female", "avatar": {"skin": "#ebb890", "hair": "#7c2d12", "hairStyle": "hijab",      "outfit": "#fbbf24", "pants": "#292524", "accessory": "none"}},
+    {"id": "skill:marketing-skills", "team": "tim-konten",  "name": "Oki",    "role": "Marketing",      "specialty": "Copy, SEO & CRO",        "gender": "male",   "avatar": {"skin": "#dda277", "hair": "#27272a", "hairStyle": "executive",  "outfit": "#ea580c", "pants": "#1e293b", "accessory": "badge"}},
+    {"id": "skill:humanizer",        "team": "tim-konten",  "name": "Rani",   "role": "Humanizer",      "specialty": "Natural Prose Polish",   "gender": "female", "avatar": {"skin": "#f2c6a5", "hair": "#1c1917", "hairStyle": "ponytail",   "outfit": "#fb923c", "pants": "#334155", "accessory": "glasses"}},
+    {"id": "skill:ecc",              "team": "tim-kantor",  "name": "Bagas",  "role": "ECC Ops",        "specialty": "Security & Efficiency",  "gender": "male",   "avatar": {"skin": "#d99b72", "hair": "#111827", "hairStyle": "short_fade", "outfit": "#059669", "pants": "#1e293b", "accessory": "headset"}},
+    {"id": "skill:claude-mem",       "team": "tim-kantor",  "name": "Citra",  "role": "Claude Mem",     "specialty": "Cross-Session Memory",   "gender": "female", "avatar": {"skin": "#f1c29b", "hair": "#1c1917", "hairStyle": "hijab",      "outfit": "#10b981", "pants": "#1e293b", "accessory": "round_glasses"}},
+    {"id": "skill:karpathy-skills",  "team": "tim-kantor",  "name": "Doni",   "role": "Karpathy",       "specialty": "Surgical Code Hygiene",  "gender": "male",   "avatar": {"skin": "#e5b288", "hair": "#292524", "hairStyle": "executive",  "outfit": "#047857", "pants": "#0f172a", "accessory": "glasses"}},
+    {"id": "skill:caveman",          "team": "tim-kantor",  "name": "Elsa",   "role": "Caveman",        "specialty": "Token-Saving Briefs",    "gender": "female", "avatar": {"skin": "#ebb890", "hair": "#3b2314", "hairStyle": "ponytail",   "outfit": "#34d399", "pants": "#1e293b", "accessory": "none"}},
+    {"id": "skill:i-have-adhd",      "team": "tim-kantor",  "name": "Galih",  "role": "Focus Mode",     "specialty": "Action-First Pacing",    "gender": "male",   "avatar": {"skin": "#c98b63", "hair": "#18181b", "hairStyle": "pompadour",  "outfit": "#16a34a", "pants": "#1e293b", "accessory": "badge"}},
+    {"id": "skill:agentskills-spec", "team": "tim-kantor",  "name": "Tari",   "role": "Skills Spec",    "specialty": "Portable SKILL.md",      "gender": "female", "avatar": {"skin": "#f3c7a4", "hair": "#292524", "hairStyle": "bob",        "outfit": "#22c55e", "pants": "#334155", "accessory": "glasses"}},
+]
+
+SKILL_PATH_RE = re.compile(r"/skills/([a-z0-9_-]+)/", re.I)
+
 
 def _persona_for_subagent(sid: str, role: str) -> dict[str, Any]:
     h = sum(ord(ch) for ch in f"{sid}:{role}")
@@ -119,8 +155,8 @@ def _clean_user_prompt(raw: str) -> str:
     m = USER_REQ_RE.search(raw)
     text = m.group(1) if m else raw
     text = " ".join(text.strip().split())
-    if len(text) > 72:
-        return text[:69] + "..."
+    if len(text) > 130:
+        return text[:127] + "..."
     return text or "Percakapan Baru"
 
 
@@ -149,29 +185,31 @@ def _summarize_tool(name: str, args: dict[str, Any] | None) -> tuple[str, str | 
         path = _unquote(args.get("Path") or args.get("AbsolutePath"))
         parts = [p for p in Path(path).parts if p] if path else []
         label = "/".join(parts[-2:]) if len(parts) >= 2 and parts[-1] == "SKILL.md" else (parts[-1] if parts else "file")
-        return f"Membaca {label[:32]}", inferred_team
+        team = inferred_team or ("tim-desain" if path.endswith((".css", ".svg", ".png")) else "tim-riset")
+        return f"Membaca {label[:72]}", team
     if name in ("edit_file", "write_file", "replace_file_content", "multi_replace_file_content"):
         path = _unquote(args.get("Path") or args.get("TargetFile"))
         base = os.path.basename(path) or "file"
-        return f"Mengedit {base[:32]}", inferred_team
+        team = inferred_team or ("tim-desain" if path.endswith((".css", ".html", ".svg")) else "tim-ngoding")
+        return f"Mengedit {base[:72]}", team
     if name == "run_command":
         summary = _unquote(args.get("toolSummary")) or "Menjalankan terminal"
-        return summary[:42], inferred_team
+        return summary[:110], inferred_team or "tim-ngoding"
     if name == "search_web":
         q = _unquote(args.get("query")) or "web"
-        return f"Riset: {q[:28]}", "tim-riset"
+        return f"Riset: {q[:90]}", "tim-riset"
     if name == "invoke_subagent":
         role = _unquote(args.get("Role") or args.get("TypeName")) or "Subagent"
-        return f"Delegasi → {role[:26]}", None
+        return f"Delegasi ke {role[:72]}", None
     if name == "send_message":
-        return "Mengirim pesan ke subagent", None
+        return "Koordinasi tugas dengan subagent", None
     if name == "swarm":
         act = _unquote(args.get("action")) or "status"
         who = _unquote(args.get("name"))
         return f"Swarm {act} {who}".strip(), None
     if name in ("update_steps", "update_focus"):
         focus = _unquote(args.get("focus")) or "Menyusun langkah"
-        return focus[:36], None
+        return focus[:100], None
     if name.startswith("browser") or "click" in name or "navigate" in name:
         return f"Aksi browser: {name}", "tim-riset"
     return f"Tool: {name}", inferred_team
@@ -207,6 +245,7 @@ def parse_transcript(conv_id: str, path: Path) -> dict[str, Any]:
     total_output = 0
 
     active_teams: dict[str, dict[str, Any]] = {}
+    active_skills: set[str] = set()
     subagents: dict[str, dict[str, Any]] = {}
     pending_subagent_meta: dict[str, str] | None = None
     interactions: list[dict[str, Any]] = []
@@ -236,27 +275,28 @@ def parse_transcript(conv_id: str, path: Path) -> dict[str, Any]:
                     is_subagent_conv = True
 
                 if ev_type == "USER_INPUT":
-                    # New user prompt resets transient team highlights so only current-turn teams show as working
+                    # New user prompt resets transient team/skill highlights so only current-turn teams show as working
                     active_teams.clear()
+                    active_skills.clear()
                     prompt_txt = _clean_user_prompt(str(ev.get("content", "")))
                     if not first_prompt_seen and prompt_txt and prompt_txt != "Percakapan Baru":
                         title = prompt_txt
                         first_prompt_seen = True
                     elif prompt_txt and prompt_txt != "Percakapan Baru":
-                        last_coord_bubble = f"Prompt: {prompt_txt[:36]}"
+                        last_coord_bubble = f"Prompt: {prompt_txt[:110]}"
                     interactions.append({
                         "ts": ts,
                         "from": "user",
                         "to": "koordinator",
                         "type": "prompt",
-                        "label": prompt_txt[:48],
+                        "label": prompt_txt[:120],
                     })
                     replay_frames.append({
                         "ts": ts,
                         "actor": "koordinator",
                         "state": "chatting",
-                        "bubble": f"Menerima tugas: {prompt_txt[:34]}",
-                        "interaction": {"from": "user", "to": "koordinator", "label": prompt_txt[:40], "type": "prompt"},
+                        "bubble": f"Menerima tugas: {prompt_txt[:110]}",
+                        "interaction": {"from": "user", "to": "koordinator", "label": prompt_txt[:120], "type": "prompt"},
                     })
 
                 elif ev_type == "PLANNER_RESPONSE":
@@ -281,6 +321,10 @@ def parse_transcript(conv_id: str, path: Path) -> dict[str, Any]:
                     for tc in tool_calls:
                         tname = str(tc.get("name") or "")
                         targs = tc.get("args") if isinstance(tc.get("args"), dict) else {}
+                        path_arg = str(targs.get("Path") or "")
+                        sm = SKILL_PATH_RE.search(path_arg)
+                        if sm:
+                            active_skills.add(sm.group(1).lower())
                         label, inferred_team = _summarize_tool(tname, targs)
                         last_coord_tool = tname
                         last_coord_bubble = label
@@ -316,22 +360,23 @@ def parse_transcript(conv_id: str, path: Path) -> dict[str, Any]:
                         elif tname == "send_message":
                             rec = str(targs.get("Recipient") or "").strip('"')
                             if rec in subagents:
-                                msg_preview = str(targs.get("Message") or "")[:36]
-                                subagents[rec]["lastAction"] = f"Pesan masuk: {msg_preview}"
+                                raw_msg = _unquote(targs.get("Message") or "")
+                                clean_msg = " ".join(raw_msg.split())[:120]
+                                subagents[rec]["lastAction"] = clean_msg or "Siap Bos, menerima instruksi lanjutan!"
                                 subagents[rec]["ts"] = ts
                                 interactions.append({
                                     "ts": ts,
                                     "from": "koordinator",
                                     "to": f"sub:{rec}",
                                     "type": "delegate",
-                                    "label": msg_preview or "Instruksi lanjutan",
+                                    "label": clean_msg or "Tolong cek dan lanjutkan tugas ini ya",
                                 })
                                 replay_frames.append({
                                     "ts": ts,
                                     "actor": f"sub:{rec}",
                                     "state": "chatting",
-                                    "bubble": msg_preview or "Menerima pesan",
-                                    "interaction": {"from": "koordinator", "to": f"sub:{rec}", "label": "send_message", "type": "delegate"},
+                                    "bubble": clean_msg or "Siap Bos, lanjut kerjakan!",
+                                    "interaction": {"from": "koordinator", "to": f"sub:{rec}", "label": clean_msg or "Instruksi lanjutan", "type": "delegate"},
                                 })
 
                         if not inferred_team:
@@ -357,21 +402,21 @@ def parse_transcript(conv_id: str, path: Path) -> dict[str, Any]:
                                 "model": meta["model"],
                                 "ts": ts,
                                 "state": "working",
-                                "lastAction": f"Mulai tugas ({meta['typeName']})",
+                                "lastAction": f"Siap Bos! Sedang menangani tugas {meta['role']}",
                             }
                             interactions.append({
                                 "ts": ts,
                                 "from": "koordinator",
                                 "to": f"sub:{sid}",
                                 "type": "delegate",
-                                "label": f"Spawn {meta['role']} ({meta['model']})",
+                                "label": f"Tolong bantu {meta['role']} ({meta['model']}) ya!",
                             })
                             replay_frames.append({
                                 "ts": ts,
                                 "actor": f"sub:{sid}",
                                 "state": "working",
-                                "bubble": f"Mulai: {meta['role']}",
-                                "interaction": {"from": "koordinator", "to": f"sub:{sid}", "label": meta["role"], "type": "delegate"},
+                                "bubble": f"Siap Bos! Mulai kerjakan {meta['role']}",
+                                "interaction": {"from": "koordinator", "to": f"sub:{sid}", "label": f"Tolong bantu {meta['role']} ya!", "type": "delegate"},
                             })
                             pending_subagent_meta = None
 
@@ -382,21 +427,21 @@ def parse_transcript(conv_id: str, path: Path) -> dict[str, Any]:
                         sid = sm.group(1)
                         if sid in subagents:
                             subagents[sid]["state"] = "idle"
-                            subagents[sid]["lastAction"] = "Selesai melapor ke Koordinator"
+                            subagents[sid]["lastAction"] = f"Siap Bos, hasil {subagents[sid]['role']} sudah selesai dicek!"
                             subagents[sid]["ts"] = ts
                             interactions.append({
                                 "ts": ts,
                                 "from": f"sub:{sid}",
                                 "to": "koordinator",
                                 "type": "reply",
-                                "label": f"{subagents[sid]['role']} selesai",
+                                "label": f"Bos, tugas {subagents[sid]['role']} sudah selesai dan aman ya!",
                             })
                             replay_frames.append({
                                 "ts": ts,
                                 "actor": f"sub:{sid}",
                                 "state": "chatting",
-                                "bubble": "Melapor hasil ke Koordinator",
-                                "interaction": {"from": f"sub:{sid}", "to": "koordinator", "label": "Laporan selesai", "type": "reply"},
+                                "bubble": f"Bos, hasil {subagents[sid]['role']} sudah saya laporkan!",
+                                "interaction": {"from": f"sub:{sid}", "to": "koordinator", "label": f"Hasil {subagents[sid]['role']} selesai!", "type": "reply"},
                             })
 
     except OSError:
@@ -417,6 +462,7 @@ def parse_transcript(conv_id: str, path: Path) -> dict[str, Any]:
         "lastCoordBubble": last_coord_bubble,
         "lastCoordTool": last_coord_tool,
         "activeTeams": active_teams,
+        "activeSkills": sorted(active_skills),
         "subagents": subagents,
         "interactions": interactions[-30:],
         "replayFrames": replay_frames[-60:],
@@ -508,7 +554,8 @@ def build_snapshot(selected_conv: str = "auto") -> dict[str, Any]:
         "isSubagent": False,
     })
 
-    break_cycle = ["coffee", "rest", "gaming"]
+    break_cycle = ["coffee", "rest"]
+    gaming_slots_used = 0
     active_teams = target.get("activeTeams", {})
     for idx, team_id in enumerate(["tim-ngoding", "tim-desain", "tim-riset", "tim-konten", "tim-kantor"]):
         meta = TEAM_META[team_id]
@@ -538,6 +585,44 @@ def build_snapshot(selected_conv: str = "auto") -> dict[str, Any]:
             "thoughtBubble": bubble,
             "tokens": {"input": 0, "cacheRead": 0, "output": 0},
             "isSubagent": False,
+        })
+
+    # Attach 30 Skill Specialists: only actively working skills sit at desks; idle staff go to Lounge
+    active_skill_set = set(target.get("activeSkills", []))
+    for idx, sp in enumerate(SKILL_STAFF):
+        team_meta = TEAM_META[sp["team"]]
+        t_info = active_teams.get(sp["team"])
+        slug = sp["id"].split(":", 1)[1]
+        if slug in active_skill_set and is_live_running:
+            st = "working"
+            bubble = f"Aktif: {sp['specialty']}"
+        elif t_info and is_live_running:
+            st = "working"
+            bubble = sp["specialty"]
+        elif gaming_slots_used < 2 and idx in (5, 19):
+            st = "gaming"
+            gaming_slots_used += 1
+            bubble = "Main PS5 berdua di Lt.1"
+        else:
+            st = break_cycle[idx % len(break_cycle)]
+            bubble = "Ngopi di pantry" if st == "coffee" else "Santai di sofa"
+
+        agents.append({
+            "id": sp["id"],
+            "name": sp["name"],
+            "fullTitle": f"{sp['name']} · {sp['role']}",
+            "division": team_meta["division"],
+            "room": team_meta["room"],
+            "color": team_meta["color"],
+            "gender": sp["gender"],
+            "avatar": sp["avatar"],
+            "reportsTo": sp["team"],
+            "state": st,
+            "model": target["model"] if (slug in active_skill_set or (t_info and is_live_running)) else "skill",
+            "thoughtBubble": bubble,
+            "tokens": {"input": 0, "cacheRead": 0, "output": 0},
+            "isSubagent": False,
+            "isSpecialist": True,
         })
 
     # Attach subagents (check their own transcript if available!)

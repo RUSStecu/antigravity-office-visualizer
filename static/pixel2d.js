@@ -128,61 +128,129 @@ const PAL = {
 
 // -------------------- 3-Story Cutaway Building Layout --------------------
 const BLDG = {
-  left: 56,
-  right: 364,
+  left: 38,
+  right: 494,
   depthW: 13,
-  elevX: 347,
-  elevLeft: 337,
-  elevW: 20,
+  elevX: 477,
+  elevLeft: 466,
+  elevW: 22,
   floors: {
-    3: { ceilingY: 50,  floorY: 112, hallY: 105, label: "LT.3" },
-    2: { ceilingY: 122, floorY: 184, hallY: 177, label: "LT.2" },
-    1: { ceilingY: 194, floorY: 256, hallY: 249, label: "LT.1" },
+    3: { ceilingY: 50,  floorY: 136, hallY: 129, label: "LT.3" },
+    2: { ceilingY: 146, floorY: 232, hallY: 225, label: "LT.2" },
+    1: { ceilingY: 242, floorY: 314, hallY: 306, label: "LT.1" },
   },
 };
 
 const ROOMS = {
-  "Divisi Engineering": { x: 62,  y: 52,  w: 90,  h: 60, floor: 3, color: "#3b82f6", floorTint: "#6c89a6" },
-  "Ruang CEO":          { x: 154, y: 52,  w: 92,  h: 60, floor: 3, color: "#6366f1", floorTint: "#8c6b7e" },
-  "Studio Desain":      { x: 248, y: 52,  w: 88,  h: 60, floor: 3, color: "#ec4899", floorTint: "#b8748a" },
-  "Lab Riset":          { x: 62,  y: 124, w: 90,  h: 60, floor: 2, color: "#0891b2", floorTint: "#8fb5bd" },
-  "Studio Konten":      { x: 154, y: 124, w: 92,  h: 60, floor: 2, color: "#d97706", floorTint: "#b88a56" },
-  "Divisi Operasional": { x: 248, y: 124, w: 88,  h: 60, floor: 2, color: "#059669", floorTint: "#8fa37c" },
-  "Pantry & Lounge":    { x: 62,  y: 196, w: 274, h: 60, floor: 1, color: "#d97706", floorTint: null },
+  "Divisi Engineering": { x: 44,  y: 52,  w: 140, h: 84, floor: 3, color: "#3b82f6", floorTint: "#6c89a6" },
+  "Ruang CEO":          { x: 188, y: 52,  w: 138, h: 84, floor: 3, color: "#6366f1", floorTint: "#8c6b7e" },
+  "Studio Desain":      { x: 330, y: 52,  w: 136, h: 84, floor: 3, color: "#ec4899", floorTint: "#b8748a" },
+  "Lab Riset":          { x: 44,  y: 148, w: 140, h: 84, floor: 2, color: "#0891b2", floorTint: "#8fb5bd" },
+  "Studio Konten":      { x: 188, y: 148, w: 138, h: 84, floor: 2, color: "#d97706", floorTint: "#b88a56" },
+  "Divisi Operasional": { x: 330, y: 148, w: 136, h: 84, floor: 2, color: "#059669", floorTint: "#8fa37c" },
+  "Pantry & Lounge":    { x: 44,  y: 244, w: 422, h: 70, floor: 1, color: "#d97706", floorTint: null },
 };
 
 const DESK_SPOTS = {
-  "tim-ngoding": { x: 104, y: 92,  dir: "up", floor: 3, room: "Divisi Engineering" },
-  "koordinator": { x: 200, y: 92,  dir: "up", floor: 3, room: "Ruang CEO" },
-  "tim-desain":  { x: 292, y: 92,  dir: "up", floor: 3, room: "Studio Desain" },
-  "tim-riset":   { x: 92,  y: 164, dir: "up", floor: 2, room: "Lab Riset" },
-  "tim-konten":  { x: 200, y: 164, dir: "up", floor: 2, room: "Studio Konten" },
-  "tim-kantor":  { x: 292, y: 164, dir: "up", floor: 2, room: "Divisi Operasional" },
+  // --- LT.3: 3 Division Heads + 12 Engineering/Design Specialists ---
+  "tim-ngoding":                 { x: 114, y: 88,  dir: "up", floor: 3, room: "Divisi Engineering" },
+  "skill:superpowers":           { x: 72,  y: 108, dir: "up", floor: 3, room: "Divisi Engineering" },
+  "skill:gsd-core":              { x: 114, y: 108, dir: "up", floor: 3, room: "Divisi Engineering" },
+  "skill:gstack":                { x: 156, y: 108, dir: "up", floor: 3, room: "Divisi Engineering" },
+  "skill:bmad-method":           { x: 72,  y: 127, dir: "up", floor: 3, room: "Divisi Engineering" },
+  "skill:mattpocock-skills":     { x: 114, y: 127, dir: "up", floor: 3, room: "Divisi Engineering" },
+  "skill:ponytail":              { x: 156, y: 127, dir: "up", floor: 3, room: "Divisi Engineering" },
+
+  "koordinator":                 { x: 257, y: 90,  dir: "up", floor: 3, room: "Ruang CEO" },
+
+  "tim-desain":                  { x: 398, y: 88,  dir: "up", floor: 3, room: "Studio Desain" },
+  "skill:ui-ux-pro-max":         { x: 358, y: 108, dir: "up", floor: 3, room: "Studio Desain" },
+  "skill:taste-skill":           { x: 398, y: 108, dir: "up", floor: 3, room: "Studio Desain" },
+  "skill:impeccable":            { x: 438, y: 108, dir: "up", floor: 3, room: "Studio Desain" },
+  "skill:archify":               { x: 358, y: 127, dir: "up", floor: 3, room: "Studio Desain" },
+  "skill:diagram-design":        { x: 398, y: 127, dir: "up", floor: 3, room: "Studio Desain" },
+  "skill:understand-anything":   { x: 438, y: 127, dir: "up", floor: 3, room: "Studio Desain" },
+
+  // --- LT.2: 3 Division Heads + 18 Riset/Konten/Operasional Specialists ---
+  "tim-riset":                   { x: 114, y: 184, dir: "up", floor: 2, room: "Lab Riset" },
+  "skill:graphify":              { x: 72,  y: 204, dir: "up", floor: 2, room: "Lab Riset" },
+  "skill:agent-reach":           { x: 114, y: 204, dir: "up", floor: 2, room: "Lab Riset" },
+  "skill:last30days":            { x: 156, y: 204, dir: "up", floor: 2, room: "Lab Riset" },
+  "skill:headroom":              { x: 72,  y: 223, dir: "up", floor: 2, room: "Lab Riset" },
+  "skill:career-ops":            { x: 114, y: 223, dir: "up", floor: 2, room: "Lab Riset" },
+  "skill:rea-agents":            { x: 156, y: 223, dir: "up", floor: 2, room: "Lab Riset" },
+
+  "tim-konten":                  { x: 257, y: 184, dir: "up", floor: 2, room: "Studio Konten" },
+  "skill:anthropic-skills":      { x: 216, y: 204, dir: "up", floor: 2, room: "Studio Konten" },
+  "skill:ppt-master":            { x: 257, y: 204, dir: "up", floor: 2, room: "Studio Konten" },
+  "skill:openmontage":           { x: 298, y: 204, dir: "up", floor: 2, room: "Studio Konten" },
+  "skill:hyperframes":           { x: 216, y: 223, dir: "up", floor: 2, room: "Studio Konten" },
+  "skill:marketing-skills":      { x: 257, y: 223, dir: "up", floor: 2, room: "Studio Konten" },
+  "skill:humanizer":             { x: 298, y: 223, dir: "up", floor: 2, room: "Studio Konten" },
+
+  "tim-kantor":                  { x: 398, y: 184, dir: "up", floor: 2, room: "Divisi Operasional" },
+  "skill:ecc":                   { x: 358, y: 204, dir: "up", floor: 2, room: "Divisi Operasional" },
+  "skill:claude-mem":            { x: 398, y: 204, dir: "up", floor: 2, room: "Divisi Operasional" },
+  "skill:karpathy-skills":       { x: 438, y: 204, dir: "up", floor: 2, room: "Divisi Operasional" },
+  "skill:caveman":               { x: 358, y: 223, dir: "up", floor: 2, room: "Divisi Operasional" },
+  "skill:i-have-adhd":           { x: 398, y: 223, dir: "up", floor: 2, room: "Divisi Operasional" },
+  "skill:agentskills-spec":      { x: 438, y: 223, dir: "up", floor: 2, room: "Divisi Operasional" },
 };
 
 const SUBAGENT_DESK_SLOTS = [
-  { x: 132, y: 166, dir: "up", floor: 2 },
-  { x: 132, y: 94,  dir: "up", floor: 3 },
-  { x: 116, y: 174, dir: "up", floor: 2 },
-  { x: 272, y: 94,  dir: "up", floor: 3 },
+  { x: 216, y: 110, dir: "up", floor: 3 },
+  { x: 298, y: 110, dir: "up", floor: 3 },
+  { x: 216, y: 128, dir: "up", floor: 3 },
+  { x: 298, y: 128, dir: "up", floor: 3 },
+  { x: 257, y: 128, dir: "up", floor: 3 },
 ];
 
 const LOUNGE_SPOTS = {
   coffee: [
-    { x: 178, y: 230, dir: "up",   floor: 1 },
-    { x: 198, y: 230, dir: "up",   floor: 1 },
-    { x: 120, y: 242, dir: "left", floor: 1 },
+    { x: 196, y: 286, dir: "up",    floor: 1 },
+    { x: 214, y: 286, dir: "up",    floor: 1 },
+    { x: 232, y: 286, dir: "up",    floor: 1 },
+    { x: 250, y: 286, dir: "up",    floor: 1 },
+    { x: 268, y: 286, dir: "up",    floor: 1 },
+    { x: 170, y: 284, dir: "left",  floor: 1 },
+    { x: 290, y: 284, dir: "left",  floor: 1 },
+    { x: 148, y: 284, dir: "right", floor: 1 },
+    { x: 314, y: 284, dir: "right", floor: 1 },
+    { x: 338, y: 284, dir: "left",  floor: 1 },
+    { x: 68,  y: 286, dir: "up",    floor: 1 },
+    { x: 92,  y: 286, dir: "down",  floor: 1 },
+    { x: 118, y: 286, dir: "down",  floor: 1 },
   ],
   rest: [
-    { x: 188, y: 244, dir: "down",  floor: 1 },
-    { x: 208, y: 244, dir: "down",  floor: 1 },
-    { x: 162, y: 242, dir: "right", floor: 1 },
-    { x: 232, y: 242, dir: "left",  floor: 1 },
-    { x: 146, y: 248, dir: "up",    floor: 1 },
+    { x: 206, y: 305, dir: "down",  floor: 1 },
+    { x: 224, y: 305, dir: "down",  floor: 1 },
+    { x: 242, y: 305, dir: "down",  floor: 1 },
+    { x: 268, y: 305, dir: "down",  floor: 1 },
+    { x: 288, y: 305, dir: "down",  floor: 1 },
+    { x: 308, y: 305, dir: "left",  floor: 1 },
+    { x: 186, y: 305, dir: "right", floor: 1 },
+    { x: 162, y: 305, dir: "up",    floor: 1 },
+    { x: 140, y: 305, dir: "up",    floor: 1 },
+    { x: 118, y: 305, dir: "left",  floor: 1 },
+    { x: 98,  y: 305, dir: "right", floor: 1 },
+    { x: 76,  y: 305, dir: "up",    floor: 1 },
+    { x: 56,  y: 305, dir: "right", floor: 1 },
+    { x: 334, y: 305, dir: "right", floor: 1 },
+    { x: 356, y: 305, dir: "left",  floor: 1 },
+    { x: 448, y: 304, dir: "left",  floor: 1 },
+    // Outdoor sidewalk / front courtyard patio seats if Lounge gets full
+    { x: 146, y: 323, dir: "up",    floor: 1 },
+    { x: 170, y: 323, dir: "up",    floor: 1 },
+    { x: 70,  y: 323, dir: "up",    floor: 1 },
+    { x: 48,  y: 323, dir: "right", floor: 1 },
+    { x: 26,  y: 323, dir: "up",    floor: 1 },
+    { x: 496, y: 323, dir: "left",  floor: 1 },
+    { x: 520, y: 323, dir: "up",    floor: 1 },
+    { x: 544, y: 323, dir: "up",    floor: 1 },
   ],
   gaming: [
-    { x: 282, y: 246, dir: "up", floor: 1 },
-    { x: 306, y: 246, dir: "up", floor: 1 },
+    { x: 386, y: 303, dir: "up", floor: 1 },
+    { x: 420, y: 303, dir: "up", floor: 1 },
   ],
 };
 
@@ -195,9 +263,9 @@ const styleBadgeEl = document.getElementById("style-badge");
 if (styleBadgeEl) styleBadgeEl.textContent = PAL.label;
 
 const cam = {
-  cx: 216,
-  cy: 152,
-  zoom: 2.3,
+  cx: 268,
+  cy: 192,
+  zoom: 1.55,
   dragging: false,
   downX: 0,
   downY: 0,
@@ -210,15 +278,15 @@ let hoveredAgentId = null;
 
 function drawerOffsetForZoom(z) {
   const drawerOpen = window.innerWidth > 820 && !document.getElementById("side-drawer")?.classList.contains("collapsed");
-  return drawerOpen ? (325 / 2) / z : 0;
+  return drawerOpen ? (336 / 2) / z : 0;
 }
 
 function getDefaultCamera() {
   const drawerOpen = window.innerWidth > 820 && !document.getElementById("side-drawer")?.classList.contains("collapsed");
-  const usableW = drawerOpen ? window.innerWidth - 330 : window.innerWidth;
+  const usableW = drawerOpen ? window.innerWidth - 344 : window.innerWidth;
   const usableH = window.innerHeight - 136;
-  const zoom = Math.max(1.25, Math.min(usableW / 430, usableH / 320));
-  return { cx: 216 + drawerOffsetForZoom(zoom), cy: 152, zoom };
+  const zoom = Math.max(0.85, Math.min(usableW / 605, usableH / 385));
+  return { cx: 268 + drawerOffsetForZoom(zoom), cy: 192, zoom };
 }
 
 function fitDefaultCamera(animate = false) {
@@ -332,17 +400,17 @@ document.querySelectorAll("[data-cam]").forEach((btn) => {
   btn.addEventListener("click", () => {
     const p = btn.dataset.cam;
     if (p === "iso" || p === "top" || p === "all") fitDefaultCamera(true);
-    if (p === "lounge") focusCameraAt(200, 226, 3.3);
+    if (p === "lounge") focusCameraAt(260, 280, 2.5);
   });
 });
 
 document.querySelectorAll("[data-floor]").forEach((btn) => {
   btn.addEventListener("click", () => {
     const f = btn.dataset.floor;
-    if (f === "1") focusCameraAt(210, 226, 3.2);
-    if (f === "2") focusCameraAt(210, 154, 3.2);
-    if (f === "3") focusCameraAt(210, 82, 3.2);
-    if (f === "roof") focusCameraAt(210, 32, 3.3);
+    if (f === "1") focusCameraAt(266, 280, 2.5);
+    if (f === "2") focusCameraAt(266, 188, 2.5);
+    if (f === "3") focusCameraAt(266, 92, 2.5);
+    if (f === "roof") focusCameraAt(266, 30, 2.7);
   });
 });
 
@@ -351,6 +419,16 @@ document.getElementById("theme-btn").addEventListener("click", (e) => {
   isNightTheme = !isNightTheme;
   appEl.classList.toggle("night", isNightTheme);
   e.target.textContent = isNightTheme ? "Malam" : "Siang";
+});
+
+let labelDisplayMode = "auto";
+document.querySelectorAll("[data-labelmode]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    labelDisplayMode = btn.dataset.labelmode || "auto";
+    document.querySelectorAll("[data-labelmode]").forEach((b) => {
+      b.classList.toggle("active", b === btn);
+    });
+  });
 });
 
 // -------------------- Pixel Drawing Primitives --------------------
@@ -379,14 +457,14 @@ function pPoly(targetCtx, pts, col, strokeCol = null) {
 }
 
 const cars = [
-  { x: -30, y: 274, speed: 26, col: "#d94a3d", hi: "#f07569", type: "hatch", dir: 1 },
-  { x: 260, y: 274, speed: 20, col: "#e68a2e", hi: "#f7ad5c", type: "beetle", dir: 1 },
-  { x: 460, y: 284, speed: 23, col: "#4585c7", hi: "#73b0eb", type: "van", dir: -1 },
+  { x: -30, y: 332, speed: 26, col: "#d94a3d", hi: "#f07569", type: "hatch", dir: 1 },
+  { x: 310, y: 332, speed: 20, col: "#e68a2e", hi: "#f7ad5c", type: "beetle", dir: 1 },
+  { x: 540, y: 342, speed: 23, col: "#4585c7", hi: "#73b0eb", type: "van", dir: -1 },
 ];
 const clouds = [
   { x: -10, y: 12, w: 46, speed: 3.2 },
-  { x: 120, y: -4, w: 36, speed: 2.4 },
-  { x: 370, y: 10, w: 48, speed: 3.6 },
+  { x: 160, y: -4, w: 36, speed: 2.4 },
+  { x: 460, y: 10, w: 48, speed: 3.6 },
 ];
 
 const elevatorCab = { y: BLDG.floors[2].hallY };
@@ -553,6 +631,31 @@ function drawCozyDesk(targetCtx, night, dx, dy, accentCol, t, phase = 0, dualMon
   box(targetCtx, dx + 10, dy - 9, 4, 4, "#fef3c7", PAL.outline);
 }
 
+function drawMiniDesk(targetCtx, night, dx, dy, accentCol, t, phase = 0) {
+  // Compact 22px workstation for skill specialists
+  r(targetCtx, dx - 12, dy + 1, 24, 3, PAL.ao);
+  if (night) {
+    r(targetCtx, dx - 12, dy - 13, 24, 17, "rgba(253, 224, 71, 0.12)");
+  }
+  box(targetCtx, dx - 5, dy + 1, 10, 6, accentCol, PAL.outline);
+  r(targetCtx, dx - 3, dy + 2, 6, 1, "rgba(255,255,255,0.22)");
+
+  box(targetCtx, dx - 11, dy - 8, 22, 10, PAL.deskFront, PAL.outline);
+  r(targetCtx, dx - 10, dy - 7, 20, 3, PAL.deskTop);
+  r(targetCtx, dx - 10, dy - 4, 20, 1, PAL.deskDark);
+  r(targetCtx, dx - 9, dy - 3, 4, 4, PAL.deskDark);
+  r(targetCtx, dx + 5, dy - 3, 4, 4, PAL.deskDark);
+
+  box(targetCtx, dx - 6, dy - 13, 12, 6, accentCol, PAL.outline);
+  r(targetCtx, dx - 2, dy - 7, 4, 1, PAL.outline);
+  if (Math.floor(t * 3 + phase) % 2 === 0) {
+    r(targetCtx, dx - 4, dy - 11, 5, 1, "#fffbeb");
+    r(targetCtx, dx - 4, dy - 9, 3, 1, "rgba(255,255,255,0.55)");
+  }
+  r(targetCtx, dx - 4, dy - 5, 7, 1, "#4a4e5c");
+  r(targetCtx, dx + 6, dy - 7, 3, 3, "#fef3c7");
+}
+
 function drawBookshelf(targetCtx, bx, by) {
   r(targetCtx, bx, by + 11, 16, 2, PAL.ao);
   box(targetCtx, bx, by, 16, 12, "#6c4228", PAL.outline);
@@ -623,8 +726,8 @@ function drawPixelWorld(targetCtx, t, night) {
 
   // 2. Layered City Skyline (Far + Near)
   const farBuildings = [
-    [-46, 130, 26, 106], [-18, 108, 28, 128], [26, 136, 26, 100],
-    [368, 118, 26, 118], [402, 102, 28, 134], [444, 132, 32, 104],
+    [-56, 170, 26, 120], [-28, 148, 28, 142], [14, 178, 24, 112],
+    [496, 158, 26, 132], [530, 142, 28, 148], [568, 174, 32, 116],
   ];
   farBuildings.forEach(([bx, by, bw, bh]) => {
     r(targetCtx, bx, by, bw, bh, night ? PAL.cityFarNight : PAL.cityFarDay);
@@ -637,8 +740,8 @@ function drawPixelWorld(targetCtx, t, night) {
   });
 
   const nearBuildings = [
-    [-26, 116, 30, 120], [8, 92, 28, 144], [38, 148, 20, 88],
-    [380, 104, 30, 132], [414, 82, 34, 154], [452, 124, 28, 112],
+    [-38, 156, 30, 134], [-4, 132, 28, 158], [26, 188, 18, 102],
+    [508, 144, 30, 146], [542, 122, 34, 168], [580, 164, 28, 126],
   ];
   nearBuildings.forEach(([bx, by, bw, bh], idx) => {
     box(targetCtx, bx, by, bw, bh, night ? PAL.cityNearNight : PAL.cityNearDay, PAL.outlineSoft);
@@ -654,48 +757,48 @@ function drawPixelWorld(targetCtx, t, night) {
   });
 
   // 3. Meadow Grass, Textured Sidewalk & Asphalt Road
-  r(targetCtx, -420, 232, 1340, 420, night ? PAL.grassNight : PAL.grassDay);
-  r(targetCtx, -420, 232, 1340, 2, night ? PAL.grassDarkNight : PAL.grassDarkDay);
-  for (let gx = -40; gx < 480; gx += 16) {
-    for (let gy = 238; gy < 262; gy += 10) {
+  r(targetCtx, -420, 288, 1500, 420, night ? PAL.grassNight : PAL.grassDay);
+  r(targetCtx, -420, 288, 1500, 2, night ? PAL.grassDarkNight : PAL.grassDarkDay);
+  for (let gx = -40; gx < 590; gx += 16) {
+    for (let gy = 294; gy < 320; gy += 10) {
       if ((gx + gy) % 3 === 0) r(targetCtx, gx, gy, 3, 1, night ? PAL.grassLightNight : PAL.grassLightDay);
       if ((gx + gy) % 5 === 0) r(targetCtx, gx + 5, gy + 2, 2, 2, night ? PAL.grassDarkNight : PAL.grassDarkDay);
     }
   }
-  drawFlowerCluster(targetCtx, 8, 254, "#f472b6");
-  drawFlowerCluster(targetCtx, 42, 255, "#fb7185");
-  drawFlowerCluster(targetCtx, 424, 254, "#f472b6");
+  drawFlowerCluster(targetCtx, 0, 312, "#f472b6");
+  drawFlowerCluster(targetCtx, 28, 313, "#fb7185");
+  drawFlowerCluster(targetCtx, 536, 312, "#f472b6");
 
   // Paved sidewalk with curb & stone tile joints
-  r(targetCtx, -420, 256, 1340, 14, night ? PAL.sidewalkNight : PAL.sidewalkDay);
-  r(targetCtx, -420, 256, 1340, 2, night ? PAL.sidewalkHiNight : PAL.sidewalkHiDay);
-  r(targetCtx, -420, 268, 1340, 2, night ? PAL.sidewalkEdgeNight : PAL.sidewalkEdgeDay);
-  r(targetCtx, -420, 270, 1340, 1, PAL.outline);
-  for (let sx = -100; sx < 520; sx += 18) {
-    r(targetCtx, sx, 258, 1, 10, night ? PAL.sidewalkEdgeNight : PAL.sidewalkEdgeDay);
+  r(targetCtx, -420, 314, 1500, 14, night ? PAL.sidewalkNight : PAL.sidewalkDay);
+  r(targetCtx, -420, 314, 1500, 2, night ? PAL.sidewalkHiNight : PAL.sidewalkHiDay);
+  r(targetCtx, -420, 326, 1500, 2, night ? PAL.sidewalkEdgeNight : PAL.sidewalkEdgeDay);
+  r(targetCtx, -420, 328, 1500, 1, PAL.outline);
+  for (let sx = -100; sx < 640; sx += 18) {
+    r(targetCtx, sx, 316, 1, 10, night ? PAL.sidewalkEdgeNight : PAL.sidewalkEdgeDay);
   }
 
   // Asphalt road with subtle speckles & lane markings
-  r(targetCtx, -420, 271, 1340, 26, PAL.roadMain);
-  r(targetCtx, -420, 271, 1340, 2, PAL.roadDark);
-  r(targetCtx, -420, 295, 1340, 2, PAL.roadDark);
-  for (let rx = -80; rx < 520; rx += 17) {
-    r(targetCtx, rx, 276 + (rx % 5), 2, 1, PAL.roadSpeck);
-    r(targetCtx, rx + 7, 288 + (rx % 4), 2, 1, PAL.roadDark);
+  r(targetCtx, -420, 329, 1500, 26, PAL.roadMain);
+  r(targetCtx, -420, 329, 1500, 2, PAL.roadDark);
+  r(targetCtx, -420, 353, 1500, 2, PAL.roadDark);
+  for (let rx = -80; rx < 640; rx += 17) {
+    r(targetCtx, rx, 334 + (rx % 5), 2, 1, PAL.roadSpeck);
+    r(targetCtx, rx + 7, 346 + (rx % 4), 2, 1, PAL.roadDark);
   }
-  for (let lx = -80; lx < 520; lx += 22) {
-    r(targetCtx, lx, 283, 11, 2, "#f1f5f9");
+  for (let lx = -80; lx < 640; lx += 22) {
+    r(targetCtx, lx, 341, 11, 2, "#f1f5f9");
   }
   // Bottom grass verge under road
-  r(targetCtx, -420, 297, 1340, 120, night ? PAL.grassNight : PAL.grassDay);
-  r(targetCtx, -420, 297, 1340, 2, PAL.outline);
+  r(targetCtx, -420, 355, 1500, 140, night ? PAL.grassNight : PAL.grassDay);
+  r(targetCtx, -420, 355, 1500, 2, PAL.outline);
 
   cars.forEach((c) => drawPixelCar(targetCtx, c, night));
 
   // 4. 2.5D CUTAWAY BUILDING SHELL WITH BRICK & SHINGLE TEXTURE
   const { left, right, depthW } = BLDG;
   const bTop = 38;
-  const bBottom = 258;
+  const bBottom = 316;
   const bW = right - left;
 
   // Ground shadow under building
@@ -715,10 +818,10 @@ function drawPixelWorld(targetCtx, t, night) {
   }
 
   // Side wall framed windows
-  [58, 130, 202].forEach((wy) => {
-    box(targetCtx, right + 3, wy, 7, 20, night ? PAL.cityNearWinNight : PAL.winSkyDay, PAL.outline);
-    r(targetCtx, right + 6, wy + 1, 1, 18, PAL.slabMain);
-    r(targetCtx, right + 4, wy + 10, 5, 1, PAL.slabMain);
+  [64, 160, 256].forEach((wy) => {
+    box(targetCtx, right + 3, wy, 7, 24, night ? PAL.cityNearWinNight : PAL.winSkyDay, PAL.outline);
+    r(targetCtx, right + 6, wy + 1, 1, 22, PAL.slabMain);
+    r(targetCtx, right + 4, wy + 12, 5, 1, PAL.slabMain);
   });
 
   // Angled Shingled Terracotta Roof
@@ -742,30 +845,30 @@ function drawPixelWorld(targetCtx, t, night) {
   box(targetCtx, left, bTop, bW, bBottom - bTop, PAL.slabBot, PAL.outline);
 
   // Brick Chimney on Left Roof with Brick Pattern & Fluffy Smoke
-  box(targetCtx, 74, bTop - 19, 14, 15, PAL.brickMain, PAL.outline);
-  r(targetCtx, 75, bTop - 14, 12, 1, PAL.brickDark);
-  r(targetCtx, 75, bTop - 9, 12, 1, PAL.brickDark);
-  r(targetCtx, 80, bTop - 14, 1, 5, PAL.brickDark);
-  box(targetCtx, 72, bTop - 21, 18, 4, PAL.brickLight, PAL.outline);
+  box(targetCtx, 58, bTop - 19, 14, 15, PAL.brickMain, PAL.outline);
+  r(targetCtx, 59, bTop - 14, 12, 1, PAL.brickDark);
+  r(targetCtx, 59, bTop - 9, 12, 1, PAL.brickDark);
+  r(targetCtx, 64, bTop - 14, 1, 5, PAL.brickDark);
+  box(targetCtx, 56, bTop - 21, 18, 4, PAL.brickLight, PAL.outline);
   const sOff = Math.round((t * 5) % 12);
-  r(targetCtx, 79 + Math.round(Math.sin(t * 2) * 1.5), bTop - 25 - sOff, 5, 4, "rgba(255,248,238,0.65)");
-  r(targetCtx, 82 - Math.round(Math.sin(t * 2) * 1.5), bTop - 32 - sOff, 4, 3, "rgba(255,248,238,0.4)");
+  r(targetCtx, 63 + Math.round(Math.sin(t * 2) * 1.5), bTop - 25 - sOff, 5, 4, "rgba(255,248,238,0.65)");
+  r(targetCtx, 66 - Math.round(Math.sin(t * 2) * 1.5), bTop - 32 - sOff, 4, 3, "rgba(255,248,238,0.4)");
 
   // Red & White Radio Antenna on Right Roof
-  r(targetCtx, 314, bTop - 23, 2, 16, PAL.outline);
-  r(targetCtx, 315, bTop - 22, 1, 4, "#ef4444");
-  r(targetCtx, 315, bTop - 18, 1, 4, "#f8fafc");
-  r(targetCtx, 315, bTop - 14, 1, 4, "#ef4444");
-  r(targetCtx, 311, bTop - 12, 8, 1, PAL.outline);
-  r(targetCtx, 312, bTop - 16, 6, 1, PAL.outline);
-  r(targetCtx, 313, bTop - 25, 4, 3, Math.floor(t * 2.5) % 2 === 0 ? "#ef4444" : "#fbbf24");
+  r(targetCtx, 434, bTop - 23, 2, 16, PAL.outline);
+  r(targetCtx, 435, bTop - 22, 1, 4, "#ef4444");
+  r(targetCtx, 435, bTop - 18, 1, 4, "#f8fafc");
+  r(targetCtx, 435, bTop - 14, 1, 4, "#ef4444");
+  r(targetCtx, 431, bTop - 12, 8, 1, PAL.outline);
+  r(targetCtx, 432, bTop - 16, 6, 1, PAL.outline);
+  r(targetCtx, 433, bTop - 25, 4, 3, Math.floor(t * 2.5) % 2 === 0 ? "#ef4444" : "#fbbf24");
 
   // Rooftop Wooden Marquee Signboard ("ANTIGRAVITY CORP HQ")
-  box(targetCtx, 143, bTop - 23, 134, 16, PAL.signBorder, PAL.outline);
-  r(targetCtx, 144, bTop - 22, 132, 1, PAL.signHi);
-  box(targetCtx, 147, bTop - 20, 126, 10, PAL.signBg, PAL.outline);
+  box(targetCtx, 198, bTop - 23, 136, 16, PAL.signBorder, PAL.outline);
+  r(targetCtx, 199, bTop - 22, 134, 1, PAL.signHi);
+  box(targetCtx, 202, bTop - 20, 128, 10, PAL.signBg, PAL.outline);
   // Glowing marquee bulbs along border
-  for (let bx = 145; bx <= 274; bx += 8) {
+  for (let bx = 200; bx <= 331; bx += 8) {
     const lit = (Math.floor(t * 3) + Math.floor(bx / 8)) % 2 === 0;
     const bc = lit ? "#fef08a" : "#f59e0b";
     r(targetCtx, bx, bTop - 22, 2, 2, bc);
@@ -773,9 +876,9 @@ function drawPixelWorld(targetCtx, t, night) {
   }
   targetCtx.font = "bold 7.2px 'Press Start 2P', monospace";
   targetCtx.fillStyle = "#2b160c";
-  targetCtx.fillText("ANTIGRAVITY CORP HQ", 156, bTop - 11.5);
+  targetCtx.fillText("ANTIGRAVITY CORP HQ", 211, bTop - 11.5);
   targetCtx.fillStyle = PAL.signText;
-  targetCtx.fillText("ANTIGRAVITY CORP HQ", 155, bTop - 12.5);
+  targetCtx.fillText("ANTIGRAVITY CORP HQ", 210, bTop - 12.5);
 
   // 5. COZY INTERIORS (Lt.3, Lt.2, Lt.1)
   [3, 2].forEach((flNum) => {
@@ -791,8 +894,8 @@ function drawPixelWorld(targetCtx, t, night) {
     r(targetCtx, left + 5, topY, bW - 10, 3, PAL.ao);
 
     // Curtained windows per room
-    [70, 164, 258].forEach((wx) => {
-      drawCurtainedWindow(targetCtx, wx, topY + 3, 72, 14, night);
+    [66, 210, 352].forEach((wx) => {
+      drawCurtainedWindow(targetCtx, wx, topY + 3, 94, 14, night);
     });
 
     // Wood plank floor base
@@ -829,7 +932,7 @@ function drawPixelWorld(targetCtx, t, night) {
   r(targetCtx, left + 5, fl1.ceilingY + 24, bW - 10, 2, PAL.ao);
 
   // Hanging warm pendant lights in Lt.1
-  for (let lx = 74; lx < 328; lx += 22) {
+  for (let lx = 58; lx < 458; lx += 24) {
     r(targetCtx, lx, fl1.ceilingY + 1, 1, 4, PAL.outlineSoft);
     box(targetCtx, lx - 2, fl1.ceilingY + 5, 5, 3, "#fef08a", PAL.outline);
     r(targetCtx, lx - 5, fl1.ceilingY + 8, 11, 6, "rgba(254, 240, 138, 0.14)");
@@ -846,12 +949,12 @@ function drawPixelWorld(targetCtx, t, night) {
     r(targetCtx, rm.x + 3, rm.y + 23, rm.w - 6, 1, "rgba(255,255,255,0.18)");
   });
 
-  // Wooden Room Dividers + Exposed Knee-Braces (Matching 16-bit PNG!)
-  [152, 246].forEach((px) => {
+  // Wooden Room Dividers + Exposed Knee-Braces
+  [185, 327].forEach((px) => {
     [3, 2].forEach((f) => {
       const cy = BLDG.floors[f].ceilingY;
-      box(targetCtx, px - 1, cy, 4, 62, PAL.slabMain, PAL.outline);
-      r(targetCtx, px, cy + 1, 1, 60, PAL.slabTop);
+      box(targetCtx, px - 1, cy, 4, 86, PAL.slabMain, PAL.outline);
+      r(targetCtx, px, cy + 1, 1, 84, PAL.slabTop);
       // Diagonal knee-braces left & right of pillar
       for (let d = 0; d < 6; d++) {
         r(targetCtx, px - 2 - d, cy + 6 - d, 2, 2, PAL.slabMain);
@@ -861,12 +964,12 @@ function drawPixelWorld(targetCtx, t, night) {
   });
 
   // 6. VERTICAL ELEVATOR SHAFT + METALLIC SLIDING DOORS
-  box(targetCtx, BLDG.elevLeft, 48, BLDG.elevW, 210, PAL.elevShaft, PAL.outline);
-  r(targetCtx, BLDG.elevLeft + 3, 50, 1, 206, PAL.elevRail);
-  r(targetCtx, BLDG.elevLeft + BLDG.elevW - 4, 50, 1, 206, PAL.elevRail);
+  box(targetCtx, BLDG.elevLeft, 48, BLDG.elevW, 268, PAL.elevShaft, PAL.outline);
+  r(targetCtx, BLDG.elevLeft + 3, 50, 1, 264, PAL.elevRail);
+  r(targetCtx, BLDG.elevLeft + BLDG.elevW - 4, 50, 1, 264, PAL.elevRail);
   // Elevator cables
-  r(targetCtx, BLDG.elevLeft + 8, 50, 1, Math.max(2, Math.round(elevatorCab.y - 70)), "#6b7280");
-  r(targetCtx, BLDG.elevLeft + 11, 50, 1, Math.max(2, Math.round(elevatorCab.y - 70)), "#6b7280");
+  r(targetCtx, BLDG.elevLeft + 9, 50, 1, Math.max(2, Math.round(elevatorCab.y - 70)), "#6b7280");
+  r(targetCtx, BLDG.elevLeft + 12, 50, 1, Math.max(2, Math.round(elevatorCab.y - 70)), "#6b7280");
 
   // Moving elevator cab
   const cabTop = Math.round(elevatorCab.y - 20);
@@ -886,7 +989,7 @@ function drawPixelWorld(targetCtx, t, night) {
     r(targetCtx, BLDG.elevLeft + BLDG.elevW - 2 - panelW, fy + 4, Math.max(1, panelW - 2), 15, PAL.elevDoorDark);
     // Floor indicator light
     const cabHere = Math.abs(elevatorCab.y - BLDG.floors[f].hallY) < 10;
-    r(targetCtx, BLDG.elevLeft + 8, fy + 1, 4, 1, cabHere ? "#22c55e" : "#fbbf24");
+    r(targetCtx, BLDG.elevLeft + 9, fy + 1, 4, 1, cabHere ? "#22c55e" : "#fbbf24");
   });
 
   // Floor Slabs with Wooden Truss Pattern
@@ -914,7 +1017,7 @@ function drawPixelWorld(targetCtx, t, night) {
   // Wooden Floor Plaques on Left Wall (LT.3, LT.2, LT.1)
   [3, 2, 1].forEach((f) => {
     const fl = BLDG.floors[f];
-    const py = fl.ceilingY + 24;
+    const py = fl.ceilingY + 26;
     r(targetCtx, left - 2, py + 4, 3, 2, PAL.outline);
     box(targetCtx, left - 22, py, 20, 11, PAL.signBg, PAL.outline);
     r(targetCtx, left - 21, py + 1, 18, 1, PAL.signBorder);
@@ -923,204 +1026,230 @@ function drawPixelWorld(targetCtx, t, night) {
     targetCtx.fillText(fl.label, left - 19, py + 8);
   });
 
-  // 7. DISTINCT PER-ROOM FURNITURE & PROPS
+  // 7. DISTINCT PER-ROOM FURNITURE & PROPS (36 Base Desks + 5 CEO Subagent Pods)
 
   // --- LT.3 LEFT: DIVISI ENGINEERING ---
-  drawBookshelf(targetCtx, 66, 66);
-  // Outlined Server Rack with blinking LEDs
-  r(targetCtx, 134, 80, 12, 2, PAL.ao);
-  box(targetCtx, 134, 60, 12, 20, "#334155", PAL.outline);
-  r(targetCtx, 136, 62, 8, 3, "#1e293b");
-  r(targetCtx, 136, 67, 8, 3, "#1e293b");
-  r(targetCtx, 136, 72, 8, 3, "#1e293b");
-  r(targetCtx, 137, 63, 2, 1, Math.floor(t * 4) % 2 === 0 ? "#22c55e" : "#14532d");
-  r(targetCtx, 141, 68, 2, 1, Math.floor(t * 3) % 2 === 1 ? "#38bdf8" : "#0c4a6e");
-  r(targetCtx, 137, 73, 2, 1, "#f59e0b");
-  drawCozyDesk(targetCtx, night, 104, 84, "#3b82f6", t, 1, true);
+  drawBookshelf(targetCtx, 50, 66);
+  r(targetCtx, 164, 80, 12, 2, PAL.ao);
+  box(targetCtx, 164, 60, 12, 20, "#334155", PAL.outline);
+  r(targetCtx, 166, 62, 8, 3, "#1e293b");
+  r(targetCtx, 166, 67, 8, 3, "#1e293b");
+  r(targetCtx, 166, 72, 8, 3, "#1e293b");
+  r(targetCtx, 167, 63, 2, 1, Math.floor(t * 4) % 2 === 0 ? "#22c55e" : "#14532d");
+  r(targetCtx, 171, 68, 2, 1, Math.floor(t * 3) % 2 === 1 ? "#38bdf8" : "#0c4a6e");
+  r(targetCtx, 167, 73, 2, 1, "#f59e0b");
+  drawCozyDesk(targetCtx, night, 114, 80, "#3b82f6", t, 1, true);
+  [72, 114, 156].forEach((dx, i) => {
+    drawMiniDesk(targetCtx, night, dx, 101, "#3b82f6", t, i + 1);
+    drawMiniDesk(targetCtx, night, dx, 120, "#60a5fa", t, i + 4);
+  });
 
   // --- LT.3 CENTER: RUANG CEO ---
-  // Whiteboard with charts
-  box(targetCtx, 174, 55, 50, 15, "#fffdf8", PAL.outline);
-  r(targetCtx, 177, 64, 4, 4, "#3b82f6");
-  r(targetCtx, 182, 61, 4, 7, "#6366f1");
-  r(targetCtx, 187, 59, 4, 9, "#ec4899");
-  r(targetCtx, 198, 60, 8, 7, "#fde047");
-  r(targetCtx, 202, 60, 4, 4, "#22c55e");
-  r(targetCtx, 211, 59, 9, 1, "#94a3b8");
-  r(targetCtx, 211, 62, 7, 1, "#94a3b8");
-  r(targetCtx, 211, 65, 8, 1, "#94a3b8");
-  // Golden trophy pedestal
-  box(targetCtx, 232, 70, 9, 10, PAL.slabMain, PAL.outline);
-  r(targetCtx, 234, 65, 5, 4, "#f59e0b");
-  r(targetCtx, 235, 66, 3, 2, "#fef08a");
-  r(targetCtx, 235, 69, 3, 1, PAL.outline);
-  drawIndoorPotPlant(targetCtx, 161, 106, false);
-  drawCozyDesk(targetCtx, night, 200, 84, "#6366f1", t, 0, true);
+  box(targetCtx, 222, 55, 68, 15, "#fffdf8", PAL.outline);
+  r(targetCtx, 226, 64, 5, 4, "#3b82f6");
+  r(targetCtx, 232, 61, 5, 7, "#6366f1");
+  r(targetCtx, 238, 59, 5, 9, "#ec4899");
+  r(targetCtx, 250, 60, 9, 7, "#fde047");
+  r(targetCtx, 254, 60, 5, 4, "#22c55e");
+  r(targetCtx, 266, 59, 16, 1, "#94a3b8");
+  r(targetCtx, 266, 62, 12, 1, "#94a3b8");
+  r(targetCtx, 266, 65, 14, 1, "#94a3b8");
+  box(targetCtx, 306, 68, 9, 10, PAL.slabMain, PAL.outline);
+  r(targetCtx, 308, 63, 5, 4, "#f59e0b");
+  r(targetCtx, 309, 64, 3, 2, "#fef08a");
+  r(targetCtx, 309, 67, 3, 1, PAL.outline);
+  drawIndoorPotPlant(targetCtx, 195, 86, false);
+  drawCozyDesk(targetCtx, night, 257, 82, "#6366f1", t, 0, true);
+  [[216, 103], [298, 103], [216, 121], [257, 121], [298, 121]].forEach(([dx, dy], i) => {
+    drawMiniDesk(targetCtx, night, dx, dy, "#818cf8", t, i + 2);
+  });
 
   // --- LT.3 RIGHT: STUDIO DESAIN ---
-  // Cozy purple beanbag
-  r(targetCtx, 255, 92, 14, 3, PAL.ao);
-  box(targetCtx, 255, 83, 14, 10, "#9333ea", PAL.outline);
-  r(targetCtx, 257, 84, 9, 3, "#c084fc");
-  // Drawing tablet / angled drafting stand
-  r(targetCtx, 316, 94, 12, 2, PAL.ao);
-  box(targetCtx, 315, 81, 13, 10, "#cbd5e1", PAL.outline);
-  r(targetCtx, 317, 83, 9, 6, "#1e293b");
-  r(targetCtx, 319, 85, 4, 2, "#ec4899");
-  r(targetCtx, 318, 91, 2, 4, PAL.outline);
-  r(targetCtx, 324, 91, 2, 4, PAL.outline);
-  drawIndoorPotPlant(targetCtx, 326, 107, true);
-  drawCozyDesk(targetCtx, night, 292, 84, "#ec4899", t, 2, true);
+  r(targetCtx, 338, 84, 14, 3, PAL.ao);
+  box(targetCtx, 338, 75, 14, 10, "#9333ea", PAL.outline);
+  r(targetCtx, 340, 76, 9, 3, "#c084fc");
+  r(targetCtx, 442, 85, 12, 2, PAL.ao);
+  box(targetCtx, 441, 72, 13, 10, "#cbd5e1", PAL.outline);
+  r(targetCtx, 443, 74, 9, 6, "#1e293b");
+  r(targetCtx, 445, 76, 4, 2, "#ec4899");
+  r(targetCtx, 444, 82, 2, 4, PAL.outline);
+  r(targetCtx, 450, 82, 2, 4, PAL.outline);
+  drawIndoorPotPlant(targetCtx, 456, 94, true);
+  drawCozyDesk(targetCtx, night, 398, 80, "#ec4899", t, 2, true);
+  [358, 398, 438].forEach((dx, i) => {
+    drawMiniDesk(targetCtx, night, dx, 101, "#ec4899", t, i + 7);
+    drawMiniDesk(targetCtx, night, dx, 120, "#f472b6", t, i + 10);
+  });
 
   // --- LT.2 LEFT: LAB RISET ---
-  drawBookshelf(targetCtx, 66, 138);
-  // Lab test tube & microscope bench
-  box(targetCtx, 66, 152, 16, 8, "#e2e8f0", PAL.outline);
-  r(targetCtx, 69, 148, 2, 4, "#22c55e");
-  r(targetCtx, 72, 147, 2, 5, "#38bdf8");
-  r(targetCtx, 75, 149, 2, 3, "#f472b6");
-  // Microscope on right desk
-  r(targetCtx, 118, 143, 3, 6, "#334155");
-  r(targetCtx, 116, 148, 7, 2, PAL.outline);
-  r(targetCtx, 117, 142, 4, 2, "#94a3b8");
-  drawCozyDesk(targetCtx, night, 96, 156, "#0891b2", t, 3, true);
-  drawCozyDesk(targetCtx, night, 132, 158, "#0284c7", t, 4, false);
+  drawBookshelf(targetCtx, 50, 162);
+  box(targetCtx, 70, 174, 16, 8, "#e2e8f0", PAL.outline);
+  r(targetCtx, 73, 170, 2, 4, "#22c55e");
+  r(targetCtx, 76, 169, 2, 5, "#38bdf8");
+  r(targetCtx, 79, 171, 2, 3, "#f472b6");
+  r(targetCtx, 158, 165, 3, 6, "#334155");
+  r(targetCtx, 156, 170, 7, 2, PAL.outline);
+  r(targetCtx, 157, 164, 4, 2, "#94a3b8");
+  drawCozyDesk(targetCtx, night, 114, 176, "#0891b2", t, 3, true);
+  [72, 114, 156].forEach((dx, i) => {
+    drawMiniDesk(targetCtx, night, dx, 197, "#0891b2", t, i + 13);
+    drawMiniDesk(targetCtx, night, dx, 216, "#22d3ee", t, i + 16);
+  });
 
   // --- LT.2 CENTER: STUDIO KONTEN ---
-  // Dark acoustic wall panels
-  r(targetCtx, 158, 140, 82, 10, "#4a434a");
-  for (let ax = 160; ax < 238; ax += 6) {
-    r(targetCtx, ax, 141, 4, 8, "#5c535c");
+  r(targetCtx, 194, 160, 126, 10, "#4a434a");
+  for (let ax = 196; ax < 318; ax += 6) {
+    r(targetCtx, ax, 161, 4, 8, "#5c535c");
   }
-  // Tripod Video Camera (left)
-  r(targetCtx, 168, 164, 1, 9, PAL.outline);
-  r(targetCtx, 166, 166, 1, 7, PAL.outline);
-  r(targetCtx, 170, 166, 1, 7, PAL.outline);
-  box(targetCtx, 163, 158, 10, 6, "#334155", PAL.outline);
-  r(targetCtx, 173, 159, 3, 4, "#1e293b");
-  r(targetCtx, 165, 159, 2, 2, "#ef4444");
-  // Glowing Ring Light (right)
-  r(targetCtx, 226, 154, 2, 16, PAL.outline);
-  box(targetCtx, 222, 144, 10, 10, "#fef08a", PAL.outline);
-  box(targetCtx, 224, 146, 6, 6, night ? PAL.wallNight : PAL.wallDay, PAL.outline);
-  drawIndoorPotPlant(targetCtx, 161, 178, false);
-  drawCozyDesk(targetCtx, night, 200, 156, "#d97706", t, 5, true);
+  r(targetCtx, 203, 179, 1, 9, PAL.outline);
+  r(targetCtx, 201, 181, 1, 7, PAL.outline);
+  r(targetCtx, 205, 181, 1, 7, PAL.outline);
+  box(targetCtx, 198, 173, 10, 6, "#334155", PAL.outline);
+  r(targetCtx, 208, 174, 3, 4, "#1e293b");
+  r(targetCtx, 200, 174, 2, 2, "#ef4444");
+  r(targetCtx, 308, 172, 2, 16, PAL.outline);
+  box(targetCtx, 304, 162, 10, 10, "#fef08a", PAL.outline);
+  box(targetCtx, 306, 164, 6, 6, night ? PAL.wallNight : PAL.wallDay, PAL.outline);
+  drawIndoorPotPlant(targetCtx, 194, 192, false);
+  drawCozyDesk(targetCtx, night, 257, 176, "#d97706", t, 5, true);
+  [216, 257, 298].forEach((dx, i) => {
+    drawMiniDesk(targetCtx, night, dx, 197, "#d97706", t, i + 19);
+    drawMiniDesk(targetCtx, night, dx, 216, "#fbbf24", t, i + 22);
+  });
 
   // --- LT.2 RIGHT: DIVISI OPERASIONAL ---
-  // Metal Filing Cabinet
-  r(targetCtx, 315, 157, 14, 2, PAL.ao);
-  box(targetCtx, 315, 138, 14, 19, "#94a3b8", PAL.outline);
-  r(targetCtx, 317, 141, 10, 4, "#cbd5e1");
-  r(targetCtx, 317, 147, 10, 4, "#cbd5e1");
-  r(targetCtx, 317, 153, 10, 3, "#cbd5e1");
-  r(targetCtx, 321, 142, 2, 1, PAL.outline);
-  r(targetCtx, 321, 148, 2, 1, PAL.outline);
-  // Printer / AC unit lower right
-  box(targetCtx, 316, 164, 15, 10, "#e2e8f0", PAL.outline);
-  r(targetCtx, 318, 166, 11, 3, "#64748b");
-  r(targetCtx, 327, 171, 2, 2, "#22c55e");
-  drawIndoorPotPlant(targetCtx, 255, 178, false);
-  drawCozyDesk(targetCtx, night, 290, 156, "#059669", t, 6, true);
+  r(targetCtx, 440, 177, 14, 2, PAL.ao);
+  box(targetCtx, 440, 158, 14, 19, "#94a3b8", PAL.outline);
+  r(targetCtx, 442, 161, 10, 4, "#cbd5e1");
+  r(targetCtx, 442, 167, 10, 4, "#cbd5e1");
+  r(targetCtx, 442, 173, 10, 3, "#cbd5e1");
+  r(targetCtx, 446, 162, 2, 1, PAL.outline);
+  r(targetCtx, 446, 168, 2, 1, PAL.outline);
+  box(targetCtx, 440, 180, 15, 10, "#e2e8f0", PAL.outline);
+  r(targetCtx, 442, 182, 11, 3, "#64748b");
+  r(targetCtx, 451, 187, 2, 2, "#22c55e");
+  drawIndoorPotPlant(targetCtx, 340, 192, false);
+  drawCozyDesk(targetCtx, night, 398, 176, "#059669", t, 6, true);
+  [358, 398, 438].forEach((dx, i) => {
+    drawMiniDesk(targetCtx, night, dx, 197, "#059669", t, i + 25);
+    drawMiniDesk(targetCtx, night, dx, 216, "#34d399", t, i + 28);
+  });
 
   // --- LT.1: PANTRY & LOUNGE ---
   // Reception Counter (left)
-  r(targetCtx, 66, 228, 26, 3, PAL.ao);
-  box(targetCtx, 66, 218, 26, 10, PAL.deskFront, PAL.outline);
-  r(targetCtx, 67, 219, 24, 3, PAL.deskTop);
-  box(targetCtx, 74, 212, 9, 6, "#38bdf8", PAL.outline);
+  r(targetCtx, 54, 286, 30, 3, PAL.ao);
+  box(targetCtx, 54, 276, 30, 10, PAL.deskFront, PAL.outline);
+  r(targetCtx, 55, 277, 28, 3, PAL.deskTop);
+  box(targetCtx, 64, 270, 9, 6, "#38bdf8", PAL.outline);
 
   // Double Glass Entrance Doors
-  box(targetCtx, 102, 202, 24, 20, "#bae6fd", PAL.outline);
-  r(targetCtx, 113, 203, 2, 18, PAL.outline);
-  r(targetCtx, 104, 204, 7, 4, "#e0f2fe");
-  r(targetCtx, 116, 204, 7, 4, "#e0f2fe");
-  r(targetCtx, 111, 212, 1, 3, PAL.outline);
-  r(targetCtx, 116, 212, 1, 3, PAL.outline);
+  box(targetCtx, 98, 256, 28, 22, "#bae6fd", PAL.outline);
+  r(targetCtx, 111, 257, 2, 20, PAL.outline);
+  r(targetCtx, 100, 258, 9, 4, "#e0f2fe");
+  r(targetCtx, 115, 258, 9, 4, "#e0f2fe");
+  r(targetCtx, 109, 267, 1, 3, PAL.outline);
+  r(targetCtx, 114, 267, 1, 3, PAL.outline);
 
   // Vending Machine
-  r(targetCtx, 146, 222, 13, 2, PAL.ao);
-  box(targetCtx, 146, 201, 13, 21, "#475569", PAL.outline);
-  r(targetCtx, 148, 203, 9, 12, "#1e293b");
-  r(targetCtx, 149, 204, 2, 2, "#ef4444");
-  r(targetCtx, 152, 204, 2, 2, "#22c55e");
-  r(targetCtx, 155, 204, 2, 2, "#38bdf8");
-  r(targetCtx, 149, 208, 2, 2, "#f59e0b");
-  r(targetCtx, 152, 208, 2, 2, "#ec4899");
-  r(targetCtx, 155, 208, 2, 2, "#fde047");
-  r(targetCtx, 148, 217, 9, 3, "#0f172a");
+  r(targetCtx, 154, 276, 13, 2, PAL.ao);
+  box(targetCtx, 154, 255, 13, 21, "#475569", PAL.outline);
+  r(targetCtx, 156, 257, 9, 12, "#1e293b");
+  r(targetCtx, 157, 258, 2, 2, "#ef4444");
+  r(targetCtx, 160, 258, 2, 2, "#22c55e");
+  r(targetCtx, 163, 258, 2, 2, "#38bdf8");
+  r(targetCtx, 157, 262, 2, 2, "#f59e0b");
+  r(targetCtx, 160, 262, 2, 2, "#ec4899");
+  r(targetCtx, 163, 262, 2, 2, "#fde047");
+  r(targetCtx, 156, 271, 9, 3, "#0f172a");
 
-  // Coffee Bar Counter (center-left)
-  r(targetCtx, 162, 226, 56, 3, PAL.ao);
-  box(targetCtx, 162, 216, 56, 11, PAL.deskFront, PAL.outline);
-  r(targetCtx, 163, 217, 54, 3, PAL.deskTop);
+  // Long Coffee Bar Counter (center-left)
+  r(targetCtx, 182, 282, 102, 3, PAL.ao);
+  box(targetCtx, 182, 272, 102, 11, PAL.deskFront, PAL.outline);
+  r(targetCtx, 183, 273, 100, 3, PAL.deskTop);
   // Espresso Machine + Steam
-  box(targetCtx, 182, 208, 12, 9, "#64748b", PAL.outline);
-  r(targetCtx, 185, 212, 6, 3, "#1e293b");
-  r(targetCtx, 187, 213, 2, 2, "#f59e0b");
-  const steamY = 205 - (Math.floor(t * 4) % 4);
-  r(targetCtx, 187, steamY, 2, 2, "rgba(255,255,255,0.8)");
-  // Pastry display case
-  box(targetCtx, 166, 210, 12, 7, "#e0f2fe", PAL.outline);
-  r(targetCtx, 168, 214, 3, 2, "#d97706");
-  r(targetCtx, 173, 214, 3, 2, "#f59e0b");
-  // Bar stools
-  [172, 188, 204].forEach((sx) => {
-    r(targetCtx, sx, 229, 2, 4, PAL.outline);
-    box(targetCtx, sx - 2, 226, 6, 3, "#c44b47", PAL.outline);
+  box(targetCtx, 218, 264, 14, 9, "#64748b", PAL.outline);
+  r(targetCtx, 221, 268, 8, 3, "#1e293b");
+  r(targetCtx, 224, 269, 2, 2, "#f59e0b");
+  const steamY = 261 - (Math.floor(t * 4) % 4);
+  r(targetCtx, 224, steamY, 2, 2, "rgba(255,255,255,0.8)");
+  // Pastry display case & syrup bottles
+  box(targetCtx, 188, 266, 16, 7, "#e0f2fe", PAL.outline);
+  r(targetCtx, 190, 270, 3, 2, "#d97706");
+  r(targetCtx, 195, 270, 3, 2, "#f59e0b");
+  r(targetCtx, 200, 270, 3, 2, "#ec4899");
+  box(targetCtx, 244, 266, 12, 7, "#f8fafc", PAL.outline);
+  r(targetCtx, 246, 268, 2, 4, "#22c55e");
+  r(targetCtx, 250, 268, 2, 4, "#f59e0b");
+  // 5 Bar stools
+  [196, 214, 232, 250, 268].forEach((sx) => {
+    r(targetCtx, sx, 285, 2, 4, PAL.outline);
+    box(targetCtx, sx - 2, 282, 6, 3, "#c44b47", PAL.outline);
   });
 
-  // Cozy Lounge Sofa & Coffee Table (center)
-  r(targetCtx, 178, 246, 38, 3, PAL.ao);
-  box(targetCtx, 178, 236, 38, 10, PAL.sofaMain, PAL.outline);
-  box(targetCtx, 178, 234, 38, 4, PAL.sofaBack, PAL.outline);
-  r(targetCtx, 180, 238, 10, 3, PAL.sofaHi);
-  r(targetCtx, 204, 238, 10, 3, PAL.sofaHi);
-  box(targetCtx, 224, 240, 10, 8, "#8b5cf6", PAL.outline);
+  // Cozy Lounge Sofas & Reading Corner (center)
+  r(targetCtx, 194, 304, 62, 3, PAL.ao);
+  box(targetCtx, 194, 294, 62, 10, PAL.sofaMain, PAL.outline);
+  box(targetCtx, 194, 292, 62, 4, PAL.sofaBack, PAL.outline);
+  r(targetCtx, 196, 296, 12, 3, PAL.sofaHi);
+  r(targetCtx, 218, 296, 12, 3, PAL.sofaHi);
+  r(targetCtx, 240, 296, 12, 3, PAL.sofaHi);
+  // Loveseat sofa
+  r(targetCtx, 264, 304, 34, 3, PAL.ao);
+  box(targetCtx, 264, 294, 34, 10, PAL.sofaMain, PAL.outline);
+  box(targetCtx, 264, 292, 34, 4, PAL.sofaBack, PAL.outline);
+  r(targetCtx, 267, 296, 10, 3, PAL.sofaHi);
+  r(targetCtx, 284, 296, 10, 3, PAL.sofaHi);
+  box(targetCtx, 304, 296, 12, 8, "#8b5cf6", PAL.outline);
 
-  // PS5 / Large TV Lounge Corner (right)
-  box(targetCtx, 268, 202, 44, 20, "#1e1b4b", PAL.outline);
-  r(targetCtx, 270, 204, 40, 16, "#1e293b");
-  r(targetCtx, 272, 206, 11, 2, "#22c55e");
-  r(targetCtx, 297, 206, 11, 2, "#ef4444");
-  const p1y = 211 + Math.round(Math.sin(t * 5) * 2);
-  const p2y = 211 + Math.round(Math.cos(t * 4.5) * 2);
-  r(targetCtx, 277, p1y, 4, 5, "#38bdf8");
-  r(targetCtx, 299, p2y, 4, 5, "#f472b6");
-  r(targetCtx, 288 + Math.round(Math.sin(t * 7) * 6), 212, 2, 2, "#fde047");
-  // Media console & PS5
-  box(targetCtx, 266, 223, 52, 7, PAL.slabMain, PAL.outline);
-  r(targetCtx, 267, 224, 50, 2, PAL.slabTop);
   // Water dispenser
-  box(targetCtx, 320, 213, 8, 14, "#e2e8f0", PAL.outline);
-  box(targetCtx, 321, 207, 6, 6, "#38bdf8", PAL.outline);
-  // Gaming armchairs
-  r(targetCtx, 274, 247, 14, 2, PAL.ao);
-  box(targetCtx, 274, 237, 14, 10, "#2563eb", PAL.outline);
-  r(targetCtx, 276, 238, 10, 3, "#60a5fa");
-  r(targetCtx, 299, 247, 14, 2, PAL.ao);
-  box(targetCtx, 299, 237, 14, 10, "#7c3aed", PAL.outline);
-  r(targetCtx, 301, 238, 10, 3, "#a78bfa");
+  box(targetCtx, 326, 267, 8, 14, "#e2e8f0", PAL.outline);
+  box(targetCtx, 327, 261, 6, 6, "#38bdf8", PAL.outline);
+
+  // PS5 / Single Co-op TV Lounge Corner (right, 1 PS5 for 2 players)
+  drawIndoorPotPlant(targetCtx, 354, 304, true);
+  box(targetCtx, 374, 254, 58, 21, "#1e1b4b", PAL.outline);
+  r(targetCtx, 376, 256, 54, 17, "#1e293b");
+  r(targetCtx, 379, 258, 14, 2, "#22c55e");
+  r(targetCtx, 413, 258, 14, 2, "#ef4444");
+  const p1y = 264 + Math.round(Math.sin(t * 5) * 2);
+  const p2y = 264 + Math.round(Math.cos(t * 4.5) * 2);
+  r(targetCtx, 386, p1y, 4, 5, "#38bdf8");
+  r(targetCtx, 416, p2y, 4, 5, "#f472b6");
+  r(targetCtx, 401 + Math.round(Math.sin(t * 7) * 8), 265, 2, 2, "#fde047");
+  // Single Media Console & 1 PS5 Unit
+  box(targetCtx, 370, 276, 66, 7, PAL.slabMain, PAL.outline);
+  r(targetCtx, 371, 277, 64, 2, PAL.slabTop);
+  box(targetCtx, 439, 270, 5, 13, "#f8fafc", PAL.outline);
+  r(targetCtx, 441, 272, 1, 9, "#38bdf8");
+  // 2 Gaming Armchairs (Side by Side)
+  [379, 413].forEach((gx, i) => {
+    const bodyCol = i === 0 ? "#2563eb" : "#7c3aed";
+    const hiCol = i === 0 ? "#60a5fa" : "#a78bfa";
+    r(targetCtx, gx, 304, 14, 2, PAL.ao);
+    box(targetCtx, gx, 294, 14, 10, bodyCol, PAL.outline);
+    r(targetCtx, gx + 2, 295, 10, 3, hiCol);
+  });
 
   // Front Entrance Steps
-  box(targetCtx, 166, 258, 32, 8, PAL.sidewalkDay, PAL.outline);
-  r(targetCtx, 167, 262, 30, 1, PAL.sidewalkEdgeDay);
+  box(targetCtx, 92, 316, 40, 8, PAL.sidewalkDay, PAL.outline);
+  r(targetCtx, 93, 320, 38, 1, PAL.sidewalkEdgeDay);
 
   // Outdoor Outlined Trees & Vintage Streetlights
-  drawOutlinedTree(targetCtx, 12, 246, 1.15, 0.2, t, night);
-  drawOutlinedTree(targetCtx, 36, 249, 0.85, 1.6, t, night);
-  drawOutlinedTree(targetCtx, 392, 249, 0.85, 2.5, t, night);
-  drawOutlinedTree(targetCtx, 418, 246, 1.15, 3.8, t, night);
+  drawOutlinedTree(targetCtx, 2, 304, 1.15, 0.2, t, night);
+  drawOutlinedTree(targetCtx, 22, 307, 0.85, 1.6, t, night);
+  drawOutlinedTree(targetCtx, 524, 307, 0.85, 2.5, t, night);
+  drawOutlinedTree(targetCtx, 548, 304, 1.15, 3.8, t, night);
 
-  drawStreetLamp(targetCtx, 47, 258, night);
-  drawStreetLamp(targetCtx, 382, 258, night);
+  drawStreetLamp(targetCtx, 31, 316, night);
+  drawStreetLamp(targetCtx, 513, 316, night);
 
-  // Crisp Outlined Room Name Plaques
+  // Crisp Outlined Room Name Plaques (mounted on floor beam so desks stay clear)
   Object.entries(ROOMS).forEach(([name, rm]) => {
     const label = name.toUpperCase();
     targetCtx.font = "bold 4.4px 'Press Start 2P', monospace";
     const tw = Math.ceil(targetCtx.measureText(label).width) + 9;
     const lx = Math.round(rm.x + rm.w * 0.5 - tw * 0.5);
-    const ly = Math.round(rm.y + rm.h - 10);
+    const ly = Math.round(rm.y + rm.h - 2);
     box(targetCtx, lx, ly, tw, 8, "rgba(54, 31, 24, 0.92)", PAL.outline);
     r(targetCtx, lx + 2, ly + 2, 2, 4, rm.color);
     targetCtx.fillStyle = "#fffdf8";
@@ -1307,21 +1436,23 @@ function drawPixelCharacter(targetCtx, ch, t) {
 // -------------------- Human-Like Social Engine, Pathfinding & Agent Sync --------------------
 const characterMap = new Map();
 const activeBeams = [];
+const pendingReplies = [];
 const pairGreetCooldowns = new Map();
 let globalNextMeetingAt = 0;
 let nextLoungeBanterAt = 3.5;
+let nextWorkDialogueAt = 2.0;
 
 const REPLY_LINES_DELEGATE = [
-  "Siap, langsung kucek!",
-  "Oke Bos, OTW!",
-  "Beres, langsung dikerjain!",
-  "Mantap, aku pegang sekarang!",
+  "Oke Bos, saya sedang meriset dan mereview bagian ini sekarang!",
+  "Siap Bos, langsung kucek detail kode dan hasil build-nya!",
+  "Oke, saya lagi meninjau arsitektur dan menyiapkan perbaikannya.",
+  "Baik Bos! Sedang saya kerjakan dan verifikasi satu per satu.",
 ];
 const REPLY_LINES_DONE = [
-  "Keren, makasih ya!",
-  "Mantap, lanjut istirahat!",
-  "Sip, hasilnya top!",
-  "Nice work!",
+  "Keren, makasih laporannya! Langsung lanjut tahap berikutnya.",
+  "Mantap, hasilnya rapi dan aman! Boleh rehat sebentar.",
+  "Sip, semua lolos cek! Terima kasih bantuannya.",
+  "Bagus sekali, langsung saya sinkronkan ke progress utama!",
 ];
 const CORRIDOR_GREETINGS = [
   ["Pagi!", "Pagi juga!"],
@@ -1331,6 +1462,20 @@ const CORRIDOR_GREETINGS = [
 ];
 const PS5_BANTER = ["GG nih!", "Gol!!", "Awas combo!", "Rematch yuk!"];
 const LOUNGE_BANTER = ["Kopinya mantap", "Break bentar ah", "Sprint aman?", "Santai dulu~"];
+
+const WORK_PEER_DIALOGUES = [
+  ["Bagian ini butuh dicek ulang kontras & layoutnya ya.", "Oke, saya sedang mereview komponen dan jarak elemennya!"],
+  ["Skema API dan validasinya sudah beres belum?", "Oke siap, saya sedang menulis test & mengecek skemanya sekarang."],
+  ["Referensi terbaru dari web sudah ada ketemu?", "Oke, saya sedang meriset datanya dan merangkum poin penting!"],
+  ["Slide dan copywriting-nya sudah sesuai brief?", "Sedang saya poles kalimatnya biar makin natural dan jelas."],
+  ["Cek memori sesi dan aturan skill-nya aman?", "Aman! Saya sedang merapikan struktur file dan menjalankan test."],
+];
+const COORD_SUB_DIALOGUES = [
+  ["Gimana progres tugas yang barusan saya kirim?", "Oke Bos! Saya sedang meriset referensi dan mereview kodenya sekarang."],
+  ["Tolong cek tampilan di browser dan pastikan nol error ya.", "Siap Bos! Saya sedang inspeksi layout, tombol, dan log console."],
+  ["Bantu audit kode terbaru dan cek apakah ada posisi pegawai menumpuk!", "Siap Bos! Saya sedang mereview kode serta jarak antar kursinya."],
+  ["Nanti kalau verifikasi selesai langsung lapor ke ruang CEO ya.", "Oke Bos! Sebentar lagi laporan lengkap saya kirim ke atas."],
+];
 
 function setSocialReaction(ch, text, emote, durationSec, tNow, pose = null) {
   if (!ch) return;
@@ -1355,8 +1500,8 @@ function clearMeeting(ch) {
 }
 
 function floorFromY(y) {
-  if (y < 118) return 3;
-  if (y < 190) return 2;
+  if (y < 138) return 3;
+  if (y < 234) return 2;
   return 1;
 }
 
@@ -1387,15 +1532,6 @@ function computeWaypoints(fx, fy, tx, ty, targetFloor) {
   return pts;
 }
 
-function getTargetSpot(agent, index) {
-  if (agent.state === "working" || agent.state === "chatting") {
-    if (DESK_SPOTS[agent.id]) return DESK_SPOTS[agent.id];
-    return SUBAGENT_DESK_SLOTS[index % SUBAGENT_DESK_SLOTS.length];
-  }
-  const pool = LOUNGE_SPOTS[agent.state] || LOUNGE_SPOTS.rest;
-  return pool[index % pool.length];
-}
-
 function syncAgents(agents, selectedId = null) {
   const activeIds = new Set(agents.map((a) => a.id));
   for (const [id, ch] of characterMap.entries()) {
@@ -1405,8 +1541,70 @@ function syncAgents(agents, selectedId = null) {
     }
   }
 
+  const occupied = [];
+  const assignedSpots = new Map();
+
+  function isSpotFree(s) {
+    return !occupied.some((o) => s.floor === o.floor && Math.hypot(s.x - o.x, s.y - o.y) < 15);
+  }
+
+  // Pass 1: Reserve fixed desks for working/chatting heads & specialists
+  agents.forEach((ag) => {
+    if ((ag.state === "working" || ag.state === "chatting") && DESK_SPOTS[ag.id]) {
+      const spot = DESK_SPOTS[ag.id];
+      assignedSpots.set(ag.id, spot);
+      occupied.push(spot);
+    }
+  });
+
+  // Pass 2: Assign unique non-overlapping spots for subagents & lounge staff
   agents.forEach((ag, idx) => {
-    const spot = getTargetSpot(ag, idx);
+    if (assignedSpots.has(ag.id)) return;
+    const existing = characterMap.get(ag.id);
+    if (existing && existing.assignedPoolState === ag.state && existing.assignedSpot && isSpotFree(existing.assignedSpot)) {
+      assignedSpots.set(ag.id, existing.assignedSpot);
+      occupied.push(existing.assignedSpot);
+      return;
+    }
+
+    let pool;
+    if (ag.state === "working" || ag.state === "chatting") {
+      pool = [...SUBAGENT_DESK_SLOTS, ...LOUNGE_SPOTS.rest];
+    } else if (ag.state === "gaming") {
+      pool = [...LOUNGE_SPOTS.gaming, ...LOUNGE_SPOTS.rest];
+    } else if (ag.state === "coffee") {
+      pool = [...LOUNGE_SPOTS.coffee, ...LOUNGE_SPOTS.rest];
+    } else {
+      pool = [...LOUNGE_SPOTS.rest, ...LOUNGE_SPOTS.coffee];
+    }
+
+    let chosen = null;
+    for (let k = 0; k < pool.length; k++) {
+      const cand = pool[(idx + k) % pool.length];
+      if (isSpotFree(cand)) {
+        chosen = cand;
+        break;
+      }
+    }
+    if (!chosen) {
+      // Dynamic non-overlapping fallback scan in Lt.1 hall if all preset seats are taken
+      for (let fx = 56; fx <= 452 && !chosen; fx += 18) {
+        for (const fy of [295, 305, 285]) {
+          const cand = { x: fx, y: fy, dir: "down", floor: 1 };
+          if (isSpotFree(cand)) {
+            chosen = cand;
+            break;
+          }
+        }
+      }
+    }
+    chosen = chosen || pool[idx % pool.length];
+    assignedSpots.set(ag.id, chosen);
+    occupied.push(chosen);
+  });
+
+  agents.forEach((ag, idx) => {
+    const spot = assignedSpots.get(ag.id);
     let ch = characterMap.get(ag.id);
     if (!ch) {
       const hudEl = document.createElement("div");
@@ -1434,6 +1632,8 @@ function syncAgents(agents, selectedId = null) {
         targetDir: spot.dir || "down",
         destX: spot.x,
         destY: spot.y,
+        assignedSpot: spot,
+        assignedPoolState: ag.state,
         waypoints: [],
         isWalking: false,
         isSelected: false,
@@ -1454,6 +1654,8 @@ function syncAgents(agents, selectedId = null) {
       };
       characterMap.set(ag.id, ch);
     } else {
+      ch.assignedSpot = spot;
+      ch.assignedPoolState = ag.state;
       const titleParts = (ag.fullTitle || ag.name).split("·");
       ch.nameSpan.textContent = ag.name;
       ch.roleSpan.textContent = titleParts[1] ? `·${titleParts[1]}` : "";
@@ -1486,8 +1688,8 @@ function spawnBeam(fromId, toId, type, label = "") {
   activeBeams.push({
     fromId,
     toId,
-    x1: src ? src.px : 182,
-    y1: src ? src.py - 12 : 250,
+    x1: src ? src.px : 112,
+    y1: src ? src.py - 12 : 306,
     x2: dst.px,
     y2: dst.py - 12,
     col,
@@ -1496,7 +1698,7 @@ function spawnBeam(fromId, toId, type, label = "") {
   });
 
   if (!src) {
-    setSocialReaction(dst, (label || "Prompt baru masuk!").slice(0, 44), "alert", 2.4, performance.now() / 1000);
+    setSocialReaction(dst, (label || "Prompt baru masuk!").slice(0, 160), "alert", 3.4, performance.now() / 1000);
     return;
   }
 
@@ -1504,11 +1706,11 @@ function spawnBeam(fromId, toId, type, label = "") {
   const anyBusy = [...characterMap.values()].some((c) => Boolean(c.meeting));
   if (!anyBusy && tNow >= globalNextMeetingAt && (type === "delegate" || type === "reply")) {
     globalNextMeetingAt = tNow + 6.5;
-    const meetOffset = dst.destX > 210 ? -15 : 15;
-    const meetX = Math.max(70, Math.min(330, dst.destX + meetOffset));
+    const meetOffset = dst.destX > 257 ? -16 : 16;
+    const meetX = Math.max(54, Math.min(454, dst.destX + meetOffset));
     const meetY = dst.destY;
     const meetFloor = floorFromY(meetY);
-    const msgA = (label || (type === "delegate" ? "Tolong cek ini ya" : "Task sudah beres!")).slice(0, 48);
+    const msgA = (label || (type === "delegate" ? "Tolong cek dan review tugas ini ya!" : "Bos, tugas sudah selesai dicek!")).slice(0, 160);
     const msgB = type === "delegate"
       ? REPLY_LINES_DELEGATE[Math.floor(Math.random() * REPLY_LINES_DELEGATE.length)]
       : REPLY_LINES_DONE[Math.floor(Math.random() * REPLY_LINES_DONE.length)];
@@ -1516,9 +1718,22 @@ function spawnBeam(fromId, toId, type, label = "") {
     src.meeting = { partnerId: toId, role: "visitor", phase: "approaching", timer: 0, msgA, msgB };
     dst.meeting = { partnerId: fromId, role: "host", phase: "waiting", timer: 0, msgA, msgB };
     src.waypoints = computeWaypoints(src.px, src.py, meetX, meetY, meetFloor);
-    setSocialReaction(src, msgA, type === "delegate" ? "alert" : "star", 2.4, tNow);
+    setSocialReaction(src, msgA, type === "delegate" ? "alert" : "star", 3.2, tNow);
   } else {
-    setSocialReaction(dst, null, type === "delegate" ? "think" : "star", 2.0, tNow);
+    const msgA = (label || "").slice(0, 160);
+    if (msgA) {
+      setSocialReaction(src, msgA, type === "delegate" ? "alert" : "star", 3.4, tNow, "chat");
+      pendingReplies.push({
+        at: tNow + 1.5,
+        charId: toId,
+        text: type === "delegate"
+          ? REPLY_LINES_DELEGATE[Math.floor(Math.random() * REPLY_LINES_DELEGATE.length)]
+          : REPLY_LINES_DONE[Math.floor(Math.random() * REPLY_LINES_DONE.length)],
+        emote: type === "delegate" ? "think" : "star",
+      });
+    } else {
+      setSocialReaction(dst, null, type === "delegate" ? "think" : "star", 2.4, tNow);
+    }
   }
 }
 
@@ -1553,12 +1768,12 @@ function frame(now) {
 
   clouds.forEach((c) => {
     c.x += c.speed * dt;
-    if (c.x > 470) c.x = -60;
+    if (c.x > 610) c.x = -70;
   });
   cars.forEach((c) => {
     c.x += c.speed * c.dir * dt;
-    if (c.dir > 0 && c.x > 480) c.x = -40;
-    if (c.dir < 0 && c.x < -60) c.x = 480;
+    if (c.dir > 0 && c.x > 620) c.x = -50;
+    if (c.dir < 0 && c.x < -70) c.x = 620;
   });
 
   let walkingCount = 0;
@@ -1635,39 +1850,106 @@ function frame(now) {
     }
   }
 
+  // Deliver queued conversational replies (e.g. "Oke Bos, saya sedang meriset...")
+  for (let i = pendingReplies.length - 1; i >= 0; i--) {
+    const pr = pendingReplies[i];
+    if (t >= pr.at) {
+      pendingReplies.splice(i, 1);
+      const targetCh = characterMap.get(pr.charId);
+      if (targetCh) {
+        setSocialReaction(targetCh, pr.text, pr.emote || "star", 3.6, t, "chat");
+      }
+    }
+  }
+
   const allChars = [...characterMap.values()];
-  for (let i = 0; i < allChars.length; i++) {
-    for (let j = i + 1; j < allChars.length; j++) {
+  let activeSocial = allChars.filter((c) => c.socialBubble && c.socialUntil > t).length;
+  for (let i = 0; i < allChars.length && activeSocial < 2; i++) {
+    for (let j = i + 1; j < allChars.length && activeSocial < 2; j++) {
       const a = allChars[i];
       const b = allChars[j];
       if (a.meeting || b.meeting) continue;
+      if ((a.socialBubble && a.socialUntil > t) || (b.socialBubble && b.socialUntil > t)) continue;
       if (!a.isWalking && !b.isWalking) continue;
       if (floorFromY(a.py) !== floorFromY(b.py)) continue;
       if (Math.hypot(a.px - b.px, a.py - b.py) < 20) {
         const pairKey = a.data.id < b.data.id ? `${a.data.id}|${b.data.id}` : `${b.data.id}|${a.data.id}`;
         if ((pairGreetCooldowns.get(pairKey) || 0) < t) {
-          pairGreetCooldowns.set(pairKey, t + 14);
+          pairGreetCooldowns.set(pairKey, t + 18);
           const pair = CORRIDOR_GREETINGS[Math.floor(Math.random() * CORRIDOR_GREETINGS.length)];
-          setSocialReaction(a, pair[0], "heart", 1.9, t);
-          setSocialReaction(b, pair[1], "music", 1.9, t);
+          setSocialReaction(a, pair[0], "heart", 2.2, t);
+          setSocialReaction(b, pair[1], "music", 2.2, t);
+          activeSocial += 2;
+        }
+      }
+    }
+  }
+
+  // Work conversations: peer-to-peer inside rooms & Coordinator <-> Subagent
+  if (t >= nextWorkDialogueAt) {
+    nextWorkDialogueAt = t + 5.4;
+    if (activeSocial < 2) {
+      const coord = characterMap.get("koordinator");
+      const subTargets = allChars.filter((c) => c.data.isSubagent && !c.isWalking && !c.meeting && (!c.socialBubble || c.socialUntil <= t));
+      const doCoordSub = coord && !coord.meeting && subTargets.length > 0 && (Math.random() < 0.5 || subTargets.some((s) => s.data.state === "working"));
+      if (doCoordSub) {
+        const sub = subTargets[Math.floor(Math.random() * subTargets.length)];
+        const pair = COORD_SUB_DIALOGUES[Math.floor(Math.random() * COORD_SUB_DIALOGUES.length)];
+        setSocialReaction(coord, pair[0], "alert", 3.6, t, "chat");
+        pendingReplies.push({ at: t + 1.5, charId: sub.data.id, text: pair[1], emote: "star" });
+        activeBeams.push({
+          fromId: "koordinator",
+          toId: sub.data.id,
+          x1: coord.px,
+          y1: coord.py - 12,
+          x2: sub.px,
+          y2: sub.py - 12,
+          col: "#38bdf8",
+          tag: "KIRIM",
+          progress: 0,
+        });
+        activeSocial += 1;
+      } else {
+        // Pick two working colleagues in the same room
+        const workingByRoom = new Map();
+        for (const c of allChars) {
+          if (c.isWalking || c.meeting || (c.data.state !== "working" && c.data.state !== "chatting")) continue;
+          if (c.socialBubble && c.socialUntil > t) continue;
+          const rk = c.data.room || "Ruang CEO";
+          if (!workingByRoom.has(rk)) workingByRoom.set(rk, []);
+          workingByRoom.get(rk).push(c);
+        }
+        const roomPairs = [...workingByRoom.values()].filter((list) => list.length >= 2);
+        if (roomPairs.length > 0) {
+          const group = roomPairs[Math.floor(Math.random() * roomPairs.length)];
+          const a = group[Math.floor(Math.random() * group.length)];
+          const bPool = group.filter((c) => c !== a);
+          const b = bPool[Math.floor(Math.random() * bPool.length)];
+          if (a && b) {
+            const pair = WORK_PEER_DIALOGUES[Math.floor(Math.random() * WORK_PEER_DIALOGUES.length)];
+            setSocialReaction(a, pair[0], "think", 3.6, t, "chat");
+            pendingReplies.push({ at: t + 1.5, charId: b.data.id, text: pair[1], emote: "star" });
+            activeSocial += 1;
+          }
         }
       }
     }
   }
 
   if (t >= nextLoungeBanterAt) {
-    nextLoungeBanterAt = t + 4.8;
-    const gamers = allChars.filter((c) => !c.isWalking && !c.meeting && c.data.state === "gaming");
-    if (gamers.length >= 1) {
-      const g = gamers[Math.floor(Math.random() * gamers.length)];
-      const line = PS5_BANTER[Math.floor(Math.random() * PS5_BANTER.length)];
-      setSocialReaction(g, line, Math.random() > 0.5 ? "star" : "alert", 2.0, t);
-    }
-    const chillers = allChars.filter((c) => !c.isWalking && !c.meeting && (c.data.state === "coffee" || c.data.state === "rest"));
-    if (chillers.length >= 2) {
-      const c1 = chillers[Math.floor(Math.random() * chillers.length)];
-      const line = LOUNGE_BANTER[Math.floor(Math.random() * LOUNGE_BANTER.length)];
-      setSocialReaction(c1, line, "music", 2.2, t);
+    nextLoungeBanterAt = t + 6.4;
+    if (activeSocial < 2) {
+      const gamers = allChars.filter((c) => !c.isWalking && !c.meeting && c.data.state === "gaming");
+      const chillers = allChars.filter((c) => !c.isWalking && !c.meeting && (c.data.state === "coffee" || c.data.state === "rest"));
+      if (gamers.length >= 1 && (Math.random() < 0.45 || chillers.length < 2)) {
+        const g = gamers[Math.floor(Math.random() * gamers.length)];
+        const line = PS5_BANTER[Math.floor(Math.random() * PS5_BANTER.length)];
+        setSocialReaction(g, line, Math.random() > 0.5 ? "star" : "alert", 2.2, t);
+      } else if (chillers.length >= 2) {
+        const c1 = chillers[Math.floor(Math.random() * chillers.length)];
+        const line = LOUNGE_BANTER[Math.floor(Math.random() * LOUNGE_BANTER.length)];
+        setSocialReaction(c1, line, "music", 2.2, t);
+      }
     }
   }
 
@@ -1695,6 +1977,34 @@ function frame(now) {
 
   const sortedChars = [...allChars].sort((a, b) => a.py - b.py);
   sortedChars.forEach((ch) => drawPixelCharacter(ctx, ch, t));
+
+  // Crisp Always-Visible Micro Nameplates on Every Employee (unless 'hover' mode)
+  if (labelDisplayMode !== "hover") {
+    const placedTags = [];
+    ctx.save();
+    ctx.font = "bold 4.4px monospace";
+    for (const ch of sortedChars) {
+      const ag = ch.data;
+      if (ch.isSelected || hoveredAgentId === ag.id) continue;
+      const nameTxt = (ag.name || "").slice(0, 8);
+      if (!nameTxt) continue;
+      const txtW = Math.ceil(ctx.measureText(nameTxt).width);
+      const boxW = txtW + 8;
+      let tx = Math.round(ch.px - boxW * 0.5);
+      let ty = Math.round(ch.py - 28);
+      for (const pt of placedTags) {
+        if (Math.abs(tx - pt.x) < (boxW + pt.w) * 0.5 + 1 && Math.abs(ty - pt.y) < 7) {
+          ty = pt.y - 7;
+        }
+      }
+      placedTags.push({ x: tx, y: ty, w: boxW });
+      box(ctx, tx, ty, boxW, 7, "rgba(38, 22, 16, 0.88)", PAL.outline);
+      r(ctx, tx + 2, ty + 2, 2, 3, STATE_COLORS[ag.state] || "#94a3b8");
+      ctx.fillStyle = "#fff7dc";
+      ctx.fillText(nameTxt, tx + 5, ty + 5.2);
+    }
+    ctx.restore();
+  }
 
   for (let i = activeBeams.length - 1; i >= 0; i--) {
     const b = activeBeams[i];
@@ -1762,20 +2072,78 @@ function frame(now) {
 
   ctx.restore();
 
-  // Clean Hover/Select-Only Nameplates & Crisp Pixel Speech Bubbles
+  // Select 1 rotating active task per room so tasks display across floors without piling up
+  const showcaseTaskIds = new Set();
+  if (labelDisplayMode === "auto") {
+    const byRoom = new Map();
+    for (const ch of sortedChars) {
+      const ag = ch.data;
+      if (!ag.thoughtBubble || ch.isWalking) continue;
+      const roomKey = (ag.state === "coffee" || ag.state === "rest" || ag.state === "gaming") ? "Pantry & Lounge" : (ag.room || "Ruang CEO");
+      if (!byRoom.has(roomKey)) byRoom.set(roomKey, []);
+      byRoom.get(roomKey).push(ch);
+    }
+    const rot = Math.floor(t / 4.2);
+    byRoom.forEach((pool, rIdx) => {
+      const prioritized = pool.filter((c) => c.data.state === "working" || c.data.state === "chatting" || c.data.state === "gaming");
+      const pickPool = prioritized.length > 0 ? prioritized : pool;
+      const chosen = pickPool[(rot + rIdx.length) % pickPool.length];
+      if (chosen) showcaseTaskIds.add(chosen.data.id);
+    });
+  }
+
+  // Hover/Select Full Nameplates + Non-Overlapping Priority-Sorted Task & Social Bubbles
+  const hudChars = [...sortedChars].sort((a, b) => {
+    const pA = (a.isSelected ? 4 : 0) + (hoveredAgentId === a.data.id ? 3 : 0) + (a.meeting ? 2 : 0) + ((a.socialBubble && a.socialUntil > t) ? 1 : 0);
+    const pB = (b.isSelected ? 4 : 0) + (hoveredAgentId === b.data.id ? 3 : 0) + (b.meeting ? 2 : 0) + ((b.socialBubble && b.socialUntil > t) ? 1 : 0);
+    return pB - pA;
+  });
   const placedBubbles = [];
-  for (const ch of sortedChars) {
+  for (const ch of hudChars) {
     const ag = ch.data;
     const hasSocial = Boolean(ch.socialBubble && ch.socialUntil > t);
     const isHovered = hoveredAgentId === ag.id;
+    const isPriority = ch.isSelected || isHovered || Boolean(ch.meeting) || hasSocial;
     const showPill = ch.isSelected || isHovered;
-    const showBubble = hasSocial || ch.isSelected;
+    const showShowcaseTask = (labelDisplayMode === "all" && Boolean(ag.thoughtBubble)) || (labelDisplayMode === "auto" && showcaseTaskIds.has(ag.id));
+    let showBubble = isPriority || showShowcaseTask;
+    const scr = worldToScreen(ch.px, (labelDisplayMode === "hover" || showPill) ? (ch.py - 23) : (ch.py - 29));
+    let sx = Math.round(scr.x);
+    let sy = Math.round(scr.y);
+    const msgTxt = hasSocial ? ch.socialBubble : (ag.thoughtBubble || STATE_LABELS[ag.state] || "Aktif");
 
     ch.pillEl.style.display = showPill ? "flex" : "none";
 
     if (showBubble) {
-      ch.bubbleEl.textContent = hasSocial ? ch.socialBubble : (ag.thoughtBubble || STATE_LABELS[ag.state] || "Aktif");
+      ch.bubbleEl.textContent = msgTxt;
       ch.bubbleEl.style.display = "block";
+      const boxW = Math.min(242, Math.max(78, msgTxt.length * 6.8 + 18));
+      const lines = Math.max(1, Math.ceil((msgTxt.length * 6.8) / 216));
+      const boxH = lines * 13 + 14 + (showPill ? 22 : 0);
+
+      let blocked = false;
+      for (let pass = 0; pass < placedBubbles.length; pass++) {
+        const prev = placedBubbles[pass];
+        const overlapX = Math.abs(sx - prev.x) < (boxW + prev.w) * 0.5 + 6;
+        const myTop = sy - boxH;
+        const prevTop = prev.y - prev.h;
+        const overlapY = !(sy <= prevTop - 4 || myTop >= prev.y + 4);
+        if (overlapX && overlapY) {
+          if (isPriority) {
+            sy = prevTop - 6;
+            pass = -1; // re-check against all earlier bubbles after shifting upward
+          } else {
+            blocked = true;
+            break;
+          }
+        }
+      }
+      if (blocked) {
+        showBubble = false;
+        ch.bubbleEl.style.display = "none";
+      } else {
+        placedBubbles.push({ x: sx, y: sy, w: boxW, h: boxH });
+      }
     } else {
       ch.bubbleEl.style.display = "none";
     }
@@ -1785,15 +2153,6 @@ function frame(now) {
       continue;
     }
 
-    const scr = worldToScreen(ch.px, ch.py - 23);
-    let sx = Math.round(scr.x);
-    let sy = Math.round(scr.y);
-    for (const prev of placedBubbles) {
-      if (Math.abs(sx - prev.x) < 92 && Math.abs(sy - prev.y) < 26) {
-        sy = prev.y - 26;
-      }
-    }
-    placedBubbles.push({ x: sx, y: sy });
     ch.hudEl.style.display = "flex";
     ch.hudEl.style.left = `${sx}px`;
     ch.hudEl.style.top = `${sy}px`;

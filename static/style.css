@@ -218,6 +218,12 @@ html, body, #app {
   border-color: var(--accent);
 }
 
+.mini-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
 /* Side Drawer */
 .side-drawer {
   position: fixed;
@@ -390,6 +396,13 @@ html, body, #app {
   border-left: 2px solid #38bdf8;
 }
 
+.agent-card.is-spec {
+  margin-left: 10px;
+  padding: 5px 8px;
+  opacity: 0.92;
+  border-left: 2px solid rgba(148, 163, 184, 0.35);
+}
+
 .agent-card-top {
   display: flex;
   align-items: center;
@@ -430,9 +443,9 @@ html, body, #app {
 .agent-bubble-preview {
   font-size: 11px;
   color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.35;
 }
 
 .interaction-feed {
@@ -548,14 +561,15 @@ html, body, #app {
   border: 2px solid var(--px-outline);
   color: var(--px-outline);
   font-family: "Press Start 2P", "Courier New", monospace;
-  font-size: 8.5px;
-  line-height: 1.45;
-  padding: 4px 7px;
+  font-size: 8px;
+  line-height: 1.5;
+  padding: 5px 8px;
   border-radius: 0;
-  max-width: 170px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  max-width: 235px;
+  white-space: normal;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  text-align: center;
   box-shadow: 2px 2px 0 rgba(54, 31, 24, 0.35);
 }
 
