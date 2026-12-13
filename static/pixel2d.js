@@ -913,6 +913,44 @@ function drawPixelWorld(targetCtx, styleId, t, night, chars = []) {
 }
 
 // -------------------- Stardew-Style Chibi Character Renderer --------------------
+function drawPixelEmote(targetCtx, emote, ex, ey, t, outline = "#3b2112") {
+  if (!emote) return;
+  const bob = Math.round(Math.sin(t * 6) * 1);
+  const bx = Math.round(ex);
+  const by = Math.round(ey + bob);
+  r(targetCtx, bx - 4, by - 4, 9, 8, "#fffbeb");
+  r(targetCtx, bx - 3, by - 5, 7, 1, outline);
+  r(targetCtx, bx - 3, by + 4, 7, 1, outline);
+  r(targetCtx, bx - 5, by - 3, 1, 6, outline);
+  r(targetCtx, bx + 5, by - 3, 1, 6, outline);
+
+  if (emote === "alert") {
+    r(targetCtx, bx, by - 3, 1, 4, "#ef4444");
+    r(targetCtx, bx, by + 2, 1, 1, "#ef4444");
+  } else if (emote === "think") {
+    r(targetCtx, bx - 1, by - 3, 3, 1, "#0284c7");
+    r(targetCtx, bx + 1, by - 2, 1, 2, "#0284c7");
+    r(targetCtx, bx, by, 1, 1, "#0284c7");
+    r(targetCtx, bx, by + 2, 1, 1, "#0284c7");
+  } else if (emote === "star") {
+    r(targetCtx, bx, by - 3, 1, 6, "#f59e0b");
+    r(targetCtx, bx - 2, by - 1, 5, 2, "#f59e0b");
+    r(targetCtx, bx - 1, by - 2, 3, 4, "#fde047");
+  } else if (emote === "heart") {
+    r(targetCtx, bx - 2, by - 2, 2, 2, "#ec4899");
+    r(targetCtx, bx + 1, by - 2, 2, 2, "#ec4899");
+    r(targetCtx, bx - 2, by, 5, 1, "#ec4899");
+    r(targetCtx, bx - 1, by + 1, 3, 1, "#ec4899");
+    r(targetCtx, bx, by + 2, 1, 1, "#ec4899");
+  } else if (emote === "music") {
+    r(targetCtx, bx - 1, by - 3, 3, 1, "#10b981");
+    r(targetCtx, bx - 1, by - 2, 1, 4, "#10b981");
+    r(targetCtx, bx + 1, by - 2, 1, 3, "#10b981");
+    r(targetCtx, bx - 2, by + 1, 2, 2, "#10b981");
+    r(targetCtx, bx + 1, by, 2, 2, "#10b981");
+  }
+}
+
 function drawPixelCharacter(targetCtx, ch, t, st) {
   const outline = st?.outline || "#3b2112";
   const av = ch.data.avatar || {};
@@ -925,7 +963,8 @@ function drawPixelCharacter(targetCtx, ch, t, st) {
 
   const x = Math.round(ch.px);
   const y = Math.round(ch.py);
-  const state = ch.data.state || "idle";
+  const isTalkingPose = Boolean(ch.socialPose === "chat" && !ch.isWalking);
+  const state = ch.isWalking ? "walking" : (isTalkingPose ? "chatting" : (ch.data.state || "idle"));
   const walking = ch.isWalking;
   const phase = ch.phase || 0;
 
@@ -981,10 +1020,17 @@ function drawPixelCharacter(targetCtx, ch, t, st) {
     r(targetCtx, hx, hy - 1, 8, 3, hair);
   }
 
-  // Facial direction, eyes & cozy cheek blush
+  // Facial direction, blinking, eyes & cozy cheek blush
   if (ch.dir === "down") {
-    r(targetCtx, x - 2, hy + 4, 1, 2, outline);
-    r(targetCtx, x + 1, hy + 4, 1, 2, outline);
+    const isBlinking = ((t + ch.phase * 1.3) % 3.8) > 3.66;
+    const glance = state === "working" ? (Math.sin(t * 1.1 + ch.phase) > 0.35 ? 1 : (Math.sin(t * 1.1 + ch.phase) < -0.35 ? -1 : 0)) : 0;
+    if (isBlinking) {
+      r(targetCtx, x - 2 + glance, hy + 5, 1, 1, outline);
+      r(targetCtx, x + 1 + glance, hy + 5, 1, 1, outline);
+    } else {
+      r(targetCtx, x - 2 + glance, hy + 4, 1, 2, outline);
+      r(targetCtx, x + 1 + glance, hy + 4, 1, 2, outline);
+    }
     r(targetCtx, x - 3, hy + 6, 1, 1, "#f4a29e");
     r(targetCtx, x + 2, hy + 6, 1, 1, "#f4a29e");
     if (acc === "glasses" || acc === "round_glasses") {
@@ -1002,6 +1048,10 @@ function drawPixelCharacter(targetCtx, ch, t, st) {
   if (acc === "headset" || acc === "mic_headset") {
     r(targetCtx, hx - 1, hy + 2, 1, 3, "#38bdf8");
     r(targetCtx, hx + 8, hy + 2, 1, 3, "#38bdf8");
+  }
+
+  if (ch.emote && ch.emoteUntil > t) {
+    drawPixelEmote(targetCtx, ch.emote, x + 9, hy - 2, t, outline);
   }
 }
 
@@ -1039,9 +1089,55 @@ function renderMockupPreviews(t) {
   });
 }
 
-// -------------------- Agents, 2D Aisle Pathfinding & Beams --------------------
+// -------------------- Human-Like Social Engine, 2D Pathfinding & Beams --------------------
 const characterMap = new Map();
 const activeBeams = [];
+const pairGreetCooldowns = new Map();
+let globalNextMeetingAt = 0;
+let nextLoungeBanterAt = 3.5;
+
+const REPLY_LINES_DELEGATE = [
+  "Siap, langsung kucek!",
+  "Oke Bos, OTW!",
+  "Beres, langsung dikerjain!",
+  "Mantap, aku pegang sekarang!",
+];
+const REPLY_LINES_DONE = [
+  "Keren, makasih ya!",
+  "Mantap, lanjut istirahat!",
+  "Sip, hasilnya top!",
+  "Nice work!",
+];
+const CORRIDOR_GREETINGS = [
+  ["Pagi!", "Pagi juga!"],
+  ["Semangat!", "Sama-sama!"],
+  ["Lanjut dulu ya", "Gas terus!"],
+  ["Abis ngopi nih", "Mantap segar!"],
+];
+const PS5_BANTER = ["GG nih!", "Gol!!", "Awas combo!", "Rematch yuk!"];
+const LOUNGE_BANTER = ["Kopinya mantap", "Break bentar ah", "Sprint aman?", "Santai dulu~"];
+
+function setSocialReaction(ch, text, emote, durationSec, tNow, pose = null) {
+  if (!ch) return;
+  if (text) ch.socialBubble = text;
+  ch.socialUntil = tNow + durationSec;
+  if (emote) {
+    ch.emote = emote;
+    ch.emoteUntil = tNow + durationSec;
+  }
+  if (pose) ch.socialPose = pose;
+}
+
+function clearMeeting(ch) {
+  if (!ch || !ch.meeting) return;
+  const partner = characterMap.get(ch.meeting.partnerId);
+  ch.meeting = null;
+  ch.socialPose = null;
+  if (partner && partner.meeting && partner.meeting.partnerId === ch.data.id) {
+    partner.meeting = null;
+    partner.socialPose = null;
+  }
+}
 
 function computeWaypoints(fx, fy, tx, ty) {
   const pts = [];
@@ -1106,6 +1202,12 @@ function syncAgents(agents, selectedId = null) {
         waypoints: [],
         isWalking: false,
         isSelected: false,
+        meeting: null,
+        socialBubble: "",
+        socialUntil: 0,
+        socialPose: null,
+        emote: null,
+        emoteUntil: 0,
         phase: idx * 1.5,
         hudEl,
         bubbleEl,
@@ -1120,6 +1222,7 @@ function syncAgents(agents, selectedId = null) {
       ch.nameSpan.textContent = ag.name;
       ch.roleSpan.textContent = titleParts[1] ? `·${titleParts[1]}` : "";
       if (Math.abs(ch.destX - spot.x) > 2 || Math.abs(ch.destY - spot.y) > 2) {
+        clearMeeting(ch);
         ch.destX = spot.x;
         ch.destY = spot.y;
         ch.waypoints = computeWaypoints(ch.px, ch.py, spot.x, spot.y);
@@ -1131,21 +1234,53 @@ function syncAgents(agents, selectedId = null) {
     ch.isSelected = ag.id === selectedId;
     ch.hudEl.classList.toggle("selected", ch.isSelected);
     ch.dotEl.style.background = STATE_COLORS[ag.state] || "#94a3b8";
-    ch.bubbleEl.textContent = ag.thoughtBubble || STATE_LABELS[ag.state] || "Aktif";
-    ch.bubbleEl.style.display = (ag.state === "working" || ag.state === "chatting" || ch.isSelected) ? "block" : "none";
   });
 }
 
-function spawnBeam(fromId, toId, type) {
-  const src = characterMap.get(fromId);
+function spawnBeam(fromId, toId, type, label = "") {
   const dst = characterMap.get(toId);
-  if (!src || !dst || src === dst) return;
+  if (!dst) return;
+  const src = fromId === "user" ? null : characterMap.get(fromId);
+  if (fromId !== "user" && (!src || src === dst)) return;
+
+  const col = type === "reply" ? "#22c55e" : (type === "delegate" ? "#38bdf8" : "#f59e0b");
+  const tag = type === "reply" ? "TERIMA" : (type === "delegate" ? "KIRIM" : "PROMPT");
   activeBeams.push({
-    x1: src.px, y1: src.py - 12,
-    x2: dst.px, y2: dst.py - 12,
-    col: type === "reply" ? "#22c55e" : (type === "delegate" ? "#38bdf8" : "#f59e0b"),
+    fromId,
+    toId,
+    x1: src ? src.px : OFFICE_BOUNDS.doorX,
+    y1: src ? src.py - 12 : OFFICE_BOUNDS.y + OFFICE_BOUNDS.h - 4,
+    x2: dst.px,
+    y2: dst.py - 12,
+    col,
+    tag,
     progress: 0,
   });
+
+  const tNow = performance.now() / 1000;
+  if (!src) {
+    setSocialReaction(dst, (label || "Prompt baru masuk!").slice(0, 44), "alert", 2.4, tNow);
+    return;
+  }
+
+  const anyBusy = [...characterMap.values()].some((c) => Boolean(c.meeting));
+  if (!anyBusy && tNow >= globalNextMeetingAt && (type === "delegate" || type === "reply")) {
+    globalNextMeetingAt = tNow + 6.5;
+    const meetOffset = dst.destX > 240 ? -16 : 16;
+    const meetX = Math.max(66, Math.min(414, dst.destX + meetOffset));
+    const meetY = dst.destY;
+    const msgA = (label || (type === "delegate" ? "Tolong cek ini ya" : "Task sudah beres!")).slice(0, 48);
+    const msgB = type === "delegate"
+      ? REPLY_LINES_DELEGATE[Math.floor(Math.random() * REPLY_LINES_DELEGATE.length)]
+      : REPLY_LINES_DONE[Math.floor(Math.random() * REPLY_LINES_DONE.length)];
+
+    src.meeting = { partnerId: toId, role: "visitor", phase: "approaching", timer: 0, msgA, msgB };
+    dst.meeting = { partnerId: fromId, role: "host", phase: "waiting", timer: 0, msgA, msgB };
+    src.waypoints = computeWaypoints(src.px, src.py, meetX, meetY);
+    setSocialReaction(src, msgA, type === "delegate" ? "alert" : "star", 2.4, tNow);
+  } else {
+    setSocialReaction(dst, null, type === "delegate" ? "think" : "star", 2.0, tNow);
+  }
 }
 
 controller = createOfficeController({
@@ -1204,7 +1339,78 @@ function frame(now) {
         if (ch.waypoints.length > 0) ch.isWalking = true;
       }
     } else {
-      ch.dir = ch.targetDir;
+      if (ch.meeting) {
+        const partner = characterMap.get(ch.meeting.partnerId);
+        if (!partner) {
+          ch.meeting = null;
+          ch.socialPose = null;
+        } else if (ch.meeting.role === "visitor" && ch.meeting.phase === "approaching") {
+          ch.meeting.phase = "talking";
+          ch.meeting.timer = 0;
+          if (partner.meeting) partner.meeting.phase = "talking";
+          setSocialReaction(ch, ch.meeting.msgA, "heart", 1.5, t, "chat");
+          partner.socialPose = "chat";
+        } else if (ch.meeting.phase === "talking") {
+          ch.meeting.timer += dt;
+          ch.dir = ch.px < partner.px ? "right" : "left";
+          ch.socialPose = "chat";
+          if (ch.meeting.role === "visitor") {
+            if (ch.meeting.timer > 1.3 && ch.meeting.timer < 1.3 + dt * 1.5) {
+              setSocialReaction(partner, ch.meeting.msgB, "star", 1.5, t, "chat");
+            }
+            if (ch.meeting.timer >= 2.8) {
+              const host = partner;
+              ch.meeting = null;
+              ch.socialPose = null;
+              host.meeting = null;
+              host.socialPose = null;
+              host.dir = host.targetDir;
+              ch.waypoints = computeWaypoints(ch.px, ch.py, ch.destX, ch.destY);
+            }
+          }
+        } else {
+          ch.dir = ch.targetDir;
+        }
+      } else {
+        ch.socialPose = null;
+        ch.dir = ch.targetDir;
+      }
+    }
+  }
+
+  // Human-like spontaneous corridor greetings & lounge banter
+  const allChars = [...characterMap.values()];
+  for (let i = 0; i < allChars.length; i++) {
+    for (let j = i + 1; j < allChars.length; j++) {
+      const a = allChars[i];
+      const b = allChars[j];
+      if (a.meeting || b.meeting) continue;
+      if (!a.isWalking && !b.isWalking) continue;
+      if (Math.hypot(a.px - b.px, a.py - b.py) < 22) {
+        const pairKey = a.data.id < b.data.id ? `${a.data.id}|${b.data.id}` : `${b.data.id}|${a.data.id}`;
+        if ((pairGreetCooldowns.get(pairKey) || 0) < t) {
+          pairGreetCooldowns.set(pairKey, t + 14);
+          const pair = CORRIDOR_GREETINGS[Math.floor(Math.random() * CORRIDOR_GREETINGS.length)];
+          setSocialReaction(a, pair[0], "heart", 1.9, t);
+          setSocialReaction(b, pair[1], "music", 1.9, t);
+        }
+      }
+    }
+  }
+
+  if (t >= nextLoungeBanterAt) {
+    nextLoungeBanterAt = t + 4.8;
+    const gamers = allChars.filter((c) => !c.isWalking && !c.meeting && c.data.state === "gaming");
+    if (gamers.length >= 1) {
+      const g = gamers[Math.floor(Math.random() * gamers.length)];
+      const line = PS5_BANTER[Math.floor(Math.random() * PS5_BANTER.length)];
+      setSocialReaction(g, line, Math.random() > 0.5 ? "star" : "alert", 2.0, t);
+    }
+    const chillers = allChars.filter((c) => !c.isWalking && !c.meeting && (c.data.state === "coffee" || c.data.state === "rest"));
+    if (chillers.length >= 2) {
+      const c1 = chillers[Math.floor(Math.random() * chillers.length)];
+      const line = LOUNGE_BANTER[Math.floor(Math.random() * LOUNGE_BANTER.length)];
+      setSocialReaction(c1, line, "music", 2.2, t);
     }
   }
 
@@ -1218,30 +1424,71 @@ function frame(now) {
   ctx.translate(-cam.cx, -cam.cy);
   ctx.imageSmoothingEnabled = false;
 
-  const allChars = [...characterMap.values()];
   drawPixelWorld(ctx, activeStyleId, t, isNightTheme, allChars);
 
   for (let i = activeBeams.length - 1; i >= 0; i--) {
     const b = activeBeams[i];
-    b.progress += dt * 1.15;
+    b.progress += dt * 0.38;
     if (b.progress >= 1) {
       activeBeams.splice(i, 1);
       continue;
     }
+    const liveSrc = b.fromId === "user" ? null : characterMap.get(b.fromId);
+    const liveDst = characterMap.get(b.toId);
+    if (liveSrc) { b.x1 = liveSrc.px; b.y1 = liveSrc.py - 12; }
+    if (liveDst) { b.x2 = liveDst.px; b.y2 = liveDst.py - 12; }
+
     const p = b.progress;
-    const mx = (b.x1 + b.x2) * 0.5;
-    const my = Math.min(b.y1, b.y2) - 18;
+    const alpha = p > 0.78 ? Math.max(0, (1 - p) / 0.22) : 1;
+    const mx = (b.x1 + b.x2) * 0.5 + (b.y1 === b.y2 ? 0 : (b.x1 < b.x2 ? -12 : 12));
+    const my = Math.min(b.y1, b.y2) - 24;
     const bx = (1 - p) * (1 - p) * b.x1 + 2 * (1 - p) * p * mx + p * p * b.x2;
     const by = (1 - p) * (1 - p) * b.y1 + 2 * (1 - p) * p * my + p * p * b.y2;
 
-    for (let s = 0; s <= 12; s++) {
-      const sp = s / 12;
-      const sx = (1 - sp) * (1 - sp) * b.x1 + 2 * (1 - sp) * sp * mx + sp * sp * b.x2;
-      const sy = (1 - sp) * (1 - sp) * b.y1 + 2 * (1 - sp) * sp * my + sp * sp * b.y2;
-      r(ctx, sx - 1, sy - 1, 2, 2, b.col);
-    }
-    r(ctx, bx - 2, by - 2, 5, 5, "#ffffff");
-    r(ctx, bx - 1, by - 1, 3, 3, b.col);
+    ctx.save();
+    ctx.globalAlpha = 0.28 * alpha;
+    ctx.strokeStyle = b.col;
+    ctx.lineWidth = 4.5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(b.x1, b.y1);
+    ctx.quadraticCurveTo(mx, my, b.x2, b.y2);
+    ctx.stroke();
+
+    ctx.globalAlpha = 0.95 * alpha;
+    ctx.strokeStyle = b.col;
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([4, 2.5]);
+    ctx.lineDashOffset = -t * 24;
+    ctx.beginPath();
+    ctx.moveTo(b.x1, b.y1);
+    ctx.quadraticCurveTo(mx, my, b.x2, b.y2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const ang = Math.atan2(b.y2 - my, b.x2 - mx);
+    const ah = 4.5;
+    ctx.fillStyle = b.col;
+    ctx.beginPath();
+    ctx.moveTo(b.x2, b.y2);
+    ctx.lineTo(b.x2 - ah * Math.cos(ang - 0.55), b.y2 - ah * Math.sin(ang - 0.55));
+    ctx.lineTo(b.x2 - ah * Math.cos(ang + 0.55), b.y2 - ah * Math.sin(ang + 0.55));
+    ctx.closePath();
+    ctx.fill();
+
+    const lx = (b.x1 + 2 * mx + b.x2) * 0.25;
+    const ly = (b.y1 + 2 * my + b.y2) * 0.25;
+    ctx.font = "bold 4.5px monospace";
+    const tw = ctx.measureText(b.tag).width + 6;
+    ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+    ctx.fillRect(Math.round(lx - tw * 0.5), Math.round(ly - 5), Math.round(tw), 7);
+    ctx.fillStyle = b.col;
+    ctx.fillText(b.tag, Math.round(lx - tw * 0.5 + 3), Math.round(ly + 0.5));
+
+    ctx.globalAlpha = alpha;
+    r(ctx, bx - 3, by - 3, 6, 6, b.col);
+    r(ctx, bx - 1.5, by - 1.5, 3, 3, "#ffffff");
+    ctx.restore();
   }
 
   ctx.restore();
@@ -1251,6 +1498,15 @@ function frame(now) {
   const sortedChars = [...allChars].sort((a, b) => a.py - b.py);
   const placedPills = [];
   for (const ch of sortedChars) {
+    const hasSocial = Boolean(ch.socialBubble && ch.socialUntil > t);
+    const ag = ch.data;
+    if (hasSocial) {
+      ch.bubbleEl.textContent = ch.socialBubble;
+      ch.bubbleEl.style.display = "block";
+    } else {
+      ch.bubbleEl.textContent = ag.thoughtBubble || STATE_LABELS[ag.state] || "Aktif";
+      ch.bubbleEl.style.display = (ag.state === "working" || ag.state === "chatting" || ch.isSelected) ? "block" : "none";
+    }
     const scr = worldToScreen(ch.px, ch.py - 22);
     let sx = scr.x;
     let sy = scr.y;

@@ -446,6 +446,12 @@ html, body, #app {
   border-radius: 6px;
   padding: 6px 8px;
   font-size: 11px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.feed-item:hover {
+  background: rgba(51, 65, 85, 0.78);
 }
 
 .feed-item.type-delegate { border-left-color: #38bdf8; }
