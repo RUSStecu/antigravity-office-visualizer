@@ -240,8 +240,8 @@ const LOUNGE_SPOTS = {
     { x: 198, y: 249, dir: "up",    floor: 1 },
   ],
   gaming: [
-    { x: 266, y: 236, dir: "right", floor: 1 },
-    { x: 320, y: 236, dir: "left",  floor: 1 },
+    { x: 282, y: 245, dir: "up", floor: 1 },
+    { x: 306, y: 245, dir: "up", floor: 1 },
   ],
 };
 
@@ -770,13 +770,28 @@ function drawPixelWorld(targetCtx, styleId, t, night) {
   r(targetCtx, 158, 238, 10, 8, "#0ea5e9");
   r(targetCtx, 226, 238, 10, 8, "#8b5cf6");
 
-  r(targetCtx, 276, 224, 32, 20, st.tableColor);
-  r(targetCtx, 276, 224, 32, 1, "#ffffff");
-  r(targetCtx, 276, 243, 32, 1, "#ffffff");
-  r(targetCtx, 291, 224, 2, 20, "#e2e8f0");
-  const ballX = 292 + Math.round(Math.sin(t * 4.5) * 12);
-  const ballY = 233 + Math.round(Math.cos(t * 2.2) * 5);
-  r(targetCtx, ballX, ballY, 3, 3, "#ffffff");
+  // PS5 Gaming Corner: Wall TV + Animated Game + PS5 Tower + Gaming Beanbags
+  r(targetCtx, 272, 203, 42, 19, "#0f172a");
+  r(targetCtx, 274, 205, 38, 15, "#1e1b4b");
+  // Animated pixel game scene on TV screen
+  r(targetCtx, 276, 207, 10, 2, "#22c55e");
+  r(targetCtx, 300, 207, 10, 2, "#ef4444");
+  const p1y = 212 + Math.round(Math.sin(t * 5) * 2);
+  const p2y = 212 + Math.round(Math.cos(t * 4.5) * 2);
+  r(targetCtx, 281, p1y, 4, 5, "#38bdf8");
+  r(targetCtx, 301, p2y, 4, 5, "#f472b6");
+  r(targetCtx, 290 + Math.round(Math.sin(t * 7) * 6), 213, 2, 2, "#fde047");
+  // Media console + PS5 vertical console with blue LED strip
+  r(targetCtx, 270, 223, 54, 7, "#334155");
+  r(targetCtx, 270, 223, 54, 2, "#475569");
+  r(targetCtx, 315, 210, 7, 13, "#f8fafc");
+  r(targetCtx, 317, 211, 3, 12, "#0f172a");
+  r(targetCtx, 318, 212, 1, 9, "#38bdf8");
+  // Two gaming beanbags facing TV
+  r(targetCtx, 275, 237, 14, 10, "#1e40af");
+  r(targetCtx, 277, 235, 10, 3, "#3b82f6");
+  r(targetCtx, 299, 237, 14, 10, "#6d28d9");
+  r(targetCtx, 301, 235, 10, 3, "#8b5cf6");
 
   r(targetCtx, 168, 258, 28, 8, "#94a3b8");
   r(targetCtx, 170, 260, 24, 4, "#e2e8f0");
@@ -821,10 +836,10 @@ function drawPixelCharacter(targetCtx, ch, t) {
 
   const walkFrame = Math.floor(t * 8 + ch.phase) % 4;
   const bobY = st === "walking" ? (walkFrame % 2 === 1 ? -1 : 0) : (st === "chatting" ? Math.round(Math.sin(t * 4 + ch.phase) * 0.6) : 0);
-  const seatOffset = (st === "working" || st === "rest") ? 2 : 0;
+  const seatOffset = (st === "working" || st === "rest" || st === "gaming") ? 2 : 0;
   const baseY = y + bobY + seatOffset;
 
-  if (st === "working" || st === "rest") {
+  if (st === "working" || st === "rest" || st === "gaming") {
     r(targetCtx, x - 3, baseY - 4, 2, 4, pants);
     r(targetCtx, x + 1, baseY - 4, 2, 4, pants);
   } else if (st === "walking") {
@@ -857,10 +872,13 @@ function drawPixelCharacter(targetCtx, ch, t) {
     r(targetCtx, x + 3, baseY - 12 + sip, 2, 4, outfit);
     r(targetCtx, x + 4, baseY - 11 + sip, 2, 2, "#ffffff");
   } else if (st === "gaming") {
-    const swing = Math.round(Math.sin(t * 5 + ch.phase) * 2);
-    r(targetCtx, x - 5, baseY - 11, 2, 4, outfit);
-    r(targetCtx, x + 3, baseY - 12 + swing, 2, 4, outfit);
-    r(targetCtx, x + 5, baseY - 13 + swing, 2, 3, "#ef4444");
+    const tap = Math.floor(t * 8 + ch.phase) % 2;
+    r(targetCtx, x - 5, baseY - 11 - tap, 2, 4, outfit);
+    r(targetCtx, x + 3, baseY - 11 - (1 - tap), 2, 4, outfit);
+    // White-black DualSense PS5 controller held in front
+    r(targetCtx, x - 3, baseY - 10, 6, 3, "#f8fafc");
+    r(targetCtx, x - 1, baseY - 9, 2, 1, "#0f172a");
+    r(targetCtx, x - 1, baseY - 10, 2, 1, "#38bdf8");
   } else if (st === "chatting") {
     const gest = Math.floor(t * 5 + ch.phase) % 2;
     r(targetCtx, x - 5, baseY - 12 + gest, 2, 4, outfit);
@@ -920,8 +938,8 @@ const MOCKUP_SAMPLE_CHARS = [
   { px: 92,  py: 164, dir: "up", phase: 3, isWalking: false, isSelected: false, data: { gender: "female", state: "working", avatar: { skin: "#e6b088", hair: "#0f766e", hairStyle: "hijab", outfit: "#0d9488", pants: "#1e293b", accessory: "glasses" } } },
   { px: 200, py: 164, dir: "up", phase: 4, isWalking: false, isSelected: false, data: { gender: "male", state: "working", avatar: { skin: "#c98b63", hair: "#292524", hairStyle: "pompadour", outfit: "#d97706", pants: "#292524", accessory: "mic_headset" } } },
   { px: 86,  py: 238, dir: "up", phase: 5, isWalking: false, isSelected: false, data: { gender: "female", state: "coffee", avatar: { skin: "#f3c7a4", hair: "#1c1917", hairStyle: "ponytail", outfit: "#059669", pants: "#1e293b", accessory: "badge" } } },
-  { px: 266, py: 236, dir: "right", phase: 6, isWalking: false, isSelected: false, data: { gender: "male", state: "gaming", avatar: { skin: "#e5b288", hair: "#1e293b", hairStyle: "short_fade", outfit: "#0284c7", pants: "#0f172a", accessory: "headset" } } },
-  { px: 320, py: 236, dir: "left", phase: 7, isWalking: false, isSelected: false, data: { gender: "female", state: "gaming", avatar: { skin: "#f0c39d", hair: "#be123c", hairStyle: "hijab", outfit: "#7c3aed", pants: "#1e293b", accessory: "round_glasses" } } },
+  { px: 282, py: 245, dir: "up", phase: 6, isWalking: false, isSelected: false, data: { gender: "male", state: "gaming", avatar: { skin: "#e5b288", hair: "#1e293b", hairStyle: "short_fade", outfit: "#0284c7", pants: "#0f172a", accessory: "headset" } } },
+  { px: 306, py: 245, dir: "up", phase: 7, isWalking: false, isSelected: false, data: { gender: "female", state: "gaming", avatar: { skin: "#f0c39d", hair: "#be123c", hairStyle: "hijab", outfit: "#7c3aed", pants: "#1e293b", accessory: "round_glasses" } } },
 ];
 
 function renderMockupPreviews(t) {

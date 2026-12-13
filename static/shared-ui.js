@@ -8,7 +8,7 @@ export const STATE_LABELS = {
   chatting: "Diskusi",
   coffee: "Ngopi",
   rest: "Santai",
-  gaming: "Ping-Pong",
+  gaming: "Main PS5",
   walking: "Jalan",
   idle: "Standby",
 };
@@ -316,7 +316,7 @@ export function createOfficeController({
       { id: "tim-desain", name: "Nadia", fullTitle: "Nadia · Desain", division: "UI/UX", room: "Studio Desain", color: "#ec4899", gender: "female", avatar: { skin: "#f1c29b", hair: "#3b2314", hairStyle: "bob", outfit: "#db2777", pants: "#334155", accessory: "round_glasses" }, state: "working", model: "hydrogen-high", thoughtBubble: "Menyusun gedung 3 lantai", isSubagent: false },
       { id: "tim-riset", name: "Sari", fullTitle: "Sari · Riset", division: "Riset", room: "Lab Riset", color: "#0891b2", gender: "female", avatar: { skin: "#e6b088", hair: "#0f766e", hairStyle: "hijab", outfit: "#0d9488", pants: "#1e293b", accessory: "glasses" }, state: "working", model: "hydrogen-high", thoughtBubble: "Menganalisis referensi Paperclip", isSubagent: false },
       { id: "tim-konten", name: "Dimas", fullTitle: "Dimas · Konten", division: "Konten", room: "Studio Konten", color: "#d97706", gender: "male", avatar: { skin: "#c98b63", hair: "#292524", hairStyle: "pompadour", outfit: "#d97706", pants: "#292524", accessory: "mic_headset" }, state: "coffee", model: "standby", thoughtBubble: "Turun ngopi di Lt.1", isSubagent: false },
-      { id: "tim-kantor", name: "Ayu", fullTitle: "Ayu · Kantor", division: "Operasional", room: "Divisi Operasional", color: "#059669", gender: "female", avatar: { skin: "#f3c7a4", hair: "#1c1917", hairStyle: "ponytail", outfit: "#059669", pants: "#1e293b", accessory: "badge" }, state: "gaming", model: "standby", thoughtBubble: "Main ping-pong di Lt.1", isSubagent: false },
+      { id: "tim-kantor", name: "Ayu", fullTitle: "Ayu · Kantor", division: "Operasional", room: "Divisi Operasional", color: "#059669", gender: "female", avatar: { skin: "#f3c7a4", hair: "#1c1917", hairStyle: "ponytail", outfit: "#059669", pants: "#1e293b", accessory: "badge" }, state: "gaming", model: "standby", thoughtBubble: "Main PS5 di Lt.1", isSubagent: false },
       { id: "sub:demo-browser", name: "Fajar", fullTitle: "Fajar · Browser QA", division: "Subagent (browser)", room: "Lab Riset", color: "#0284c7", gender: "male", avatar: { skin: "#e5b288", hair: "#1e293b", hairStyle: "short_fade", outfit: "#0284c7", pants: "#0f172a", accessory: "headset" }, state: "working", model: "flash", thoughtBubble: "Uji tampilan UI di browser", isSubagent: true },
       { id: "sub:demo-critic", name: "Intan", fullTitle: "Intan · Reviewer", division: "Subagent (critic)", room: "Divisi Engineering", color: "#7c3aed", gender: "female", avatar: { skin: "#f0c39d", hair: "#be123c", hairStyle: "hijab", outfit: "#7c3aed", pants: "#1e293b", accessory: "round_glasses" }, state: "rest", model: "inherit", thoughtBubble: "Santai di sofa lobi Lt.1", isSubagent: true },
     ];
@@ -327,7 +327,7 @@ export function createOfficeController({
       { from: "tim-riset", to: "koordinator", label: "Sari turun ngopi ke Lt.1", type: "reply", actor: "tim-riset", state: "coffee" },
       { from: "koordinator", to: "tim-desain", label: "Nadia, poles gedung 3 lantai", type: "delegate", actor: "tim-desain", state: "working" },
       { from: "koordinator", to: "sub:demo-critic", label: "Intan naik ke Lt.3 audit kode", type: "delegate", actor: "sub:demo-critic", state: "working" },
-      { from: "tim-ngoding", to: "koordinator", label: "Raka turun main ping-pong Lt.1", type: "reply", actor: "tim-ngoding", state: "gaming" },
+      { from: "tim-ngoding", to: "koordinator", label: "Raka turun main PS5 di Lt.1", type: "reply", actor: "tim-ngoding", state: "gaming" },
       { from: "koordinator", to: "tim-konten", label: "Dimas naik ke Studio Konten Lt.2", type: "delegate", actor: "tim-konten", state: "working" },
       { from: "sub:demo-browser", to: "koordinator", label: "Fajar loloskan cek visual", type: "reply", actor: "sub:demo-browser", state: "rest" },
     ];

@@ -13,7 +13,7 @@ Klik tombol **`3 Mockup`** (atau buka `/?view=mockups`) untuk membandingkan keti
 - **Atap (Rooftop):** Papan nama `ANTIGRAVITY CORP HQ`, unit HVAC, antena, dan taman luar.
 - **Lantai 3 (`Lt.3`):** `Divisi Engineering` (CTO · Raka), `Ruang CEO` (CEO · Budi + Org Chart), `Studio Desain` (Head of Design · Nadia).
 - **Lantai 2 (`Lt.2`):** `Lab Riset` (Lead Research · Sari + slot subagent), `Studio Konten` (Creative Lead · Dimas), `Divisi Operasional` (COO · Ayu).
-- **Lantai 1 (`Lt.1`):** `Pantry & Lounge` (bar kopi, sofa lobi, meja ping-pong) + lift vertikal ber-pintu otomatis.
+- **Lantai 1 (`Lt.1`):** `Pantry & Lounge` (bar kopi, sofa lobi, area main PS5) + lift vertikal ber-pintu otomatis.
 
 ## Menjalankan Server
 
