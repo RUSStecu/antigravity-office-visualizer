@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Antigravity Corp — AI Office Visualizer (Pixel 2D & 3D)</title>
+  <title>Antigravity Corp — 2D Pixel Art AI Office</title>
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
   <div id="app">
-    <canvas id="office-canvas"></canvas>
+    <canvas id="office-canvas" class="pixelated"></canvas>
     <div id="labels-layer"></div>
 
     <!-- Top Floating Bar -->
@@ -16,7 +16,7 @@
       <div class="brand">
         <span class="pulse-dot" id="live-indicator"></span>
         <div>
-          <div class="brand-title">Antigravity Corp <span class="badge-3d" id="theme-badge">Pixel 2D</span></div>
+          <div class="brand-title">Antigravity Corp <span class="badge-3d" id="style-badge">16-Bit Klasik</span></div>
           <div class="brand-sub" id="conv-subtitle">Memuat aktivitas kantor...</div>
         </div>
       </div>
@@ -26,10 +26,13 @@
           <option value="auto">Auto (Sesi Terbaru)</option>
         </select>
 
-        <div class="mode-group" role="group" aria-label="Tema tampilan">
-          <button class="theme-switch-btn" data-view="pixel2d">Pixel 2D</button>
-          <button class="theme-switch-btn" data-view="3d">3D Studio</button>
+        <div class="mode-group" role="group" aria-label="Style Pixel Art">
+          <button class="style-switch-btn active" data-style="retro16">16-Bit</button>
+          <button class="style-switch-btn" data-style="cozy">Cozy Loft</button>
+          <button class="style-switch-btn" data-style="cyber">Cyber Neon</button>
         </div>
+
+        <button id="open-mockups-btn" class="icon-btn accent-outline" title="Bandingkan 3 opsi mockup style pixel art">3 Mockup</button>
 
         <div class="mode-group" role="group" aria-label="Mode visualisasi">
           <button class="mode-btn active" data-mode="live">Live</button>
@@ -49,8 +52,7 @@
         <div class="drawer-header">
           <span>Kamera Kantor</span>
           <div class="cam-presets">
-            <button class="mini-btn" data-cam="iso">Iso</button>
-            <button class="mini-btn" data-cam="top">Depan</button>
+            <button class="mini-btn" data-cam="iso">Gedung</button>
             <button class="mini-btn" data-cam="lounge">Lounge</button>
           </div>
         </div>
@@ -87,6 +89,72 @@
       </div>
     </aside>
 
+    <!-- 3-Option Pixel Art Style Mockup Showcase Modal -->
+    <section id="mockup-modal" class="mockup-modal hidden" role="dialog" aria-modal="true" aria-label="Mockup 3 Opsi Style Pixel Art">
+      <div class="mockup-shell glass">
+        <div class="mockup-topbar">
+          <div>
+            <h2>3 Opsi Mockup Style Pixel Art (Gedung 3 Lantai)</h2>
+            <p>Bandingkan nuansa visual, palet warna, dan pencahayaan sebelum memilih style utama kantor 2D.</p>
+          </div>
+          <button id="close-mockups-btn" class="icon-btn">&times; Tutup</button>
+        </div>
+
+        <div class="mockup-grid">
+          <article class="mockup-card" data-style="retro16">
+            <div class="mockup-canvas-wrap">
+              <canvas id="mockup-canvas-retro16" class="mockup-canvas pixelated" width="440" height="320"></canvas>
+              <span class="mockup-tag">Opsi 1</span>
+            </div>
+            <div class="mockup-body">
+              <div class="mockup-title-row">
+                <h3>16-Bit Studio Klasik</h3>
+                <div class="swatch-row">
+                  <i style="background:#60a5fa"></i><i style="background:#f1ede4"></i><i style="background:#c99e70"></i><i style="background:#38bdf8"></i><i style="background:#6366f1"></i>
+                </div>
+              </div>
+              <p>Gaya game manajemen klasik ala Kairosoft/SNES: outline piksel tegas, lantai kayu oak cerah, langit biru, dan kontras ruangan super jelas.</p>
+              <button class="mockup-select-btn" data-pick-style="retro16">Pakai Style Ini</button>
+            </div>
+          </article>
+
+          <article class="mockup-card" data-style="cozy">
+            <div class="mockup-canvas-wrap">
+              <canvas id="mockup-canvas-cozy" class="mockup-canvas pixelated" width="440" height="320"></canvas>
+              <span class="mockup-tag">Opsi 2</span>
+            </div>
+            <div class="mockup-body">
+              <div class="mockup-title-row">
+                <h3>Cozy Pastel Loft</h3>
+                <div class="swatch-row">
+                  <i style="background:#fda4af"></i><i style="background:#faedcd"></i><i style="background:#a47148"></i><i style="background:#e07a5f"></i><i style="background:#6b9080"></i>
+                </div>
+              </div>
+              <p>Nuansa butik kafe &amp; lo-fi hangat: langit senja pastel, kayu walnut, bata krem, untaian lampu gantung mini, dan tanaman hijau lembut.</p>
+              <button class="mockup-select-btn" data-pick-style="cozy">Pakai Style Ini</button>
+            </div>
+          </article>
+
+          <article class="mockup-card" data-style="cyber">
+            <div class="mockup-canvas-wrap">
+              <canvas id="mockup-canvas-cyber" class="mockup-canvas pixelated" width="440" height="320"></canvas>
+              <span class="mockup-tag">Opsi 3</span>
+            </div>
+            <div class="mockup-body">
+              <div class="mockup-title-row">
+                <h3>Cyber Neon Corp</h3>
+                <div class="swatch-row">
+                  <i style="background:#090d1e"></i><i style="background:#162032"></i><i style="background:#22d3ee"></i><i style="background:#a855f7"></i><i style="background:#f472b6"></i>
+                </div>
+              </div>
+              <p>Markas AI futuristik bernuansa tech-noir: rangka baja obsidian, trim lantai neon cyan/ungu, monitor holografik, dan skyline kota malam.</p>
+              <button class="mockup-select-btn" data-pick-style="cyber">Pakai Style Ini</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <!-- Bottom Live Activity Counter Bar -->
     <footer class="bottom-bar glass">
       <div class="status-pills" id="status-pills">
@@ -104,28 +172,8 @@
     </footer>
   </div>
 
-  <script type="module">
-    const params = new URLSearchParams(window.location.search);
-    const activeTheme = params.get("theme") === "3d" ? "3d" : "pixel2d";
-    document.getElementById("theme-badge").textContent = activeTheme === "3d" ? "3D Studio" : "Pixel 2D";
-    if (activeTheme === "pixel2d") {
-      document.getElementById("office-canvas").classList.add("pixelated");
-    }
-    document.querySelectorAll(".theme-switch-btn").forEach((btn) => {
-      if (btn.dataset.view === activeTheme) btn.classList.add("active");
-      btn.addEventListener("click", () => {
-        const next = btn.dataset.view;
-        if (next === activeTheme) return;
-        params.set("theme", next);
-        window.location.search = params.toString();
-      });
-    });
-    const script = document.createElement("script");
-    script.type = "module";
-    script.src = activeTheme === "3d" ? "/static/office-3d.js" : "/static/pixel2d.js";
-    document.body.appendChild(script);
-
-    // Keep side-drawer cleanly below top-bar even if header wraps on narrower screens
+  <script type="module" src="/static/pixel2d.js"></script>
+  <script>
     const topBarEl = document.querySelector(".top-bar");
     const sideDrawerEl = document.getElementById("side-drawer");
     if (topBarEl && sideDrawerEl && typeof ResizeObserver !== "undefined") {
