@@ -1,146 +1,164 @@
 /**
- * Antigravity Corp — 2D Pixel Art Multi-Story AI Office Engine
- * Supports 3 switchable Pixel Art Styles + Live 3-Option Mockup Showcase:
- *   1. retro16 — 16-Bit Studio Klasik (SNES / Kairosoft crisp outlines & oak wood)
- *   2. cozy    — Cozy Pastel Loft (warm walnut, terracotta, string fairy lights)
- *   3. cyber   — Cyber Neon Corp (dark obsidian steel, cyan/magenta neon trims)
+ * Antigravity Corp — Chunky 16-Bit GBA / Storybook 2D Pixel Art Office
+ * Strict 1:1 native pixel grid with pure integer NEAREST upscaling (zero mixels),
+ * pure 2D flat orthographic front view, stepped color bands (zero gradients/glow),
+ * warm 1px outlines, and round-headed chibi sprites (~22px native height).
  */
 import { STATE_LABELS, STATE_COLORS, createOfficeController } from "./shared-ui.js";
 
-// -------------------- 3 Distinct Pixel Art Style Presets --------------------
-const PIXEL_STYLES = {
-  cozy: {
-    id: "cozy",
-    label: "Cozy Pastel Loft",
-    skyTopDay: "#fda4af",
-    skyBotDay: "#fde68a",
-    skyTopNight: "#1e1b4b",
-    skylineDay: "#9f87af",
-    skylineNight: "#2e1f47",
-    skylineWinDay: "#fef3c7",
-    skylineWinNight: "#fbbf24",
-    grassDay: "#6b9080",
-    grassSpeckDay: "#52796f",
-    grassNight: "#1b3b36",
-    grassSpeckNight: "#122925",
-    sidewalkDay: "#f5ebe0",
-    sidewalkEdgeDay: "#d5bdaf",
-    sidewalkNight: "#5c4d42",
-    sidewalkEdgeNight: "#3f342c",
-    road: "#4a4e69",
-    treeTrunk: "#6c462f",
-    treeDark: "#386641",
-    treeMid: "#6a994e",
-    treeLight: "#a7c957",
-    wallBackDay: "#faedcd",
-    wallBackNight: "#d4a373",
-    wallL1Day: "#edede9",
-    wallL1Night: "#d6ccc2",
-    woodFloor: "#a47148",
-    woodGrain: "rgba(63, 38, 18, 0.24)",
-    tileA: "#f5ebe0",
-    tileB: "#e3d5ca",
-    columnLeft: "#e3d5ca",
-    columnRight: "#d5bdaf",
-    sideWallDay: "#b08968",
-    sideWallNight: "#432818",
-    roofTopDay: "#9c6644",
-    roofTopNight: "#582f0e",
-    slabMain: "#7f5539",
-    slabTop: "#b08968",
-    slabBot: "#432818",
-    signBg: "#3f2e21",
-    signTextDay: "#fef3c7",
-    signTextNight: "#fde68a",
-    winDay: "#fde68a",
-    winNight: "#1e1b4b",
-    deskTop: "#fefae0",
-    deskShadow: "#d4a373",
-    deskOutline: "#6c462f",
-    sofaMain: "#e07a5f",
-    sofaBack: "#c85a3f",
-    tableColor: "#588157",
-    elevCab: "#f4a261",
-    elevInner: "#fef3c7",
-    neonTrim: null,
-    fairyLights: true,
-    extraPlants: true,
-  },
+// -------------------- Cozy Pastel Loft Palette (Flat Solid & Stepped Bands) --------------------
+const PAL = {
+  outline: "#3b2a22",       // Warm dark brown/charcoal 1px outline (never #000000)
+  outlineSoft: "#594136",
+  skyDay1: "#f59eb0",       // Stepped band 1 (top)
+  skyDay2: "#fbbca4",       // Stepped band 2 (mid)
+  skyDay3: "#fde5a6",       // Stepped band 3 (horizon)
+  skyNight1: "#1c1836",
+  skyNight2: "#28224a",
+  skyNight3: "#382f62",
+  cloudTop: "#fffdf8",
+  cloudShade: "#e8d7d5",
+  cloudNightTop: "#6d6496",
+  cloudNightShade: "#4b4370",
+  hillDayBack: "#b58ea6",
+  hillDayFront: "#8f7a99",
+  hillNightBack: "#2c2447",
+  hillNightFront: "#201a36",
+  skylineDay: "#9e88a6",
+  skylineShadeDay: "#826d8a",
+  skylineNight: "#2b2345",
+  skylineShadeNight: "#1f1933",
+  skylineWinDay: "#fef3c7",
+  skylineWinNight: "#fbbf24",
+  grassDay: "#6e9963",
+  grassBandDay: "#5c8552",
+  grassSpeckDay: "#83ad76",
+  grassNight: "#234232",
+  grassBandNight: "#1a3326",
+  grassSpeckNight: "#315743",
+  sidewalkDay: "#f5ebe0",
+  sidewalkEdgeDay: "#ccb7a6",
+  sidewalkNight: "#5c4d42",
+  sidewalkEdgeNight: "#40352d",
+  road: "#4a4e69",
+  roadStripe: "#ede5dc",
+  treeTrunk: "#70472e",
+  treeTrunkShade: "#52321f",
+  treeDark: "#3a6941",
+  treeMid: "#5b8f4e",
+  treeLight: "#8ab867",
+  wallBackDay: "#faedcd",
+  wallShadeDay: "#eddab2",
+  wallWainscotDay: "#c99668",
+  wallBackNight: "#9e7a5c",
+  wallShadeNight: "#826247",
+  wallL1Day: "#ede6dc",
+  wallL1Night: "#8c7f75",
+  woodFloor: "#a87349",
+  woodFloorAlt: "#96633c",
+  tileA: "#f5ebe0",
+  tileB: "#decbb8",
+  tileNightA: "#6e5f55",
+  tileNightB: "#594c44",
+  columnMain: "#d9c5b2",
+  columnShade: "#b89f8a",
+  roofMain: "#9c6240",
+  roofHi: "#b87852",
+  slabMain: "#7f5236",
+  slabTop: "#b8825a",
+  slabBot: "#4d3121",
+  signBg: "#4a3324",
+  signTextDay: "#fef3c7",
+  signTextNight: "#fde68a",
+  winDay: "#bfe6f7",
+  winFrame: "#6c462f",
+  winNight: "#fde047",
+  deskTop: "#f7ecd2",
+  deskFront: "#c79263",
+  sofaMain: "#e07a5f",
+  sofaBack: "#bd583e",
+  elevShaft: "#4a3d36",
+  elevInner: "#2b221e",
+  elevCab: "#e89858",
+  elevCabIn: "#fef3c7",
+  selectBg: "#f59e0b",
+  shadowFlat: "#4d6b47",
+  shadowFloor: "#7a5132",
 };
 
-const activeStyleId = "cozy";
-
-// -------------------- Single 3-Story Building Layout --------------------
+// -------------------- Single 3-Story Flat Orthographic Building Layout --------------------
 const BLDG = {
-  left: 56,
-  right: 364,
-  depthW: 12,
-  elevX: 347,
-  elevLeft: 337,
+  left: 58,
+  right: 366,
+  elevX: 349,
+  elevLeft: 339,
   elevW: 20,
   floors: {
-    3: { ceilingY: 50,  floorY: 112, hallY: 105, label: "LT.3" },
-    2: { ceilingY: 122, floorY: 184, hallY: 177, label: "LT.2" },
-    1: { ceilingY: 194, floorY: 256, hallY: 249, label: "LT.1" },
+    3: { ceilingY: 52,  floorY: 114, hallY: 107, label: "LT.3" },
+    2: { ceilingY: 124, floorY: 186, hallY: 179, label: "LT.2" },
+    1: { ceilingY: 196, floorY: 258, hallY: 251, label: "LT.1" },
   },
 };
 
 const ROOMS = {
-  "Divisi Engineering": { x: 62,  y: 52,  w: 90,  h: 60, floor: 3, color: "#2563eb" },
-  "Ruang CEO":          { x: 154, y: 52,  w: 92,  h: 60, floor: 3, color: "#6366f1" },
-  "Studio Desain":      { x: 248, y: 52,  w: 88,  h: 60, floor: 3, color: "#ec4899" },
-  "Lab Riset":          { x: 62,  y: 124, w: 90,  h: 60, floor: 2, color: "#0891b2" },
-  "Studio Konten":      { x: 154, y: 124, w: 92,  h: 60, floor: 2, color: "#d97706" },
-  "Divisi Operasional": { x: 248, y: 124, w: 88,  h: 60, floor: 2, color: "#059669" },
-  "Pantry & Lounge":    { x: 62,  y: 196, w: 274, h: 60, floor: 1, color: "#64748b" },
+  "Divisi Engineering": { x: 64,  y: 54,  w: 90,  h: 60, floor: 3, color: "#3b82f6" },
+  "Ruang CEO":          { x: 156, y: 54,  w: 92,  h: 60, floor: 3, color: "#6366f1" },
+  "Studio Desain":      { x: 250, y: 54,  w: 88,  h: 60, floor: 3, color: "#ec4899" },
+  "Lab Riset":          { x: 64,  y: 126, w: 90,  h: 60, floor: 2, color: "#0891b2" },
+  "Studio Konten":      { x: 156, y: 126, w: 92,  h: 60, floor: 2, color: "#d97706" },
+  "Divisi Operasional": { x: 250, y: 126, w: 88,  h: 60, floor: 2, color: "#059669" },
+  "Pantry & Lounge":    { x: 64,  y: 198, w: 274, h: 60, floor: 1, color: "#78716c" },
 };
 
 const DESK_SPOTS = {
-  "tim-ngoding": { x: 104, y: 92,  dir: "up", floor: 3, room: "Divisi Engineering" },
-  "koordinator": { x: 200, y: 92,  dir: "up", floor: 3, room: "Ruang CEO" },
-  "tim-desain":  { x: 292, y: 92,  dir: "up", floor: 3, room: "Studio Desain" },
-  "tim-riset":   { x: 92,  y: 164, dir: "up", floor: 2, room: "Lab Riset" },
-  "tim-konten":  { x: 200, y: 164, dir: "up", floor: 2, room: "Studio Konten" },
-  "tim-kantor":  { x: 292, y: 164, dir: "up", floor: 2, room: "Divisi Operasional" },
+  "tim-ngoding": { x: 106, y: 94,  dir: "up", floor: 3, room: "Divisi Engineering" },
+  "koordinator": { x: 202, y: 94,  dir: "up", floor: 3, room: "Ruang CEO" },
+  "tim-desain":  { x: 294, y: 94,  dir: "up", floor: 3, room: "Studio Desain" },
+  "tim-riset":   { x: 94,  y: 166, dir: "up", floor: 2, room: "Lab Riset" },
+  "tim-konten":  { x: 202, y: 166, dir: "up", floor: 2, room: "Studio Konten" },
+  "tim-kantor":  { x: 294, y: 166, dir: "up", floor: 2, room: "Divisi Operasional" },
 };
 
 const SUBAGENT_DESK_SLOTS = [
-  { x: 132, y: 166, dir: "up", floor: 2 },
-  { x: 132, y: 94,  dir: "up", floor: 3 },
-  { x: 116, y: 174, dir: "up", floor: 2 },
-  { x: 272, y: 94,  dir: "up", floor: 3 },
+  { x: 134, y: 168, dir: "up", floor: 2 },
+  { x: 134, y: 96,  dir: "up", floor: 3 },
+  { x: 118, y: 176, dir: "up", floor: 2 },
+  { x: 274, y: 96,  dir: "up", floor: 3 },
 ];
 
 const LOUNGE_SPOTS = {
   coffee: [
-    { x: 86,  y: 238, dir: "up",   floor: 1 },
-    { x: 108, y: 240, dir: "up",   floor: 1 },
-    { x: 126, y: 244, dir: "left", floor: 1 },
+    { x: 88,  y: 240, dir: "up",   floor: 1 },
+    { x: 110, y: 242, dir: "up",   floor: 1 },
+    { x: 128, y: 246, dir: "left", floor: 1 },
   ],
   rest: [
-    { x: 188, y: 230, dir: "down",  floor: 1 },
-    { x: 208, y: 230, dir: "down",  floor: 1 },
-    { x: 164, y: 240, dir: "right", floor: 1 },
-    { x: 232, y: 240, dir: "left",  floor: 1 },
-    { x: 198, y: 249, dir: "up",    floor: 1 },
+    { x: 190, y: 232, dir: "down",  floor: 1 },
+    { x: 210, y: 232, dir: "down",  floor: 1 },
+    { x: 166, y: 242, dir: "right", floor: 1 },
+    { x: 234, y: 242, dir: "left",  floor: 1 },
+    { x: 200, y: 251, dir: "up",    floor: 1 },
   ],
   gaming: [
-    { x: 282, y: 245, dir: "up", floor: 1 },
-    { x: 306, y: 245, dir: "up", floor: 1 },
+    { x: 284, y: 247, dir: "up", floor: 1 },
+    { x: 308, y: 247, dir: "up", floor: 1 },
   ],
 };
 
-// -------------------- Canvas & Smooth Camera Setup --------------------
+// -------------------- 1:1 Native Buffer & Pure Integer NEAREST Camera --------------------
 const canvas = document.getElementById("office-canvas");
 const ctx = canvas.getContext("2d");
+const bufCanvas = document.createElement("canvas");
+const bufCtx = bufCanvas.getContext("2d");
 const labelsLayer = document.getElementById("labels-layer");
 const appEl = document.getElementById("app");
 const styleBadgeEl = document.getElementById("style-badge");
+if (styleBadgeEl) styleBadgeEl.textContent = "Cozy Pastel Loft";
 
 const cam = {
   cx: 216,
   cy: 152,
-  zoom: 2.3,
+  zoom: 3, // Strictly integer 1, 2, 3, 4, 5
   dragging: false,
   downX: 0,
   downY: 0,
@@ -151,14 +169,15 @@ const cam = {
 
 function drawerOffsetForZoom(z) {
   const drawerOpen = window.innerWidth > 820 && !document.getElementById("side-drawer")?.classList.contains("collapsed");
-  return drawerOpen ? (325 / 2) / z : 0;
+  return drawerOpen ? Math.round((325 / 2) / z) : 0;
 }
 
 function getDefaultCamera() {
   const drawerOpen = window.innerWidth > 820 && !document.getElementById("side-drawer")?.classList.contains("collapsed");
   const usableW = drawerOpen ? window.innerWidth - 330 : window.innerWidth;
-  const usableH = window.innerHeight - 136;
-  const zoom = Math.max(1.25, Math.min(usableW / 415, usableH / 320));
+  const usableH = window.innerHeight - 130;
+  // Pure integer scale factor (anti-mixel rule)
+  const zoom = Math.max(1, Math.min(5, Math.floor(Math.min(usableW / 400, usableH / 296))));
   return { cx: 216 + drawerOffsetForZoom(zoom), cy: 152, zoom };
 }
 
@@ -175,32 +194,38 @@ function fitDefaultCamera(animate = false) {
 }
 fitDefaultCamera(false);
 
-function focusCameraAt(wx, wy, zoom = 3.25) {
-  cam.goal = { cx: wx + drawerOffsetForZoom(zoom), cy: wy, zoom };
+function focusCameraAt(wx, wy, zoom = 3) {
+  const intZ = Math.max(1, Math.min(5, Math.round(zoom)));
+  cam.goal = { cx: wx + drawerOffsetForZoom(intZ), cy: wy, zoom: intZ };
 }
 
 function resizeCanvas() {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = Math.floor(window.innerWidth * dpr);
-  canvas.height = Math.floor(window.innerHeight * dpr);
+  // Use pure 1:1 CSS pixels so integer zoom maps exact N x N screen pixels with ZERO mixels
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
   canvas.style.width = `${window.innerWidth}px`;
   canvas.style.height = `${window.innerHeight}px`;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.imageSmoothingEnabled = false;
 }
 resizeCanvas();
 
 function screenToWorld(sx, sy) {
+  const intZ = Math.max(1, Math.round(cam.zoom));
   return {
-    x: (sx - window.innerWidth * 0.5) / cam.zoom + cam.cx,
-    y: (sy - window.innerHeight * 0.5) / cam.zoom + cam.cy,
+    x: (sx - window.innerWidth * 0.5) / intZ + Math.round(cam.cx),
+    y: (sy - window.innerHeight * 0.5) / intZ + Math.round(cam.cy),
   };
 }
 
 function worldToScreen(wx, wy) {
+  const intZ = Math.max(1, Math.round(cam.zoom));
+  const halfW = Math.floor(bufCanvas.width * 0.5);
+  const halfH = Math.floor(bufCanvas.height * 0.5);
+  const offsetX = Math.floor(window.innerWidth * 0.5) - halfW * intZ;
+  const offsetY = Math.floor(window.innerHeight * 0.5) - halfH * intZ;
   return {
-    x: (wx - cam.cx) * cam.zoom + window.innerWidth * 0.5,
-    y: (wy - cam.cy) * cam.zoom + window.innerHeight * 0.5,
+    x: offsetX + (wx - Math.round(cam.cx) + halfW) * intZ,
+    y: offsetY + (wy - Math.round(cam.cy) + halfH) * intZ,
   };
 }
 
@@ -238,39 +263,38 @@ window.addEventListener("pointerup", (e) => {
 canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 window.addEventListener("pointermove", (e) => {
   if (!cam.dragging) return;
+  const intZ = Math.max(1, Math.round(cam.zoom));
   const dx = e.clientX - cam.lastX;
   const dy = e.clientY - cam.lastY;
   cam.lastX = e.clientX;
   cam.lastY = e.clientY;
-  cam.cx -= dx / cam.zoom;
-  cam.cy -= dy / cam.zoom;
+  cam.cx -= dx / intZ;
+  cam.cy -= dy / intZ;
 });
 canvas.addEventListener("wheel", (e) => {
   e.preventDefault();
   cam.goal = null;
-  const factor = e.deltaY < 0 ? 1.1 : 0.9;
-  cam.zoom = Math.max(1.1, Math.min(5.2, cam.zoom * factor));
+  // Strictly integer zoom steps (1x, 2x, 3x, 4x, 5x)
+  cam.zoom = Math.max(1, Math.min(5, cam.zoom + (e.deltaY < 0 ? 1 : -1)));
 }, { passive: false });
 
 document.querySelectorAll("[data-cam]").forEach((btn) => {
   btn.addEventListener("click", () => {
     const p = btn.dataset.cam;
-    if (p === "iso" || p === "top") fitDefaultCamera(true);
-    if (p === "lounge") focusCameraAt(200, 226, 3.3);
+    if (p === "iso" || p === "top" || p === "all") fitDefaultCamera(true);
+    if (p === "lounge") focusCameraAt(202, 228, 3);
   });
 });
 
 document.querySelectorAll("[data-floor]").forEach((btn) => {
   btn.addEventListener("click", () => {
     const f = btn.dataset.floor;
-    if (f === "1") focusCameraAt(210, 226, 3.2);
-    if (f === "2") focusCameraAt(210, 154, 3.2);
-    if (f === "3") focusCameraAt(210, 82, 3.2);
-    if (f === "roof") focusCameraAt(210, 32, 3.3);
+    if (f === "1") focusCameraAt(212, 228, 3);
+    if (f === "2") focusCameraAt(212, 156, 3);
+    if (f === "3") focusCameraAt(212, 84, 3);
+    if (f === "roof") focusCameraAt(212, 34, 3);
   });
 });
-
-if (styleBadgeEl) styleBadgeEl.textContent = PIXEL_STYLES.cozy.label;
 
 let isNightTheme = false;
 document.getElementById("theme-btn").addEventListener("click", (e) => {
@@ -279,398 +303,402 @@ document.getElementById("theme-btn").addEventListener("click", (e) => {
   e.target.textContent = isNightTheme ? "Malam" : "Siang";
 });
 
-// -------------------- Parameterized Pixel Drawing Engine --------------------
+// -------------------- Integer 1:1 Pixel Drawing Primitives --------------------
 function r(targetCtx, x, y, w, h, col) {
   targetCtx.fillStyle = col;
   targetCtx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
 }
 
-function pPoly(targetCtx, pts, col) {
-  targetCtx.fillStyle = col;
-  targetCtx.beginPath();
-  pts.forEach(([x, y], i) => (i === 0 ? targetCtx.moveTo(x, y) : targetCtx.lineTo(x, y)));
-  targetCtx.closePath();
-  targetCtx.fill();
+function drawOutlinedBox(targetCtx, x, y, w, h, fill, outlineCol = PAL.outline) {
+  r(targetCtx, x, y, w, h, outlineCol);
+  if (w > 2 && h > 2) r(targetCtx, x + 1, y + 1, w - 2, h - 2, fill);
 }
 
 const cars = [
-  { x: -40, y: 274, speed: 32, col: "#ef4444", dir: 1 },
-  { x: 460, y: 284, speed: 26, col: "#38bdf8", dir: -1 },
+  { x: -40, y: 274, speed: 28, col: "#e05a47", dir: 1 },
+  { x: 460, y: 284, speed: 22, col: "#4a90d9", dir: -1 },
 ];
 const clouds = [
-  { x: 20, y: -6, w: 34, speed: 4 },
-  { x: 160, y: 2, w: 42, speed: 3 },
-  { x: 350, y: -4, w: 28, speed: 5 },
+  { x: 18, y: -4, w: 30, speed: 4 },
+  { x: 158, y: 4, w: 38, speed: 3 },
+  { x: 348, y: -2, w: 26, speed: 5 },
 ];
 
 const elevatorCab = { y: BLDG.floors[2].hallY };
 const elevDoorOpen = { 1: 0, 2: 0, 3: 0 };
 
-function drawPixelTree(targetCtx, st, tx, ty, phase, t) {
-  const sway = Math.round(Math.sin(t * 2 + phase) * 0.8);
-  r(targetCtx, tx - 6, ty + 6, 14, 4, "rgba(0,0,0,0.22)");
-  r(targetCtx, tx - 2, ty - 2, 4, 10, st.treeTrunk);
-  r(targetCtx, tx - 8 + sway, ty - 14, 16, 12, st.treeDark);
-  r(targetCtx, tx - 6 + sway, ty - 17, 12, 5, st.treeMid);
-  r(targetCtx, tx - 5 + sway, ty - 13, 6, 5, st.treeLight);
+function drawPixelTree(targetCtx, tx, ty, phase, t) {
+  const sway = Math.round(Math.sin(t * 2 + phase) * 0.7);
+  // Flat ground strip shadow (no alpha)
+  r(targetCtx, tx - 6, ty + 6, 12, 2, PAL.shadowFlat);
+  // 1px outlined trunk
+  drawOutlinedBox(targetCtx, tx - 2, ty - 2, 5, 9, PAL.treeTrunk);
+  r(targetCtx, tx, ty - 1, 1, 7, PAL.treeTrunkShade);
+  // Chunky GBA foliage with 1px warm outline & 3 stepped greens
+  r(targetCtx, tx - 8 + sway, ty - 15, 16, 13, PAL.outline);
+  r(targetCtx, tx - 6 + sway, ty - 18, 12, 4, PAL.outline);
+  r(targetCtx, tx - 7 + sway, ty - 14, 14, 11, PAL.treeDark);
+  r(targetCtx, tx - 6 + sway, ty - 17, 12, 9, PAL.treeMid);
+  r(targetCtx, tx - 4 + sway, ty - 16, 7, 5, PAL.treeLight);
 }
 
-function drawIndoorPotPlant(targetCtx, st, px, py) {
-  r(targetCtx, px - 3, py - 4, 6, 4, st.id === "cozy" ? "#e07a5f" : "#cbd5e1");
-  r(targetCtx, px - 4, py - 9, 8, 5, st.treeDark);
-  r(targetCtx, px - 3, py - 11, 6, 3, st.treeLight);
+function drawIndoorPotPlant(targetCtx, px, py) {
+  drawOutlinedBox(targetCtx, px - 3, py - 5, 7, 5, "#d97a54");
+  r(targetCtx, px - 4, py - 10, 9, 5, PAL.outline);
+  r(targetCtx, px - 3, py - 9, 7, 4, PAL.treeDark);
+  r(targetCtx, px - 2, py - 11, 5, 3, PAL.treeLight);
 }
 
-function drawPixelDesk(targetCtx, st, night, dx, dy, accentCol, t, phase = 0) {
-  if (night || st.id === "cyber") {
-    const glow = st.id === "cyber" ? "rgba(34, 211, 238, 0.14)" : "rgba(253, 224, 71, 0.14)";
-    r(targetCtx, dx - 18, dy - 16, 36, 22, glow);
-  }
-  r(targetCtx, dx - 6, dy + 2, 12, 7, "#1e293b");
-  r(targetCtx, dx - 5, dy + 6, 10, 3, accentCol);
-  r(targetCtx, dx - 16, dy - 8, 32, 10, st.deskShadow);
-  r(targetCtx, dx - 15, dy - 9, 30, 9, st.deskTop);
-  if (st.id === "retro16") {
-    // Crisp 1px 16-bit dark outline on top edge
-    r(targetCtx, dx - 15, dy - 9, 30, 1, st.deskOutline);
-  }
-  r(targetCtx, dx - 12, dy - 14, 10, 6, "#0f172a");
-  r(targetCtx, dx - 11, dy - 13, 8, 4, st.id === "cyber" ? "#22d3ee" : accentCol);
-  r(targetCtx, dx + 2,  dy - 14, 10, 6, "#0f172a");
-  r(targetCtx, dx + 3,  dy - 13, 8, 4, st.id === "cyber" ? "#f472b6" : "#38bdf8");
+function drawPixelDesk(targetCtx, night, dx, dy, accentCol, t, phase = 0) {
+  // Chair (pure flat 2D orthographic front view)
+  drawOutlinedBox(targetCtx, dx - 6, dy + 1, 12, 7, accentCol);
+  r(targetCtx, dx - 5, dy + 6, 10, 2, PAL.outline);
+  // Desk body with 1px warm outline
+  drawOutlinedBox(targetCtx, dx - 16, dy - 9, 32, 11, PAL.deskFront);
+  r(targetCtx, dx - 15, dy - 8, 30, 4, PAL.deskTop);
+  // Dual Monitors (1px warm outline)
+  drawOutlinedBox(targetCtx, dx - 12, dy - 15, 10, 6, night ? "#60a5fa" : accentCol);
+  drawOutlinedBox(targetCtx, dx + 2,  dy - 15, 10, 6, "#38bdf8");
   if (Math.floor(t * 3 + phase) % 2 === 0) {
-    r(targetCtx, dx - 9, dy - 11, 4, 1, "#ffffff");
-    r(targetCtx, dx + 5, dy - 11, 3, 1, "#ffffff");
+    r(targetCtx, dx - 9, dy - 13, 4, 1, "#fffbeb");
+    r(targetCtx, dx + 5, dy - 13, 3, 1, "#fffbeb");
   }
-  r(targetCtx, dx - 15, dy - 12, 3, 4, "#334155");
-  r(targetCtx, dx - 16, dy - 14, 4, 2, (night || st.id === "cyber") ? "#fef08a" : "#e2e8f0");
-  r(targetCtx, dx - 5, dy - 4, 10, 2, "#334155");
-  r(targetCtx, dx + 9, dy - 5, 3, 3, accentCol);
+  // Desk lamp & keyboard & mug
+  r(targetCtx, dx - 15, dy - 13, 2, 4, PAL.outline);
+  r(targetCtx, dx - 16, dy - 15, 4, 2, night ? "#fef08a" : "#e8d5b7");
+  r(targetCtx, dx - 5, dy - 5, 10, 2, PAL.outlineSoft);
+  r(targetCtx, dx + 9, dy - 6, 3, 3, accentCol);
 }
 
 function drawBookshelf(targetCtx, bx, by) {
-  r(targetCtx, bx, by, 16, 10, "#78350f");
-  r(targetCtx, bx + 1, by + 1, 14, 8, "#451a03");
-  const cols = ["#ef4444", "#3b82f6", "#22c55e", "#f59e0b", "#a855f7"];
+  drawOutlinedBox(targetCtx, bx, by, 16, 11, "#6b4026");
+  const cols = ["#d9534f", "#4a90d9", "#5cb85c", "#f0ad4e"];
   for (let i = 0; i < 4; i++) {
-    r(targetCtx, bx + 2 + i * 3, by + 2, 2, 6, cols[i]);
+    r(targetCtx, bx + 2 + i * 3, by + 2, 2, 7, cols[i]);
   }
 }
 
-function drawPixelWorld(targetCtx, styleId, t, night) {
-  const st = PIXEL_STYLES[styleId] || PIXEL_STYLES.retro16;
-  const darkSky = night || st.id === "cyber";
-
-  // 1. Sky & City Horizon (full bleed top/sides)
-  if (darkSky) {
-    r(targetCtx, -420, -320, 1340, 560, st.skyTopNight);
+function drawPixelWorld(targetCtx, t, night) {
+  // 1. Stepped Color-Band Sky (NO smooth gradient, NO glow)
+  if (night) {
+    r(targetCtx, -420, -320, 1340, 340, PAL.skyNight1);
+    r(targetCtx, -420, 20,   1340, 80,  PAL.skyNight2);
+    r(targetCtx, -420, 100,  1340, 140, PAL.skyNight3);
     [[14, 10], [88, 18], [150, -2], [260, 6], [390, 14], [430, 38], [-12, 42]].forEach(([sx, sy], i) => {
-      if (Math.floor(t * 2 + i) % 3 !== 0) r(targetCtx, sx, sy, 2, 2, st.id === "cyber" ? "#22d3ee" : "#fef08a");
+      if (Math.floor(t * 2 + i) % 3 !== 0) r(targetCtx, sx, sy, 2, 2, "#fef08a");
     });
   } else {
-    r(targetCtx, -420, -320, 1340, 380, st.skyTopDay);
-    r(targetCtx, -420, 60,   1340, 180, st.skyBotDay);
+    r(targetCtx, -420, -320, 1340, 355, PAL.skyDay1);
+    r(targetCtx, -420, 35,   1340, 75,  PAL.skyDay2);
+    r(targetCtx, -420, 110,  1340, 130, PAL.skyDay3);
+    // Flat chunky white clouds with 1px pastel bottom shade
     clouds.forEach((c) => {
-      r(targetCtx, c.x, c.y, c.w, 6, st.id === "cozy" ? "#fff1f2" : "#ffffff");
-      r(targetCtx, c.x + 5, c.y - 4, c.w - 10, 4, "#f8fafc");
+      r(targetCtx, c.x, c.y, c.w, 6, PAL.cloudTop);
+      r(targetCtx, c.x + 5, c.y - 4, c.w - 10, 4, PAL.cloudTop);
+      r(targetCtx, c.x + 1, c.y + 5, c.w - 2, 1, PAL.cloudShade);
     });
   }
 
+  // Layered distant hills (flat stepped bands)
+  r(targetCtx, -420, 204, 1340, 32, night ? PAL.hillNightBack : PAL.hillDayBack);
+  r(targetCtx, -420, 218, 1340, 20, night ? PAL.hillNightFront : PAL.hillDayFront);
+
+  // Simple flat background city silhouettes
   const skyBuildings = [
     [-20, 118, 28, 118], [10, 92, 26, 144], [38, 140, 20, 96],
-    [378, 104, 30, 132], [412, 82, 32, 154], [448, 128, 28, 108],
+    [380, 104, 30, 132], [414, 82, 32, 154], [450, 128, 28, 108],
   ];
   skyBuildings.forEach(([bx, by, bw, bh], idx) => {
-    r(targetCtx, bx, by, bw, bh, darkSky ? st.skylineNight : st.skylineDay);
-    const winCol = darkSky ? st.skylineWinNight : st.skylineWinDay;
+    r(targetCtx, bx, by, bw, bh, night ? PAL.skylineNight : PAL.skylineDay);
+    r(targetCtx, bx + bw - 4, by, 4, bh, night ? PAL.skylineShadeNight : PAL.skylineShadeDay);
+    const winCol = night ? PAL.skylineWinNight : PAL.skylineWinDay;
     for (let wy = by + 6; wy < by + bh - 8; wy += 7) {
-      for (let wx = bx + 4; wx < bx + bw - 4; wx += 6) {
-        if ((wx + wy + idx) % 3 !== 0) {
-          r(targetCtx, wx, wy, 3, 3, (st.id === "cyber" && (wx + idx) % 2 === 0) ? "#f472b6" : winCol);
-        }
+      for (let wx = bx + 4; wx < bx + bw - 6; wx += 6) {
+        if ((wx + wy + idx) % 3 !== 0) r(targetCtx, wx, wy, 3, 3, winCol);
       }
     }
   });
 
-  // 2. Ground Level Campus Grass, Sidewalk & Street (full bleed bottom/sides)
-  r(targetCtx, -420, 232, 1340, 420, night ? st.grassNight : st.grassDay);
+  // 2. Flat Ground Strip & Road at Bottom (consistent ~10px strips)
+  r(targetCtx, -420, 234, 1340, 18, night ? PAL.grassNight : PAL.grassDay);
+  r(targetCtx, -420, 252, 1340, 18, night ? PAL.grassBandNight : PAL.grassBandDay);
   for (let gx = -20; gx < 470; gx += 22) {
-    for (let gy = 236; gy < 268; gy += 14) {
-      if ((gx + gy) % 4 === 0) r(targetCtx, gx, gy, 3, 2, night ? st.grassSpeckNight : st.grassSpeckDay);
-    }
+    r(targetCtx, gx, 240, 3, 2, night ? PAL.grassSpeckNight : PAL.grassSpeckDay);
   }
-  r(targetCtx, 44, 254, 344, 16, night ? st.sidewalkEdgeNight : st.sidewalkEdgeDay);
-  r(targetCtx, 48, 256, 336, 12, night ? st.sidewalkNight : st.sidewalkDay);
 
-  r(targetCtx, -420, 270, 1340, 26, st.road);
+  // Flat sidewalk strip
+  drawOutlinedBox(targetCtx, 46, 258, 336, 12, night ? PAL.sidewalkNight : PAL.sidewalkDay);
+  r(targetCtx, 47, 267, 334, 2, night ? PAL.sidewalkEdgeNight : PAL.sidewalkEdgeDay);
+
+  // Flat road strip
+  r(targetCtx, -420, 270, 1340, 24, PAL.road);
+  r(targetCtx, -420, 270, 1340, 1, PAL.outline);
   for (let lx = -80; lx < 520; lx += 20) {
-    r(targetCtx, lx, 282, 10, 2, st.id === "cyber" ? "#22d3ee" : "#f8fafc");
+    r(targetCtx, lx, 281, 10, 2, PAL.roadStripe);
   }
   cars.forEach((c) => {
-    r(targetCtx, c.x, c.y, 14, 7, c.col);
-    r(targetCtx, c.x + 3, c.y - 3, 8, 3, "#e2e8f0");
-    r(targetCtx, c.x + 2, c.y + 6, 3, 2, "#0f172a");
-    r(targetCtx, c.x + 9, c.y + 6, 3, 2, "#0f172a");
-    if (darkSky) {
+    drawOutlinedBox(targetCtx, c.x, c.y, 14, 7, c.col);
+    r(targetCtx, c.x + 3, c.y - 3, 8, 3, PAL.outline);
+    r(targetCtx, c.x + 4, c.y - 2, 6, 2, "#e2e8f0");
+    r(targetCtx, c.x + 2, c.y + 6, 3, 2, PAL.outline);
+    r(targetCtx, c.x + 9, c.y + 6, 3, 2, PAL.outline);
+    if (night) {
       r(targetCtx, c.dir > 0 ? c.x + 14 : c.x - 4, c.y + 2, 4, 2, "#fef08a");
     }
   });
 
-  // 3. SINGLE-BUILDING 2.5D SHELL
-  const { left, right, depthW } = BLDG;
-  const bTop = 38;
-  const bBottom = 258;
+  // 3. PURE 2D FLAT ORTHOGRAPHIC 3-STORY BUILDING (NO 3/4 skew or pPoly)
+  const { left, right } = BLDG;
+  const bTop = 40;
+  const bBottom = 260;
   const bW = right - left;
 
-  pPoly(targetCtx, [
-    [right, bTop],
-    [right + depthW, bTop - 8],
-    [right + depthW, bBottom - 6],
-    [right, bBottom],
-  ], darkSky ? st.sideWallNight : st.sideWallDay);
+  // Main exterior building frame (1px warm outline)
+  drawOutlinedBox(targetCtx, left, bTop, bW, bBottom - bTop, PAL.slabBot);
 
-  pPoly(targetCtx, [
-    [left, bTop],
-    [left + depthW, bTop - 8],
-    [right + depthW, bTop - 8],
-    [right, bTop],
-  ], darkSky ? st.roofTopNight : st.roofTopDay);
+  // Flat Front Roof Parapet & Rooftop Props
+  drawOutlinedBox(targetCtx, left - 2, bTop - 4, bW + 4, 8, PAL.roofMain);
+  r(targetCtx, left - 1, bTop - 3, bW + 2, 2, PAL.roofHi);
+  drawOutlinedBox(targetCtx, 76, bTop - 12, 22, 8, "#8c7a6b");
+  r(targetCtx, 312, bTop - 18, 2, 14, PAL.outline);
+  r(targetCtx, 311, bTop - 20, 4, 3, Math.floor(t * 2) % 2 === 0 ? "#e05a47" : "#f59e0b");
 
-  [58, 130, 202].forEach((wy) => {
-    for (let s = 0; s < 2; s++) {
-      r(targetCtx, right + 3 + s * 4, wy, 3, 22, darkSky ? st.skylineWinNight : st.winDay);
-    }
-  });
-
-  r(targetCtx, left, bTop, bW, bBottom - bTop, st.slabBot);
-
-  // Rooftop Parapet, Cornice & Sign
-  r(targetCtx, left - 2, bTop - 2, bW + 4, 6, st.slabMain);
-  r(targetCtx, left, bTop + 4, bW, 8, st.slabBot);
-  r(targetCtx, 76, bTop - 13, 22, 8, "#64748b");
-  r(targetCtx, 78, bTop - 11, 18, 4, "#475569");
-  r(targetCtx, 312, bTop - 19, 2, 14, "#94a3b8");
-  r(targetCtx, 311, bTop - 21, 4, 3, Math.floor(t * 2) % 2 === 0 ? "#ef4444" : "#f87171");
-  r(targetCtx, 148, bTop - 22, 124, 15, st.neonTrim || "#0f172a");
-  r(targetCtx, 150, bTop - 20, 120, 11, st.signBg);
+  // Rooftop Signboard (1px warm outline)
+  drawOutlinedBox(targetCtx, 148, bTop - 20, 124, 15, PAL.signBg);
   targetCtx.font = "bold 7px monospace";
-  targetCtx.fillStyle = darkSky ? st.signTextNight : st.signTextDay;
-  targetCtx.fillText("ANTIGRAVITY CORP HQ", 160, bTop - 12);
+  targetCtx.fillStyle = night ? PAL.signTextNight : PAL.signTextDay;
+  targetCtx.fillText("ANTIGRAVITY CORP HQ", 160, bTop - 10);
 
-  // 4. INTERIOR FLOORS
+  // 4. INTERIOR FLOORS (Lt.3, Lt.2, Lt.1) — Flat Front View
   [3, 2].forEach((flNum) => {
     const fl = BLDG.floors[flNum];
     const topY = fl.ceilingY;
     const h = fl.floorY - fl.ceilingY;
-    r(targetCtx, left + 4, topY, bW - 8, 22, night ? st.wallBackNight : st.wallBackDay);
-    r(targetCtx, left + 12, topY + 1, bW - 48, 2, st.neonTrim || (night ? "#fde047" : "#fef9c3"));
+
+    // Stepped wall bands (upper cream + wainscoting band)
+    r(targetCtx, left + 4, topY, bW - 8, 16, night ? PAL.wallBackNight : PAL.wallBackDay);
+    r(targetCtx, left + 4, topY + 16, bW - 8, 6, night ? PAL.wallShadeNight : PAL.wallWainscotDay);
+    r(targetCtx, left + 4, topY + 22, bW - 8, 1, PAL.outline);
+
+    // Windows with 1px warm outline (NO smooth highlight gradients)
     [72, 166, 260].forEach((wx) => {
-      r(targetCtx, wx, topY + 4, 68, 14, darkSky ? st.winNight : st.winDay);
-      r(targetCtx, wx + 1, topY + 5, 66, 2, st.id === "cyber" ? "#22d3ee" : (darkSky ? "#1e3a5f" : "#e0f2fe"));
-      r(targetCtx, wx + 22, topY + 4, 1, 14, "#475569");
-      r(targetCtx, wx + 45, topY + 4, 1, 14, "#475569");
-    });
-    r(targetCtx, left + 4, topY + 22, bW - 8, h - 22, st.woodFloor);
-    for (let y = topY + 26; y < fl.floorY; y += 6) {
-      r(targetCtx, left + 4, y, bW - 8, 1, st.woodGrain);
-    }
-    if (st.fairyLights) {
-      for (let fx = left + 14; fx < right - 32; fx += 12) {
-        const bulbCol = (fx % 24 === 0) ? "#fde047" : "#fda4af";
-        r(targetCtx, fx, topY + 3 + ((fx / 12) % 2), 2, 2, bulbCol);
+      drawOutlinedBox(targetCtx, wx, topY + 4, 68, 14, night ? PAL.winNight : PAL.winDay, PAL.winFrame);
+      r(targetCtx, wx + 22, topY + 5, 1, 12, PAL.winFrame);
+      r(targetCtx, wx + 45, topY + 5, 1, 12, PAL.winFrame);
+      if (!night) {
+        r(targetCtx, wx + 2, topY + 6, 6, 2, "#ffffff");
+        r(targetCtx, wx + 24, topY + 6, 6, 2, "#ffffff");
       }
+    });
+
+    // Flat wood floor planks (stepped alternating bands)
+    r(targetCtx, left + 4, topY + 23, bW - 8, h - 23, PAL.woodFloor);
+    for (let y = topY + 28; y < fl.floorY; y += 6) {
+      r(targetCtx, left + 4, y, bW - 8, 1, PAL.woodFloorAlt);
     }
-    if (night) {
-      r(targetCtx, left + 6, topY + 3, bW - 14, h - 6, "rgba(254, 240, 138, 0.08)");
+
+    // Cozy string fairy lights (crisp 2px bulbs, NO bloom)
+    for (let fx = left + 14; fx < right - 32; fx += 12) {
+      const bulbCol = (fx % 24 === 0) ? "#fde047" : "#fda4af";
+      r(targetCtx, fx, topY + 2 + ((fx / 12) % 2), 2, 2, bulbCol);
     }
   });
 
-  // Lantai 1
+  // Lantai 1 (Pantry & Lounge)
   const fl1 = BLDG.floors[1];
-  r(targetCtx, left + 4, fl1.ceilingY, bW - 8, 22, night ? st.wallL1Night : st.wallL1Day);
-  r(targetCtx, left + 12, fl1.ceilingY + 1, bW - 48, 2, st.neonTrim || (night ? "#fde047" : "#fef9c3"));
-  r(targetCtx, 160, fl1.ceilingY + 4, 44, 18, darkSky ? st.winNight : st.winDay);
-  r(targetCtx, 181, fl1.ceilingY + 4, 2, 18, "#334155");
-  r(targetCtx, left + 4, fl1.ceilingY + 22, bW - 8, fl1.floorY - (fl1.ceilingY + 22), st.tileA);
-  for (let ty = fl1.ceilingY + 22; ty < fl1.floorY; ty += 6) {
+  r(targetCtx, left + 4, fl1.ceilingY, bW - 8, 22, night ? PAL.wallL1Night : PAL.wallL1Day);
+  r(targetCtx, left + 4, fl1.ceilingY + 22, bW - 8, 1, PAL.outline);
+  drawOutlinedBox(targetCtx, 160, fl1.ceilingY + 4, 44, 18, night ? PAL.winNight : PAL.winDay, PAL.winFrame);
+  r(targetCtx, 181, fl1.ceilingY + 5, 2, 16, PAL.winFrame);
+
+  // Checkered tile floor on Lt.1
+  r(targetCtx, left + 4, fl1.ceilingY + 23, bW - 8, fl1.floorY - (fl1.ceilingY + 23), night ? PAL.tileNightA : PAL.tileA);
+  for (let ty = fl1.ceilingY + 23; ty < fl1.floorY; ty += 6) {
     for (let tx = left + 4; tx < right - 6; tx += 8) {
-      if (((tx + ty) / 6) % 2 === 0) r(targetCtx, tx, ty, 8, 6, st.tileB);
+      if (((tx + ty) / 6) % 2 === 0) r(targetCtx, tx, ty, 8, 5, night ? PAL.tileNightB : PAL.tileB);
     }
   }
-  if (st.fairyLights) {
-    for (let fx = left + 14; fx < right - 32; fx += 12) {
-      r(targetCtx, fx, fl1.ceilingY + 3 + ((fx / 12) % 2), 2, 2, "#fde047");
-    }
+  for (let fx = left + 14; fx < right - 32; fx += 12) {
+    r(targetCtx, fx, fl1.ceilingY + 2 + ((fx / 12) % 2), 2, 2, "#fde047");
   }
 
+  // Room Floor Rug Strips (flat solid colors, NO alpha)
   Object.entries(ROOMS).forEach(([name, rm]) => {
     if (name === "Pantry & Lounge") return;
-    targetCtx.save();
-    targetCtx.globalAlpha = st.id === "cyber" ? 0.18 : 0.22;
-    r(targetCtx, rm.x + 8, rm.y + 24, rm.w - 16, rm.h - 28, rm.color);
-    targetCtx.restore();
+    r(targetCtx, rm.x + 10, rm.y + 28, rm.w - 20, 2, rm.color);
   });
 
-  [152, 246].forEach((px) => {
-    const partCol = st.id === "cyber" ? "#22d3ee" : "#475569";
-    r(targetCtx, px, BLDG.floors[3].ceilingY + 2, 2, 44, partCol);
-    r(targetCtx, px, BLDG.floors[2].ceilingY + 2, 2, 44, partCol);
+  // Room dividers (1px warm outline)
+  [154, 248].forEach((px) => {
+    r(targetCtx, px, BLDG.floors[3].ceilingY + 2, 2, 42, PAL.outlineSoft);
+    r(targetCtx, px, BLDG.floors[2].ceilingY + 2, 2, 42, PAL.outlineSoft);
   });
 
   // 5. VERTICAL ELEVATOR SHAFT + ANIMATED SLIDING DOORS
-  r(targetCtx, BLDG.elevLeft, 48, BLDG.elevW, 210, "#1e293b");
-  r(targetCtx, BLDG.elevLeft + 2, 50, BLDG.elevW - 4, 206, "#0f172a");
-  r(targetCtx, BLDG.elevLeft + 4, 50, 1, 206, "#475569");
-  r(targetCtx, BLDG.elevLeft + BLDG.elevW - 5, 50, 1, 206, "#475569");
+  drawOutlinedBox(targetCtx, BLDG.elevLeft, 50, BLDG.elevW, 210, PAL.elevInner, PAL.elevShaft);
+  r(targetCtx, BLDG.elevLeft + 4, 52, 1, 206, PAL.outlineSoft);
+  r(targetCtx, BLDG.elevLeft + BLDG.elevW - 5, 52, 1, 206, PAL.outlineSoft);
 
   const cabTop = Math.round(elevatorCab.y - 20);
-  r(targetCtx, BLDG.elevLeft + 3, cabTop, BLDG.elevW - 6, 18, st.elevCab);
-  r(targetCtx, BLDG.elevLeft + 4, cabTop + 2, BLDG.elevW - 8, 14, st.elevInner);
+  drawOutlinedBox(targetCtx, BLDG.elevLeft + 3, cabTop, BLDG.elevW - 6, 18, PAL.elevCab);
+  r(targetCtx, BLDG.elevLeft + 5, cabTop + 2, BLDG.elevW - 10, 13, PAL.elevCabIn);
   r(targetCtx, BLDG.elevLeft + 9, cabTop - 2, 4, 2, "#f59e0b");
 
   [3, 2, 1].forEach((f) => {
     const fy = BLDG.floors[f].floorY - 22;
     const doorOpen = elevDoorOpen[f] || 0;
-    const innerW = BLDG.elevW - 6;
-    const halfW = innerW * 0.5;
+    const halfW = (BLDG.elevW - 6) * 0.5;
     const panelW = Math.max(1, Math.round(halfW * (1 - doorOpen * 0.85)));
-    r(targetCtx, BLDG.elevLeft + 2, fy, BLDG.elevW - 4, 20, "#334155");
-    r(targetCtx, BLDG.elevLeft + 3, fy + 2, panelW, 17, "#64748b");
-    r(targetCtx, BLDG.elevLeft + BLDG.elevW - 3 - panelW, fy + 2, panelW, 17, "#64748b");
+    drawOutlinedBox(targetCtx, BLDG.elevLeft + 2, fy, BLDG.elevW - 4, 20, PAL.elevShaft);
+    r(targetCtx, BLDG.elevLeft + 3, fy + 2, panelW, 17, "#9e8b7d");
+    r(targetCtx, BLDG.elevLeft + BLDG.elevW - 3 - panelW, fy + 2, panelW, 17, "#9e8b7d");
     const cabAtThisFloor = Math.abs(elevatorCab.y - BLDG.floors[f].hallY) < 10;
-    r(targetCtx, BLDG.elevLeft + 9, fy, 3, 2, cabAtThisFloor ? "#22c55e" : "#475569");
+    r(targetCtx, BLDG.elevLeft + 9, fy, 3, 2, cabAtThisFloor ? "#22c55e" : PAL.outlineSoft);
   });
 
-  // Floor Slabs
-  [BLDG.floors[3].floorY, BLDG.floors[2].floorY, BLDG.floors[1].floorY].forEach((sy, idx) => {
-    r(targetCtx, left, sy, bW, 10, st.slabMain);
-    r(targetCtx, left, sy + 1, bW, 2, st.neonTrim ? (idx % 2 === 0 ? "#22d3ee" : "#a855f7") : st.slabTop);
-    r(targetCtx, left, sy + 7, bW, 3, st.slabBot);
+  // Floor Slabs (flat stepped bands with 1px warm outline)
+  [BLDG.floors[3].floorY, BLDG.floors[2].floorY, BLDG.floors[1].floorY].forEach((sy) => {
+    drawOutlinedBox(targetCtx, left, sy, bW, 10, PAL.slabMain);
+    r(targetCtx, left + 1, sy + 1, bW - 2, 2, PAL.slabTop);
+    r(targetCtx, left + 1, sy + 7, bW - 2, 2, PAL.slabBot);
   });
 
-  r(targetCtx, left, bTop, 6, bBottom - bTop, st.columnLeft);
-  r(targetCtx, right - 5, bTop, 5, bBottom - bTop, st.columnRight);
+  // Side Columns (pure flat front view)
+  drawOutlinedBox(targetCtx, left, bTop, 6, bBottom - bTop, PAL.columnMain);
+  drawOutlinedBox(targetCtx, right - 6, bTop, 6, bBottom - bTop, PAL.columnShade);
+
+  // Floor Badges (LT.3, LT.2, LT.1)
   [3, 2, 1].forEach((f) => {
     const fl = BLDG.floors[f];
-    r(targetCtx, left - 21, fl.ceilingY + 24, 19, 10, "#0f172a");
+    drawOutlinedBox(targetCtx, left - 22, fl.ceilingY + 24, 20, 10, PAL.signBg);
     targetCtx.font = "bold 5px monospace";
-    targetCtx.fillStyle = st.neonTrim || "#f8fafc";
-    targetCtx.fillText(fl.label, left - 18, fl.ceilingY + 31);
+    targetCtx.fillStyle = PAL.signTextDay;
+    targetCtx.fillText(fl.label, left - 19, fl.ceilingY + 31);
   });
 
-  // 6. FURNITURE & PROPS
-  r(targetCtx, 178, 56, 44, 13, "#334155");
-  r(targetCtx, 180, 57, 40, 11, "#f8fafc");
-  r(targetCtx, 195, 58, 10, 3, "#6366f1");
-  r(targetCtx, 184, 63, 7, 2, "#2563eb");
-  r(targetCtx, 196, 63, 7, 2, "#ec4899");
-  r(targetCtx, 208, 63, 7, 2, "#0891b2");
+  // 6. FURNITURE & PROPS (1px warm outline, pure flat front view)
+  // Org Chart Board in CEO room
+  drawOutlinedBox(targetCtx, 180, 58, 44, 13, "#fffdf8");
+  r(targetCtx, 197, 60, 10, 3, "#6366f1");
+  r(targetCtx, 186, 65, 7, 2, "#3b82f6");
+  r(targetCtx, 198, 65, 7, 2, "#ec4899");
+  r(targetCtx, 210, 65, 7, 2, "#0891b2");
 
-  r(targetCtx, 136, 62, 11, 16, "#1e293b");
-  if (Math.floor(t * 4) % 2 === 0) r(targetCtx, 139, 66, 2, 2, "#22c55e");
-  if (Math.floor(t * 3) % 2 === 1) r(targetCtx, 142, 70, 2, 2, "#38bdf8");
-  drawBookshelf(targetCtx, 68, 66);
-  drawPixelDesk(targetCtx, st, darkSky, 104, 84, "#2563eb", t, 1);
-  drawPixelDesk(targetCtx, st, darkSky, 200, 84, "#6366f1", t, 0);
-  drawPixelDesk(targetCtx, st, darkSky, 292, 84, "#ec4899", t, 2);
+  // Server rack in Engineering
+  drawOutlinedBox(targetCtx, 138, 64, 11, 16, "#475569");
+  if (Math.floor(t * 4) % 2 === 0) r(targetCtx, 141, 68, 2, 2, "#22c55e");
+  if (Math.floor(t * 3) % 2 === 1) r(targetCtx, 144, 72, 2, 2, "#38bdf8");
 
-  drawBookshelf(targetCtx, 68, 138);
-  drawBookshelf(targetCtx, 316, 138);
-  drawPixelDesk(targetCtx, st, darkSky, 92,  156, "#0891b2", t, 3);
-  drawPixelDesk(targetCtx, st, darkSky, 132, 158, "#0284c7", t, 4);
-  drawPixelDesk(targetCtx, st, darkSky, 200, 156, "#d97706", t, 5);
-  drawPixelDesk(targetCtx, st, darkSky, 292, 156, "#059669", t, 6);
-  r(targetCtx, 224, 148, 2, 10, "#1e293b");
-  r(targetCtx, 221, 142, 8, 8, "#fef08a");
-  r(targetCtx, 223, 144, 4, 4, "#d97706");
-  r(targetCtx, 318, 164, 14, 10, "#f1f5f9");
-  r(targetCtx, 320, 166, 10, 4, "#475569");
-  r(targetCtx, 328, 171, 2, 2, "#22c55e");
+  drawBookshelf(targetCtx, 70, 68);
+  drawPixelDesk(targetCtx, night, 106, 86, "#3b82f6", t, 1);
+  drawPixelDesk(targetCtx, night, 202, 86, "#6366f1", t, 0);
+  drawPixelDesk(targetCtx, night, 294, 86, "#ec4899", t, 2);
 
-  if (st.extraPlants) {
-    drawIndoorPotPlant(targetCtx, st, 160, 110);
-    drawIndoorPotPlant(targetCtx, st, 256, 110);
-    drawIndoorPotPlant(targetCtx, st, 160, 182);
-    drawIndoorPotPlant(targetCtx, st, 256, 182);
-  }
+  drawBookshelf(targetCtx, 70, 140);
+  drawBookshelf(targetCtx, 318, 140);
+  drawPixelDesk(targetCtx, night, 94,  158, "#0891b2", t, 3);
+  drawPixelDesk(targetCtx, night, 134, 160, "#0284c7", t, 4);
+  drawPixelDesk(targetCtx, night, 202, 158, "#d97706", t, 5);
+  drawPixelDesk(targetCtx, night, 294, 158, "#059669", t, 6);
 
-  r(targetCtx, 68, 214, 52, 13, st.deskTop);
-  r(targetCtx, 68, 214, 52, 4, "#334155");
-  r(targetCtx, 70, 217, 7, 8, "#e2e8f0");
-  r(targetCtx, 71, 212, 5, 5, "#38bdf8");
-  r(targetCtx, 86, 215, 10, 10, "#1e293b");
-  r(targetCtx, 89, 220, 4, 2, "#f59e0b");
-  const steamY = 211 - (Math.floor(t * 4) % 4);
-  r(targetCtx, 90, steamY, 2, 2, "rgba(255,255,255,0.7)");
+  // Studio lamp & printer on Lt.2
+  r(targetCtx, 226, 150, 2, 10, PAL.outline);
+  drawOutlinedBox(targetCtx, 223, 144, 8, 8, "#fef08a");
+  drawOutlinedBox(targetCtx, 320, 166, 14, 10, "#f1ebe4");
+  r(targetCtx, 322, 168, 10, 4, "#64748b");
+  r(targetCtx, 330, 173, 2, 2, "#22c55e");
 
-  r(targetCtx, 176, 218, 42, 12, st.sofaMain);
-  r(targetCtx, 176, 216, 42, 4, st.sofaBack);
-  r(targetCtx, 180, 219, 6, 5, "#fbbf24");
-  r(targetCtx, 208, 219, 6, 5, "#f472b6");
-  r(targetCtx, 186, 236, 22, 9, "#78350f");
-  r(targetCtx, 158, 238, 10, 8, "#0ea5e9");
-  r(targetCtx, 226, 238, 10, 8, "#8b5cf6");
+  // Indoor potted plants
+  drawIndoorPotPlant(targetCtx, 162, 112);
+  drawIndoorPotPlant(targetCtx, 258, 112);
+  drawIndoorPotPlant(targetCtx, 162, 184);
+  drawIndoorPotPlant(targetCtx, 258, 184);
 
-  // PS5 Gaming Corner: Wall TV + Animated Game + PS5 Tower + Gaming Beanbags
-  r(targetCtx, 272, 203, 42, 19, "#0f172a");
-  r(targetCtx, 274, 205, 38, 15, "#1e1b4b");
-  // Animated pixel game scene on TV screen
-  r(targetCtx, 276, 207, 10, 2, "#22c55e");
-  r(targetCtx, 300, 207, 10, 2, "#ef4444");
-  const p1y = 212 + Math.round(Math.sin(t * 5) * 2);
-  const p2y = 212 + Math.round(Math.cos(t * 4.5) * 2);
-  r(targetCtx, 281, p1y, 4, 5, "#38bdf8");
-  r(targetCtx, 301, p2y, 4, 5, "#f472b6");
-  r(targetCtx, 290 + Math.round(Math.sin(t * 7) * 6), 213, 2, 2, "#fde047");
-  // Media console + PS5 vertical console with blue LED strip
-  r(targetCtx, 270, 223, 54, 7, "#334155");
-  r(targetCtx, 270, 223, 54, 2, "#475569");
-  r(targetCtx, 315, 210, 7, 13, "#f8fafc");
-  r(targetCtx, 317, 211, 3, 12, "#0f172a");
-  r(targetCtx, 318, 212, 1, 9, "#38bdf8");
-  // Two gaming beanbags facing TV
-  r(targetCtx, 275, 237, 14, 10, "#1e40af");
-  r(targetCtx, 277, 235, 10, 3, "#3b82f6");
-  r(targetCtx, 299, 237, 14, 10, "#6d28d9");
-  r(targetCtx, 301, 235, 10, 3, "#8b5cf6");
+  // Pantry Counter & Espresso Machine (Lt.1)
+  drawOutlinedBox(targetCtx, 70, 216, 52, 13, PAL.deskFront);
+  r(targetCtx, 71, 217, 50, 3, PAL.deskTop);
+  drawOutlinedBox(targetCtx, 72, 219, 7, 8, "#e2e8f0");
+  drawOutlinedBox(targetCtx, 73, 214, 5, 5, "#38bdf8");
+  drawOutlinedBox(targetCtx, 88, 216, 10, 10, "#5c4d42");
+  r(targetCtx, 91, 221, 4, 2, "#f59e0b");
+  const steamY = 212 - (Math.floor(t * 4) % 4);
+  r(targetCtx, 92, steamY, 2, 2, "#fffdf8");
 
-  r(targetCtx, 168, 258, 28, 8, "#94a3b8");
-  r(targetCtx, 170, 260, 24, 4, "#e2e8f0");
+  // Lounge Sofa & Table (Lt.1)
+  drawOutlinedBox(targetCtx, 178, 218, 42, 14, PAL.sofaMain);
+  r(targetCtx, 179, 219, 40, 4, PAL.sofaBack);
+  r(targetCtx, 182, 221, 6, 5, "#fbbf24");
+  r(targetCtx, 210, 221, 6, 5, "#f472b6");
+  drawOutlinedBox(targetCtx, 188, 238, 22, 9, "#8c5633");
+  drawOutlinedBox(targetCtx, 160, 240, 10, 8, "#38bdf8");
+  drawOutlinedBox(targetCtx, 228, 240, 10, 8, "#8b5cf6");
 
-  [[24, 248, 0], [38, 250, 1.4], [392, 248, 2.5], [412, 250, 3.8]].forEach(([tx, ty, ph]) => {
-    drawPixelTree(targetCtx, st, tx, ty, ph, t);
+  // PS5 Gaming Corner (Lt.1)
+  drawOutlinedBox(targetCtx, 274, 205, 42, 19, "#2d2a4a");
+  r(targetCtx, 278, 209, 10, 2, "#22c55e");
+  r(targetCtx, 302, 209, 10, 2, "#ef4444");
+  const p1y = 214 + Math.round(Math.sin(t * 5) * 2);
+  const p2y = 214 + Math.round(Math.cos(t * 4.5) * 2);
+  r(targetCtx, 283, p1y, 4, 5, "#38bdf8");
+  r(targetCtx, 303, p2y, 4, 5, "#f472b6");
+  r(targetCtx, 292 + Math.round(Math.sin(t * 7) * 6), 215, 2, 2, "#fde047");
+  drawOutlinedBox(targetCtx, 272, 225, 54, 7, "#64564b");
+  drawOutlinedBox(targetCtx, 317, 212, 7, 13, "#f8fafc");
+  r(targetCtx, 319, 213, 3, 11, PAL.outline);
+  r(targetCtx, 320, 214, 1, 9, "#38bdf8");
+  drawOutlinedBox(targetCtx, 277, 239, 14, 10, "#3b82f6");
+  drawOutlinedBox(targetCtx, 301, 239, 14, 10, "#8b5cf6");
+
+  // Front Door Threshold
+  drawOutlinedBox(targetCtx, 170, 260, 28, 8, "#b8a898");
+  r(targetCtx, 172, 262, 24, 4, "#ede5dc");
+
+  // Outdoor Trees
+  [[24, 250, 0], [38, 252, 1.4], [394, 250, 2.5], [414, 252, 3.8]].forEach(([tx, ty, ph]) => {
+    drawPixelTree(targetCtx, tx, ty, ph, t);
   });
 
+  // Room Badges (solid opaque flat tags, 1px warm outline, NO alpha)
   Object.entries(ROOMS).forEach(([name, rm]) => {
     const label = name.toUpperCase();
     targetCtx.font = "bold 4.8px monospace";
-    const tw = targetCtx.measureText(label).width + 6;
-    const lx = rm.x + rm.w * 0.5 - tw * 0.5;
-    const ly = rm.y + rm.h - 9;
-    targetCtx.fillStyle = "rgba(15, 23, 42, 0.8)";
-    targetCtx.fillRect(Math.round(lx), Math.round(ly), Math.round(tw), 7);
-    targetCtx.fillStyle = rm.color;
-    targetCtx.fillRect(Math.round(lx) + 1, Math.round(ly) + 1, 2, 5);
-    targetCtx.fillStyle = "#f8fafc";
-    targetCtx.fillText(label, Math.round(lx) + 4, Math.round(ly) + 5.5);
+    const tw = Math.ceil(targetCtx.measureText(label).width) + 7;
+    const lx = Math.round(rm.x + rm.w * 0.5 - tw * 0.5);
+    const ly = Math.round(rm.y + rm.h - 10);
+    r(targetCtx, lx, ly, tw, 8, PAL.outline);
+    r(targetCtx, lx + 1, ly + 1, tw - 2, 6, PAL.signBg);
+    r(targetCtx, lx + 2, ly + 2, 2, 4, rm.color);
+    targetCtx.fillStyle = "#fffdf8";
+    targetCtx.fillText(label, lx + 5, ly + 6);
   });
 }
+
+// -------------------- 16x16 Jappa-Style Crisp Emote Badges --------------------
+const EMOTE_TINTS = {
+  alert: "#8f1d1d",
+  think: "#0e5a8a",
+  star:  "#8f540a",
+  heart: "#9e2a4b",
+  music: "#156e4b",
+};
 
 function drawPixelEmote(targetCtx, emote, ex, ey, t) {
   if (!emote) return;
   const bob = Math.round(Math.sin(t * 6) * 1);
   const bx = Math.round(ex);
   const by = Math.round(ey + bob);
-  // Crisp speech badge background
-  r(targetCtx, bx - 4, by - 4, 9, 8, "#ffffff");
-  r(targetCtx, bx - 3, by - 5, 7, 1, "#0f172a");
-  r(targetCtx, bx - 3, by + 4, 7, 1, "#0f172a");
-  r(targetCtx, bx - 5, by - 3, 1, 6, "#0f172a");
-  r(targetCtx, bx + 5, by - 3, 1, 6, "#0f172a");
+  const tint = EMOTE_TINTS[emote] || PAL.outline;
+
+  // 1px dark-tinted outline & flat solid ivory interior (NO anti-aliasing / fringe)
+  r(targetCtx, bx - 4, by - 4, 9, 8, "#fffdf5");
+  r(targetCtx, bx - 3, by - 5, 7, 1, tint);
+  r(targetCtx, bx - 3, by + 4, 7, 1, tint);
+  r(targetCtx, bx - 5, by - 3, 1, 6, tint);
+  r(targetCtx, bx + 5, by - 3, 1, 6, tint);
 
   if (emote === "alert") {
-    r(targetCtx, bx, by - 3, 1, 4, "#ef4444");
-    r(targetCtx, bx, by + 2, 1, 1, "#ef4444");
+    r(targetCtx, bx, by - 3, 1, 4, "#e03e3e");
+    r(targetCtx, bx, by + 2, 1, 1, "#e03e3e");
   } else if (emote === "think") {
     r(targetCtx, bx - 1, by - 3, 3, 1, "#0284c7");
     r(targetCtx, bx + 1, by - 2, 1, 2, "#0284c7");
@@ -695,138 +723,151 @@ function drawPixelEmote(targetCtx, emote, ex, ey, t) {
   }
 }
 
+// -------------------- Round-Headed Chibi Sprite (~22px native height) --------------------
 function drawPixelCharacter(targetCtx, ch, t) {
   const x = Math.round(ch.px);
   const y = Math.round(ch.py);
   const ag = ch.data;
   const av = ag.avatar || {};
   const isFemale = ag.gender === "female";
-  const skin = av.skin || "#e5b288";
-  const hair = av.hair || "#1e293b";
+  const skin = av.skin || "#eab68a";
+  const hair = av.hair || "#4a3022";
   const outfit = av.outfit || ag.color || "#3b82f6";
-  const pants = av.pants || "#1e293b";
+  const pants = av.pants || "#334155";
   const hairStyle = av.hairStyle || (isFemale ? "ponytail" : "short_fade");
   const accessory = av.accessory || "none";
   const isTalkingPose = Boolean(ch.socialPose === "chat" && !ch.isWalking);
   const st = ch.isWalking ? "walking" : (isTalkingPose ? "chatting" : ag.state);
 
+  // Solid flat selection base or solid ground shadow (NO alpha glow)
   if (ch.isSelected) {
-    r(targetCtx, x - 7, y, 14, 5, "rgba(129, 140, 248, 0.72)");
+    r(targetCtx, x - 6, y, 12, 3, PAL.selectBg);
+  } else {
+    r(targetCtx, x - 4, y + 1, 8, 2, PAL.shadowFloor);
   }
-  r(targetCtx, x - 5, y + 1, 10, 3, "rgba(0,0,0,0.28)");
 
   const walkFrame = Math.floor(t * 8 + ch.phase) % 4;
   const bobY = st === "walking" ? (walkFrame % 2 === 1 ? -1 : 0) : (st === "chatting" ? Math.round(Math.sin(t * 4 + ch.phase) * 0.6) : 0);
   const seatOffset = (st === "working" || st === "rest" || st === "gaming") ? 2 : 0;
   const baseY = y + bobY + seatOffset;
 
+  // Legs with 1px warm outline
   if (st === "working" || st === "rest" || st === "gaming") {
-    r(targetCtx, x - 3, baseY - 4, 2, 4, pants);
-    r(targetCtx, x + 1, baseY - 4, 2, 4, pants);
+    r(targetCtx, x - 4, baseY - 4, 8, 4, PAL.outline);
+    r(targetCtx, x - 3, baseY - 4, 2, 3, pants);
+    r(targetCtx, x + 1, baseY - 4, 2, 3, pants);
   } else if (st === "walking") {
     const lStep = walkFrame === 1 ? -2 : (walkFrame === 3 ? 1 : 0);
     const rStep = walkFrame === 3 ? -2 : (walkFrame === 1 ? 1 : 0);
-    r(targetCtx, x - 3, baseY - 5 + lStep, 2, 5, pants);
-    r(targetCtx, x + 1, baseY - 5 + rStep, 2, 5, pants);
-    r(targetCtx, x - 3, baseY - 1 + lStep, 2, 1, "#0f172a");
-    r(targetCtx, x + 1, baseY - 1 + rStep, 2, 1, "#0f172a");
+    r(targetCtx, x - 3, baseY - 5 + lStep, 3, 5, PAL.outline);
+    r(targetCtx, x - 2, baseY - 5 + lStep, 2, 4, pants);
+    r(targetCtx, x + 1, baseY - 5 + rStep, 3, 5, PAL.outline);
+    r(targetCtx, x + 1, baseY - 5 + rStep, 2, 4, pants);
   } else {
-    r(targetCtx, x - 3, baseY - 5, 2, 5, pants);
-    r(targetCtx, x + 1, baseY - 5, 2, 5, pants);
+    r(targetCtx, x - 4, baseY - 5, 8, 5, PAL.outline);
+    r(targetCtx, x - 3, baseY - 5, 2, 4, pants);
+    r(targetCtx, x + 1, baseY - 5, 2, 4, pants);
   }
 
-  if (isFemale) {
-    r(targetCtx, x - 3, baseY - 12, 6, 7, outfit);
-    r(targetCtx, x - 4, baseY - 7, 8, 2, pants);
-  } else {
-    r(targetCtx, x - 4, baseY - 12, 8, 7, outfit);
-  }
-  r(targetCtx, x - 1, baseY - 12, 2, 1, "#ffffff");
+  // Chunky Torso with 1px warm outline
+  r(targetCtx, x - 5, baseY - 12, 10, 8, PAL.outline);
+  r(targetCtx, x - 4, baseY - 11, 8, 6, outfit);
+  if (isFemale) r(targetCtx, x - 4, baseY - 7, 8, 2, pants);
+  r(targetCtx, x - 1, baseY - 11, 2, 1, "#fffdf8");
 
+  // Arms & Chunky Props
   const isStretching = st === "working" && ((t + ch.phase * 2.1) % 14.0) > 12.8;
   if (isStretching) {
-    // Periodic human desk stretch
-    r(targetCtx, x - 5, baseY - 16, 2, 5, outfit);
-    r(targetCtx, x + 3, baseY - 16, 2, 5, outfit);
+    drawOutlinedBox(targetCtx, x - 6, baseY - 16, 3, 6, outfit);
+    drawOutlinedBox(targetCtx, x + 3, baseY - 16, 3, 6, outfit);
   } else if (st === "working") {
     const typeAlt = Math.floor(t * 9 + ch.phase) % 2;
     r(targetCtx, x - 5, baseY - 11 - typeAlt, 2, 4, outfit);
     r(targetCtx, x + 3, baseY - 11 - (1 - typeAlt), 2, 4, outfit);
   } else if (st === "coffee") {
     const sip = Math.sin(t * 2 + ch.phase) > 0.5 ? -2 : 0;
-    r(targetCtx, x - 5, baseY - 11, 2, 5, outfit);
+    r(targetCtx, x - 5, baseY - 11, 2, 4, outfit);
     r(targetCtx, x + 3, baseY - 12 + sip, 2, 4, outfit);
-    r(targetCtx, x + 4, baseY - 11 + sip, 2, 2, "#ffffff");
+    drawOutlinedBox(targetCtx, x + 4, baseY - 12 + sip, 4, 4, "#fffdf8");
   } else if (st === "gaming") {
     const tap = Math.floor(t * 8 + ch.phase) % 2;
     r(targetCtx, x - 5, baseY - 11 - tap, 2, 4, outfit);
     r(targetCtx, x + 3, baseY - 11 - (1 - tap), 2, 4, outfit);
-    r(targetCtx, x - 3, baseY - 10, 6, 3, "#f8fafc");
-    r(targetCtx, x - 1, baseY - 9, 2, 1, "#0f172a");
-    r(targetCtx, x - 1, baseY - 10, 2, 1, "#38bdf8");
+    drawOutlinedBox(targetCtx, x - 3, baseY - 10, 6, 3, "#f8fafc");
+    r(targetCtx, x - 1, baseY - 9, 2, 1, "#38bdf8");
   } else if (st === "chatting") {
     const gest = Math.floor(t * 5 + ch.phase) % 2;
     r(targetCtx, x - 5, baseY - 12 + gest, 2, 4, outfit);
     r(targetCtx, x + 3, baseY - 13 + (1 - gest), 2, 4, outfit);
   } else if (st === "walking") {
     const swing = walkFrame === 1 ? -1 : (walkFrame === 3 ? 1 : 0);
-    r(targetCtx, x - 5, baseY - 11 + swing, 2, 5, outfit);
-    r(targetCtx, x + 3, baseY - 11 - swing, 2, 5, outfit);
+    r(targetCtx, x - 5, baseY - 11 + swing, 2, 4, outfit);
+    r(targetCtx, x + 3, baseY - 11 - swing, 2, 4, outfit);
   } else {
-    r(targetCtx, x - 5, baseY - 11, 2, 5, outfit);
-    r(targetCtx, x + 3, baseY - 11, 2, 5, outfit);
+    r(targetCtx, x - 5, baseY - 11, 2, 4, outfit);
+    r(targetCtx, x + 3, baseY - 11, 2, 4, outfit);
   }
 
-  r(targetCtx, x - 3, baseY - 19, 6, 7, skin);
+  // Round-Proportional Chibi Head (clipped corners + 1px warm outline, NOT boxy)
+  r(targetCtx, x - 3, baseY - 21, 6, 1, PAL.outline);
+  r(targetCtx, x - 4, baseY - 20, 8, 7, PAL.outline);
+  r(targetCtx, x - 3, baseY - 13, 6, 1, PAL.outline);
+  r(targetCtx, x - 3, baseY - 20, 6, 7, skin);
+  r(targetCtx, x - 4, baseY - 19, 8, 5, skin);
+
+  // Symmetrical 1x2 px Vertical Dot Eyes (strictly 1x2 px, clean spacing)
   if (ch.dir !== "up") {
     const isBlinking = ((t + ch.phase * 1.3) % 3.8) > 3.66;
     const glance = st === "working" ? (Math.sin(t * 1.1 + ch.phase) > 0.35 ? 1 : (Math.sin(t * 1.1 + ch.phase) < -0.35 ? -1 : 0)) : 0;
     const ex = ch.dir === "left" ? -1 : (ch.dir === "right" ? 1 : glance);
     if (isBlinking) {
-      r(targetCtx, x - 2 + ex, baseY - 15, 1, 1, "#3b2112");
-      r(targetCtx, x + 1 + ex, baseY - 15, 1, 1, "#3b2112");
+      r(targetCtx, x - 2 + ex, baseY - 16, 1, 1, PAL.outline);
+      r(targetCtx, x + 1 + ex, baseY - 16, 1, 1, PAL.outline);
     } else {
-      r(targetCtx, x - 2 + ex, baseY - 16, 1, 2, "#3b2112");
-      r(targetCtx, x + 1 + ex, baseY - 16, 1, 2, "#3b2112");
+      r(targetCtx, x - 2 + ex, baseY - 17, 1, 2, PAL.outline);
+      r(targetCtx, x + 1 + ex, baseY - 17, 1, 2, PAL.outline);
     }
     if (ch.dir === "down") {
-      r(targetCtx, x - 3, baseY - 14, 1, 1, "#f4a29e");
-      r(targetCtx, x + 2, baseY - 14, 1, 1, "#f4a29e");
+      r(targetCtx, x - 3, baseY - 15, 1, 1, "#f29d99");
+      r(targetCtx, x + 2, baseY - 15, 1, 1, "#f29d99");
     }
   }
 
+  // Chunky Layered Hair (2 stepped tones + 1px warm outline)
   if (hairStyle === "hijab") {
-    r(targetCtx, x - 4, baseY - 20, 8, 3, hair);
-    r(targetCtx, x - 4, baseY - 18, 1, 6, hair);
-    r(targetCtx, x + 3, baseY - 18, 1, 6, hair);
-    r(targetCtx, x - 3, baseY - 13, 6, 2, hair);
-  } else if (hairStyle === "bob") {
+    r(targetCtx, x - 4, baseY - 21, 8, 3, PAL.outline);
     r(targetCtx, x - 4, baseY - 20, 8, 3, hair);
     r(targetCtx, x - 4, baseY - 18, 1, 5, hair);
     r(targetCtx, x + 3, baseY - 18, 1, 5, hair);
+    r(targetCtx, x - 3, baseY - 14, 6, 2, hair);
+  } else if (hairStyle === "bob") {
+    r(targetCtx, x - 4, baseY - 21, 8, 3, hair);
+    r(targetCtx, x - 4, baseY - 18, 1, 5, hair);
+    r(targetCtx, x + 3, baseY - 18, 1, 5, hair);
   } else if (hairStyle === "ponytail") {
-    r(targetCtx, x - 3, baseY - 20, 6, 3, hair);
+    r(targetCtx, x - 3, baseY - 21, 6, 3, hair);
     r(targetCtx, x - 4, baseY - 18, 2, 4, hair);
   } else if (hairStyle === "pompadour") {
-    r(targetCtx, x - 3, baseY - 21, 6, 4, hair);
-    r(targetCtx, x - 2, baseY - 22, 4, 1, hair);
+    r(targetCtx, x - 3, baseY - 22, 6, 4, hair);
+    r(targetCtx, x - 2, baseY - 23, 4, 1, hair);
   } else {
-    r(targetCtx, x - 3, baseY - 20, 6, 3, hair);
+    r(targetCtx, x - 3, baseY - 21, 6, 3, hair);
   }
 
+  // Chunky Accessories (1px crisp)
   if (accessory === "glasses" || accessory === "round_glasses") {
     if (ch.dir !== "up") {
-      r(targetCtx, x - 3, baseY - 16, 2, 2, "#1e293b");
-      r(targetCtx, x + 1, baseY - 16, 2, 2, "#1e293b");
+      r(targetCtx, x - 3, baseY - 17, 2, 2, PAL.outlineSoft);
+      r(targetCtx, x + 1, baseY - 17, 2, 2, PAL.outlineSoft);
     }
   } else if (accessory === "headset" || accessory === "mic_headset") {
-    r(targetCtx, x - 4, baseY - 20, 8, 1, "#38bdf8");
-    r(targetCtx, x - 4, baseY - 17, 1, 3, "#38bdf8");
-    r(targetCtx, x + 3, baseY - 17, 1, 3, "#38bdf8");
+    r(targetCtx, x - 4, baseY - 21, 8, 1, "#38bdf8");
+    r(targetCtx, x - 4, baseY - 18, 1, 3, "#38bdf8");
+    r(targetCtx, x + 3, baseY - 18, 1, 3, "#38bdf8");
   }
 
   if (ch.emote && ch.emoteUntil > t) {
-    drawPixelEmote(targetCtx, ch.emote, x + 9, baseY - 21, t);
+    drawPixelEmote(targetCtx, ch.emote, x + 9, baseY - 22, t);
   }
 }
 
@@ -860,7 +901,7 @@ const LOUNGE_BANTER = ["Kopinya mantap", "Break bentar ah", "Sprint aman?", "San
 
 function setSocialReaction(ch, text, emote, durationSec, tNow, pose = null) {
   if (!ch) return;
-  ch.socialBubble = text;
+  if (text) ch.socialBubble = text;
   ch.socialUntil = tNow + durationSec;
   if (emote) {
     ch.emote = emote;
@@ -881,8 +922,8 @@ function clearMeeting(ch) {
 }
 
 function floorFromY(y) {
-  if (y < 118) return 3;
-  if (y < 190) return 2;
+  if (y < 120) return 3;
+  if (y < 192) return 2;
   return 1;
 }
 
@@ -1011,8 +1052,8 @@ function spawnBeam(fromId, toId, type, label = "") {
   activeBeams.push({
     fromId,
     toId,
-    x1: src ? src.px : 182,
-    y1: src ? src.py - 12 : 250,
+    x1: src ? src.px : 184,
+    y1: src ? src.py - 12 : 252,
     x2: dst.px,
     y2: dst.py - 12,
     col,
@@ -1026,12 +1067,11 @@ function spawnBeam(fromId, toId, type, label = "") {
   }
 
   const tNow = performance.now() / 1000;
-  // Trigger human-like face-to-face desk visit when not already in a meeting
   const anyBusy = [...characterMap.values()].some((c) => Boolean(c.meeting));
   if (!anyBusy && tNow >= globalNextMeetingAt && (type === "delegate" || type === "reply")) {
     globalNextMeetingAt = tNow + 6.5;
-    const meetOffset = dst.destX > 210 ? -15 : 15;
-    const meetX = Math.max(70, Math.min(330, dst.destX + meetOffset));
+    const meetOffset = dst.destX > 212 ? -15 : 15;
+    const meetX = Math.max(72, Math.min(332, dst.destX + meetOffset));
     const meetY = dst.destY;
     const meetFloor = floorFromY(meetY);
     const msgA = (label || (type === "delegate" ? "Tolong cek ini ya" : "Task sudah beres!")).slice(0, 48);
@@ -1049,17 +1089,17 @@ function spawnBeam(fromId, toId, type, label = "") {
 }
 
 controller = createOfficeController({
-  themeLabel: "Pixel 2D",
+  themeLabel: "Cozy Pastel Loft",
   syncAgents,
   spawnBeam,
   focusAgent: (id) => {
     const ch = characterMap.get(id);
-    if (ch) focusCameraAt(ch.px, ch.py - 12, 3.25);
+    if (ch) focusCameraAt(ch.px, ch.py - 12, 3);
   },
   onDrawerToggle: () => fitDefaultCamera(true),
 });
 
-// -------------------- Main Pixel Animation Loop --------------------
+// -------------------- Main 1:1 Native Buffer Animation Loop --------------------
 let lastTime = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);
@@ -1071,8 +1111,8 @@ function frame(now) {
     const k = Math.min(1, dt * 7);
     cam.cx += (cam.goal.cx - cam.cx) * k;
     cam.cy += (cam.goal.cy - cam.cy) * k;
-    cam.zoom += (cam.goal.zoom - cam.zoom) * k;
-    if (Math.hypot(cam.goal.cx - cam.cx, cam.goal.cy - cam.cy) < 0.4 && Math.abs(cam.goal.zoom - cam.zoom) < 0.02) {
+    cam.zoom = cam.goal.zoom;
+    if (Math.hypot(cam.goal.cx - cam.cx, cam.goal.cy - cam.cy) < 0.5) {
       cam.goal = null;
     }
   }
@@ -1108,11 +1148,7 @@ function frame(now) {
         if (wp.elev && Math.abs(ch.px - BLDG.elevX) < 3) {
           elevRiderY = ch.py;
         }
-        if (Math.abs(dx) > Math.abs(dy)) {
-          ch.dir = dx > 0 ? "right" : "left";
-        } else {
-          ch.dir = dy > 0 ? "down" : "up";
-        }
+        ch.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up");
       } else {
         ch.px = wp.x;
         ch.py = wp.y;
@@ -1165,7 +1201,6 @@ function frame(now) {
     }
   }
 
-  // Human-like spontaneous corridor greetings & lounge banter
   const allChars = [...characterMap.values()];
   for (let i = 0; i < allChars.length; i++) {
     for (let j = i + 1; j < allChars.length; j++) {
@@ -1215,21 +1250,32 @@ function frame(now) {
   const walkEl = document.getElementById("cnt-walking");
   if (walkEl && walkingCount > 0) walkEl.textContent = String(walkingCount);
 
-  ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-  ctx.save();
-  ctx.translate(window.innerWidth * 0.5, window.innerHeight * 0.5);
-  ctx.scale(cam.zoom, cam.zoom);
-  ctx.translate(-cam.cx, -cam.cy);
-  ctx.imageSmoothingEnabled = false;
+  // Resize offscreen 1:1 native buffer for integer NEAREST scale
+  const intZ = Math.max(1, Math.round(cam.zoom));
+  const natW = Math.ceil(window.innerWidth / intZ) + 2;
+  const natH = Math.ceil(window.innerHeight / intZ) + 2;
+  if (bufCanvas.width !== natW || bufCanvas.height !== natH) {
+    bufCanvas.width = natW;
+    bufCanvas.height = natH;
+  }
 
-  drawPixelWorld(ctx, activeStyleId, t, isNightTheme);
+  const halfW = Math.floor(natW * 0.5);
+  const halfH = Math.floor(natH * 0.5);
 
-  const sortedChars = [...characterMap.values()].sort((a, b) => a.py - b.py);
-  sortedChars.forEach((ch) => drawPixelCharacter(ctx, ch, t));
+  bufCtx.setTransform(1, 0, 0, 1, 0, 0);
+  bufCtx.imageSmoothingEnabled = false;
+  bufCtx.clearRect(0, 0, natW, natH);
+  bufCtx.translate(halfW - Math.round(cam.cx), halfH - Math.round(cam.cy));
 
+  drawPixelWorld(bufCtx, t, isNightTheme);
+
+  const sortedChars = [...allChars].sort((a, b) => a.py - b.py);
+  sortedChars.forEach((ch) => drawPixelCharacter(bufCtx, ch, t));
+
+  // Crisp stepped pixel command arcs (ZERO glow / zero blur)
   for (let i = activeBeams.length - 1; i >= 0; i--) {
     const b = activeBeams[i];
-    b.progress += dt * 0.38; // ~2.6s clear visibility
+    b.progress += dt * 0.38;
     if (b.progress >= 1) {
       activeBeams.splice(i, 1);
       continue;
@@ -1240,64 +1286,41 @@ function frame(now) {
     if (liveDst) { b.x2 = liveDst.px; b.y2 = liveDst.py - 12; }
 
     const p = b.progress;
-    const alpha = p > 0.78 ? Math.max(0, (1 - p) / 0.22) : 1;
     const mx = (b.x1 + b.x2) * 0.5 + (b.y1 === b.y2 ? 0 : (b.x1 < b.x2 ? -12 : 12));
     const my = Math.min(b.y1, b.y2) - 24;
     const bx = (1 - p) * (1 - p) * b.x1 + 2 * (1 - p) * p * mx + p * p * b.x2;
     const by = (1 - p) * (1 - p) * b.y1 + 2 * (1 - p) * p * my + p * p * b.y2;
 
-    ctx.save();
-    // Outer soft glow arc
-    ctx.globalAlpha = 0.28 * alpha;
-    ctx.strokeStyle = b.col;
-    ctx.lineWidth = 4.5;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(b.x1, b.y1);
-    ctx.quadraticCurveTo(mx, my, b.x2, b.y2);
-    ctx.stroke();
+    // Stepped solid pixel dashed arc (1px crisp segments)
+    for (let s = 0; s < 18; s++) {
+      const sp = s / 18;
+      if ((s + Math.floor(t * 10)) % 2 === 0) {
+        const sx = (1 - sp) * (1 - sp) * b.x1 + 2 * (1 - sp) * sp * mx + sp * sp * b.x2;
+        const sy = (1 - sp) * (1 - sp) * b.y1 + 2 * (1 - sp) * sp * my + sp * sp * b.y2;
+        r(bufCtx, sx, sy, 2, 2, b.col);
+      }
+    }
+    // Crisp 1px-outlined midpoint label (KIRIM / TERIMA / PROMPT)
+    const lx = Math.round((b.x1 + 2 * mx + b.x2) * 0.25);
+    const ly = Math.round((b.y1 + 2 * my + b.y2) * 0.25);
+    bufCtx.font = "bold 4.5px monospace";
+    const tw = Math.ceil(bufCtx.measureText(b.tag).width) + 6;
+    drawOutlinedBox(bufCtx, lx - Math.floor(tw * 0.5), ly - 5, tw, 8, PAL.signBg);
+    bufCtx.fillStyle = b.col;
+    bufCtx.fillText(b.tag, lx - Math.floor(tw * 0.5) + 3, ly + 1);
 
-    // Crisp animated dashed command line
-    ctx.globalAlpha = 0.95 * alpha;
-    ctx.strokeStyle = b.col;
-    ctx.lineWidth = 1.6;
-    ctx.setLineDash([4, 2.5]);
-    ctx.lineDashOffset = -t * 24;
-    ctx.beginPath();
-    ctx.moveTo(b.x1, b.y1);
-    ctx.quadraticCurveTo(mx, my, b.x2, b.y2);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Target directional arrowhead
-    const ang = Math.atan2(b.y2 - my, b.x2 - mx);
-    const ah = 4.5;
-    ctx.fillStyle = b.col;
-    ctx.beginPath();
-    ctx.moveTo(b.x2, b.y2);
-    ctx.lineTo(b.x2 - ah * Math.cos(ang - 0.55), b.y2 - ah * Math.sin(ang - 0.55));
-    ctx.lineTo(b.x2 - ah * Math.cos(ang + 0.55), b.y2 - ah * Math.sin(ang + 0.55));
-    ctx.closePath();
-    ctx.fill();
-
-    // Midpoint mini label (KIRIM / TERIMA / PROMPT)
-    const lx = (b.x1 + 2 * mx + b.x2) * 0.25;
-    const ly = (b.y1 + 2 * my + b.y2) * 0.25;
-    ctx.font = "bold 4.5px monospace";
-    const tw = ctx.measureText(b.tag).width + 6;
-    ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
-    ctx.fillRect(Math.round(lx - tw * 0.5), Math.round(ly - 5), Math.round(tw), 7);
-    ctx.fillStyle = b.col;
-    ctx.fillText(b.tag, Math.round(lx - tw * 0.5 + 3), Math.round(ly + 0.5));
-
-    // Flying packet orb
-    ctx.globalAlpha = alpha;
-    r(ctx, bx - 3, by - 3, 6, 6, b.col);
-    r(ctx, bx - 1.5, by - 1.5, 3, 3, "#ffffff");
-    ctx.restore();
+    // Chunky outlined packet orb
+    drawOutlinedBox(bufCtx, bx - 3, by - 3, 6, 6, b.col);
+    r(bufCtx, bx - 1, by - 1, 2, 2, "#fffdf8");
   }
 
-  ctx.restore();
+  // Integer NEAREST blit from 1:1 native buffer to display canvas (ZERO mixels)
+  const offsetX = Math.floor(window.innerWidth * 0.5) - halfW * intZ;
+  const offsetY = Math.floor(window.innerHeight * 0.5) - halfH * intZ;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bufCanvas, 0, 0, natW, natH, offsetX, offsetY, natW * intZ, natH * intZ);
 
   const placedPills = [];
   for (const ch of sortedChars) {
