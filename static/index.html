@@ -3,126 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Antigravity Corp — 16-Bit Pixel Art AI Office</title>
+  <title>Antigravity Corp — Pixel Agents HQ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="module" crossorigin src="/static/assets/index-CXKkS86V.js"></script>
+  <link rel="stylesheet" crossorigin href="/static/assets/index-GRBjU-hG.css">
 </head>
 <body>
-  <div id="app">
-    <canvas id="office-canvas" class="pixelated"></canvas>
-    <div id="labels-layer"></div>
-
-    <!-- Top Floating Bar -->
-    <header class="top-bar glass">
-      <div class="brand">
-        <span class="pulse-dot" id="live-indicator"></span>
-        <div>
-          <div class="brand-title">Antigravity Corp <span class="badge-3d" id="style-badge">16-Bit Cozy HQ</span></div>
-          <div class="brand-sub" id="conv-subtitle">Memuat aktivitas kantor...</div>
-        </div>
-      </div>
-
-      <div class="controls">
-        <select id="conv-select" class="select-input" title="Pilih percakapan Antigravity">
-          <option value="auto">Auto (Sesi Terbaru)</option>
-        </select>
-
-        <div class="mode-group" role="group" aria-label="Mode visualisasi">
-          <button class="mode-btn active" data-mode="live">Live</button>
-          <button class="mode-btn" data-mode="replay">Replay Sesi</button>
-          <button class="mode-btn" data-mode="demo">Demo Kantor</button>
-        </div>
-
-        <button id="theme-btn" class="icon-btn" title="Ganti suasana pencahayaan Siang/Malam">Siang</button>
-        <span class="token-zero-badge" title="Membaca transcript.jsonl lokal tanpa memanggil LLM">0 Token Visual</span>
-        <button id="toggle-drawer-btn" class="icon-btn" title="Buka/Tutup Panel Organisasi">Panel</button>
-      </div>
-    </header>
-
-    <!-- Collapsible Side Drawer -->
-    <aside id="side-drawer" class="side-drawer glass">
-      <div class="drawer-section">
-        <div class="drawer-header">
-          <span>Kamera Kantor</span>
-          <div class="cam-presets">
-            <button class="mini-btn" data-cam="iso">Gedung</button>
-            <button class="mini-btn" data-cam="lounge">Lounge</button>
-          </div>
-        </div>
-        <div class="floor-presets">
-          <span class="floor-label">Lantai:</span>
-          <button class="mini-btn" data-floor="1">Lt.1</button>
-          <button class="mini-btn" data-floor="2">Lt.2</button>
-          <button class="mini-btn" data-floor="3">Lt.3</button>
-          <button class="mini-btn" data-floor="roof">Atap</button>
-        </div>
-        <div class="floor-presets">
-          <span class="floor-label">Label:</span>
-          <button class="mini-btn active" data-labelmode="auto">Nama+Tugas</button>
-          <button class="mini-btn" data-labelmode="all">Semua</button>
-          <button class="mini-btn" data-labelmode="hover">Hover</button>
-        </div>
-      </div>
-
-      <div class="drawer-section">
-        <div class="drawer-header">
-          <span>Struktur Org &amp; Tim</span>
-          <span class="muted-count" id="agent-count">0</span>
-        </div>
-        <div id="agent-inspector" class="agent-inspector hidden"></div>
-        <div id="agent-list" class="agent-list"></div>
-      </div>
-
-      <div class="drawer-section grow">
-        <div class="drawer-header">
-          <span>Alur Tugas &amp; Interaksi</span>
-          <span class="muted-count" id="interaction-count">0</span>
-        </div>
-        <div id="playback-controls" class="playback-controls hidden">
-          <button id="pb-toggle-btn" class="mini-btn">Pause</button>
-          <button id="pb-speed-btn" class="mini-btn">1x</button>
-          <button id="pb-next-btn" class="mini-btn">Next</button>
-          <span id="pb-step-label" class="muted-count">0/0</span>
-        </div>
-        <div id="interaction-feed" class="interaction-feed"></div>
-      </div>
-    </aside>
-
-    <!-- Bottom Live Activity Counter Bar -->
-    <footer class="bottom-bar glass">
-      <div class="status-pills" id="status-pills">
-        <span class="pill"><i class="dot c-working"></i>Kerja <b id="cnt-working">0</b></span>
-        <span class="pill"><i class="dot c-chatting"></i>Diskusi <b id="cnt-chatting">0</b></span>
-        <span class="pill"><i class="dot c-coffee"></i>Ngopi <b id="cnt-coffee">0</b></span>
-        <span class="pill"><i class="dot c-rest"></i>Santai <b id="cnt-rest">0</b></span>
-        <span class="pill"><i class="dot c-gaming"></i>Main PS5 <b id="cnt-gaming">0</b></span>
-        <span class="pill"><i class="dot c-walking"></i>Jalan <b id="cnt-walking">0</b></span>
-      </div>
-      <div class="telemetry-meta">
-        <span id="active-model">Model: -</span>
-        <span id="session-tokens">Token Sesi: 0</span>
-      </div>
-    </footer>
-  </div>
-
-  <script type="module" src="/static/pixel2d.js"></script>
-  <script>
-    const topBarEl = document.querySelector(".top-bar");
-    const sideDrawerEl = document.getElementById("side-drawer");
-    if (topBarEl && sideDrawerEl && typeof ResizeObserver !== "undefined") {
-      const syncDrawerTop = () => {
-        if (window.innerWidth > 820) {
-          sideDrawerEl.style.top = `${Math.ceil(topBarEl.getBoundingClientRect().bottom + 10)}px`;
-        } else {
-          sideDrawerEl.style.top = "";
-        }
-      };
-      new ResizeObserver(syncDrawerTop).observe(topBarEl);
-      window.addEventListener("resize", syncDrawerTop);
-      syncDrawerTop();
-    }
-  </script>
+  <div id="root"></div>
 </body>
 </html>
