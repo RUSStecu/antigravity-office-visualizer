@@ -1,124 +1,139 @@
 /**
- * Antigravity Corp — 2D Pixel Art Multi-Story AI Office Engine
- * Supports 3 switchable Pixel Art Styles + Live 3-Option Mockup Showcase:
- *   1. retro16 — 16-Bit Studio Klasik (SNES / Kairosoft crisp outlines & oak wood)
- *   2. cozy    — Cozy Pastel Loft (warm walnut, terracotta, string fairy lights)
- *   3. cyber   — Cyber Neon Corp (dark obsidian steel, cyan/magenta neon trims)
+ * Antigravity Corp — Stardew-Style 3/4 Top-Down 2D Pixel Art AI Office
+ * Cozy Pelican-Town inspired single-floor studio with rich pixel textures,
+ * warm outlines, fireplace, mullioned windows with curtains, tasseled rugs,
+ * Y-sorted depth, 2D aisle pathfinding, and 3 switchable pixel art styles.
  */
 import { STATE_LABELS, STATE_COLORS, createOfficeController } from "./shared-ui.js";
 
-// -------------------- 3 Distinct Pixel Art Style Presets --------------------
+// -------------------- 3 Cozy Pixel Art Style Presets --------------------
 const PIXEL_STYLES = {
   retro16: {
     id: "retro16",
-    label: "16-Bit Klasik",
-    skyTopDay: "#60a5fa",
-    skyBotDay: "#bae6fd",
-    skyTopNight: "#090f24",
-    skylineDay: "#7c90a8",
-    skylineNight: "#1e293b",
-    skylineWinDay: "#bae6fd",
-    skylineWinNight: "#fde047",
-    grassDay: "#5a8f44",
-    grassSpeckDay: "#4a7a36",
-    grassNight: "#1f3a22",
-    grassSpeckNight: "#162a18",
-    sidewalkDay: "#e2e8f0",
-    sidewalkEdgeDay: "#cbd5e1",
-    sidewalkNight: "#475569",
-    sidewalkEdgeNight: "#334155",
-    road: "#334155",
-    treeTrunk: "#78350f",
-    treeDark: "#15803d",
-    treeMid: "#16a34a",
-    treeLight: "#22c55e",
-    wallBackDay: "#f1ede4",
-    wallBackNight: "#cbd5e1",
-    wallL1Day: "#e2e8f0",
-    wallL1Night: "#cbd5e1",
-    woodFloor: "#c99e70",
-    woodGrain: "rgba(105, 68, 30, 0.22)",
-    tileA: "#e2e8f0",
-    tileB: "#cbd5e1",
-    columnLeft: "#e2e8f0",
-    columnRight: "#cbd5e1",
-    sideWallDay: "#94a3b8",
-    sideWallNight: "#1e293b",
-    roofTopDay: "#64748b",
-    roofTopNight: "#334155",
-    slabMain: "#475569",
-    slabTop: "#94a3b8",
-    slabBot: "#1e293b",
-    signBg: "#1e1b4b",
-    signTextDay: "#e0e7ff",
-    signTextNight: "#38bdf8",
-    winDay: "#93c5fd",
-    winNight: "#0f172a",
-    deskTop: "#f8fafc",
-    deskShadow: "#94a3b8",
-    deskOutline: "#0f172a",
-    sofaMain: "#1d4ed8",
-    sofaBack: "#1e40af",
-    tableColor: "#15803d",
-    elevCab: "#38bdf8",
-    elevInner: "#bae6fd",
+    label: "Stardew Klasik",
+    outline: "#3b2112",
+    grassDay: "#6ca64b",
+    grassMidDay: "#7ab556",
+    grassSpeckDay: "#568b38",
+    grassNight: "#1f3a2a",
+    grassMidNight: "#274734",
+    grassSpeckNight: "#162b1f",
+    pathDay: "#d9b382",
+    pathEdgeDay: "#b08452",
+    pathStoneDay: "#c49a68",
+    pathNight: "#5c4a38",
+    pathEdgeNight: "#3d3024",
+    pathStoneNight: "#4d3e2f",
+    treeTrunk: "#7a4424",
+    treeTrunkHi: "#9c5c34",
+    treeDark: "#2d6a32",
+    treeMid: "#479441",
+    treeLight: "#76c456",
+    roofDay: "#b55239",
+    roofHiDay: "#cf694e",
+    roofTrimDay: "#5c321c",
+    roofNight: "#542419",
+    roofHiNight: "#6b3123",
+    roofTrimNight: "#2b160c",
+    wallTopDay: "#f7e8c8",
+    wallShadeDay: "#ebd7b0",
+    wallWainscotDay: "#9e6236",
+    wallWainscotHiDay: "#b87646",
+    wallTopNight: "#473c4f",
+    wallShadeNight: "#382f40",
+    wallWainscotNight: "#4d3222",
+    wallWainscotHiNight: "#61412d",
+    woodA: "#d69b63",
+    woodB: "#cc8e55",
+    woodHi: "#e0aa74",
+    woodLine: "#9c6334",
+    woodNightA: "#5e412c",
+    woodNightB: "#543926",
+    woodNightHi: "#6b4b33",
+    woodNightLine: "#3b2517",
+    tileA: "#f5ebd6",
+    tileB: "#e3d1b4",
+    tileNightA: "#3d3538",
+    tileNightB: "#2e272a",
+    trimOuter: "#3b2112",
+    trimInner: "#874f28",
+    winDay: "#9cd3f7",
+    winNight: "#fde047",
+    curtainMain: "#c94c4c",
+    curtainDark: "#943232",
+    deskTop: "#e3af78",
+    deskHi: "#f0c392",
+    deskFront: "#a86c3d",
+    sofaMain: "#c95b42",
+    sofaHi: "#de755d",
+    sofaDark: "#963c28",
+    counterTop: "#f7eedc",
+    counterFront: "#a66d42",
     neonTrim: null,
     fairyLights: false,
-    extraPlants: false,
+    extraPlants: true,
   },
   cozy: {
     id: "cozy",
-    label: "Cozy Loft",
-    skyTopDay: "#fda4af",
-    skyBotDay: "#fde68a",
-    skyTopNight: "#1e1b4b",
-    skylineDay: "#9f87af",
-    skylineNight: "#2e1f47",
-    skylineWinDay: "#fef3c7",
-    skylineWinNight: "#fbbf24",
-    grassDay: "#6b9080",
-    grassSpeckDay: "#52796f",
-    grassNight: "#1b3b36",
-    grassSpeckNight: "#122925",
-    sidewalkDay: "#f5ebe0",
-    sidewalkEdgeDay: "#d5bdaf",
-    sidewalkNight: "#5c4d42",
-    sidewalkEdgeNight: "#3f342c",
-    road: "#4a4e69",
-    treeTrunk: "#6c462f",
-    treeDark: "#386641",
-    treeMid: "#6a994e",
-    treeLight: "#a7c957",
-    wallBackDay: "#faedcd",
-    wallBackNight: "#d4a373",
-    wallL1Day: "#edede9",
-    wallL1Night: "#d6ccc2",
-    woodFloor: "#a47148",
-    woodGrain: "rgba(63, 38, 18, 0.24)",
-    tileA: "#f5ebe0",
-    tileB: "#e3d5ca",
-    columnLeft: "#e3d5ca",
-    columnRight: "#d5bdaf",
-    sideWallDay: "#b08968",
-    sideWallNight: "#432818",
-    roofTopDay: "#9c6644",
-    roofTopNight: "#582f0e",
-    slabMain: "#7f5539",
-    slabTop: "#b08968",
-    slabBot: "#432818",
-    signBg: "#3f2e21",
-    signTextDay: "#fef3c7",
-    signTextNight: "#fde68a",
+    label: "Cozy Autumn",
+    outline: "#381f14",
+    grassDay: "#b59645",
+    grassMidDay: "#c7a854",
+    grassSpeckDay: "#947832",
+    grassNight: "#2b2a24",
+    grassMidNight: "#38352c",
+    grassSpeckNight: "#1e1d18",
+    pathDay: "#e3c598",
+    pathEdgeDay: "#b89161",
+    pathStoneDay: "#cfa776",
+    pathNight: "#544538",
+    pathEdgeNight: "#382d24",
+    pathStoneNight: "#473a2f",
+    treeTrunk: "#6e3d24",
+    treeTrunkHi: "#8c5132",
+    treeDark: "#9e4722",
+    treeMid: "#cf6a2b",
+    treeLight: "#f09d43",
+    roofDay: "#9e4332",
+    roofHiDay: "#ba5643",
+    roofTrimDay: "#4d2718",
+    roofNight: "#471e17",
+    roofHiNight: "#5c2920",
+    roofTrimNight: "#24110a",
+    wallTopDay: "#faecd2",
+    wallShadeDay: "#edd9b7",
+    wallWainscotDay: "#8c5230",
+    wallWainscotHiDay: "#a6653f",
+    wallTopNight: "#423347",
+    wallShadeNight: "#332638",
+    wallWainscotNight: "#472c1e",
+    wallWainscotHiNight: "#593827",
+    woodA: "#c78954",
+    woodB: "#bd7e48",
+    woodHi: "#d49863",
+    woodLine: "#875126",
+    woodNightA: "#573b27",
+    woodNightB: "#4d3321",
+    woodNightHi: "#63442e",
+    woodNightLine: "#332013",
+    tileA: "#f7ebd7",
+    tileB: "#e6cfb1",
+    tileNightA: "#3d3336",
+    tileNightB: "#2e2528",
+    trimOuter: "#381f14",
+    trimInner: "#7d4627",
     winDay: "#fde68a",
-    winNight: "#1e1b4b",
-    deskTop: "#fefae0",
-    deskShadow: "#d4a373",
-    deskOutline: "#6c462f",
-    sofaMain: "#e07a5f",
-    sofaBack: "#c85a3f",
-    tableColor: "#588157",
-    elevCab: "#f4a261",
-    elevInner: "#fef3c7",
+    winNight: "#fbbf24",
+    curtainMain: "#638c5e",
+    curtainDark: "#456641",
+    deskTop: "#dba26b",
+    deskHi: "#ebb784",
+    deskFront: "#995f34",
+    sofaMain: "#d97745",
+    sofaHi: "#eb9163",
+    sofaDark: "#a35027",
+    counterTop: "#faf0dc",
+    counterFront: "#9c5e35",
     neonTrim: null,
     fairyLights: true,
     extraPlants: true,
@@ -126,56 +141,64 @@ const PIXEL_STYLES = {
   cyber: {
     id: "cyber",
     label: "Cyber Neon",
-    skyTopDay: "#1e293b",
-    skyBotDay: "#312e81",
-    skyTopNight: "#050714",
-    skylineDay: "#1e293b",
-    skylineNight: "#0b1120",
-    skylineWinDay: "#38bdf8",
-    skylineWinNight: "#22d3ee",
+    outline: "#0b1120",
     grassDay: "#1e293b",
+    grassMidDay: "#263449",
     grassSpeckDay: "#0f172a",
-    grassNight: "#090d1a",
-    grassSpeckNight: "#1e1b4b",
-    sidewalkDay: "#334155",
-    sidewalkEdgeDay: "#1e293b",
-    sidewalkNight: "#1e293b",
-    sidewalkEdgeNight: "#0f172a",
-    road: "#090d16",
+    grassNight: "#090f1d",
+    grassMidNight: "#111a2e",
+    grassSpeckNight: "#050914",
+    pathDay: "#334155",
+    pathEdgeDay: "#1e293b",
+    pathStoneDay: "#475569",
+    pathNight: "#1e293b",
+    pathEdgeNight: "#0f172a",
+    pathStoneNight: "#334155",
     treeTrunk: "#334155",
+    treeTrunkHi: "#475569",
     treeDark: "#065f46",
     treeMid: "#0d9488",
     treeLight: "#2dd4bf",
-    wallBackDay: "#1e293b",
-    wallBackNight: "#0f172a",
-    wallL1Day: "#1e293b",
-    wallL1Night: "#0f172a",
-    woodFloor: "#162032",
-    woodGrain: "rgba(34, 211, 238, 0.14)",
-    tileA: "#1e293b",
-    tileB: "#0f172a",
-    columnLeft: "#334155",
-    columnRight: "#1e293b",
-    sideWallDay: "#1e293b",
-    sideWallNight: "#0b1021",
-    roofTopDay: "#0f172a",
-    roofTopNight: "#090d1a",
-    slabMain: "#0f172a",
-    slabTop: "#334155",
-    slabBot: "#020617",
-    signBg: "#090d1e",
-    signTextDay: "#22d3ee",
-    signTextNight: "#f472b6",
-    winDay: "#0ea5e9",
-    winNight: "#082f49",
+    roofDay: "#1e293b",
+    roofHiDay: "#334155",
+    roofTrimDay: "#0f172a",
+    roofNight: "#0f172a",
+    roofHiNight: "#1e293b",
+    roofTrimNight: "#020617",
+    wallTopDay: "#162032",
+    wallShadeDay: "#111929",
+    wallWainscotDay: "#0f172a",
+    wallWainscotHiDay: "#1e293b",
+    wallTopNight: "#0f172a",
+    wallShadeNight: "#090f1d",
+    wallWainscotNight: "#070c17",
+    wallWainscotHiNight: "#131c2e",
+    woodA: "#1e293b",
+    woodB: "#192333",
+    woodHi: "#28354a",
+    woodLine: "#0f172a",
+    woodNightA: "#131c2e",
+    woodNightB: "#0f1726",
+    woodNightHi: "#1b273d",
+    woodNightLine: "#090f1a",
+    tileA: "#0f172a",
+    tileB: "#162032",
+    tileNightA: "#090f1d",
+    tileNightB: "#0f172a",
+    trimOuter: "#020617",
+    trimInner: "#22d3ee",
+    winDay: "#38bdf8",
+    winNight: "#a855f7",
+    curtainMain: "#6366f1",
+    curtainDark: "#4338ca",
     deskTop: "#334155",
-    deskShadow: "#0f172a",
-    deskOutline: "#22d3ee",
+    deskHi: "#475569",
+    deskFront: "#1e293b",
     sofaMain: "#7c3aed",
-    sofaBack: "#5b21b6",
-    tableColor: "#0f766e",
-    elevCab: "#ec4899",
-    elevInner: "#a5f3fc",
+    sofaHi: "#8b5cf6",
+    sofaDark: "#5b21b6",
+    counterTop: "#1e293b",
+    counterFront: "#0f172a",
     neonTrim: "#22d3ee",
     fairyLights: false,
     extraPlants: false,
@@ -184,64 +207,69 @@ const PIXEL_STYLES = {
 
 const params = new URLSearchParams(window.location.search);
 let activeStyleId = PIXEL_STYLES[params.get("style")] ? params.get("style") : "retro16";
+let isNightTheme = false;
 
-// -------------------- Single 3-Story Building Layout --------------------
-const BLDG = {
-  left: 56,
-  right: 364,
-  depthW: 12,
-  elevX: 347,
-  elevLeft: 337,
-  elevW: 20,
-  floors: {
-    3: { ceilingY: 50,  floorY: 112, hallY: 105, label: "LT.3" },
-    2: { ceilingY: 122, floorY: 184, hallY: 177, label: "LT.2" },
-    1: { ceilingY: 194, floorY: 256, hallY: 249, label: "LT.1" },
-  },
+// -------------------- Stardew 1-Floor World Geometry --------------------
+const WORLD_W = 480;
+const WORLD_H = 300;
+
+const OFFICE_BOUNDS = {
+  x: 48,
+  y: 28,
+  w: 384,
+  h: 238,
+  wallTopH: 32,
+  floorY: 60,
+  doorX: 240,
 };
 
-const ROOMS = {
-  "Divisi Engineering": { x: 62,  y: 52,  w: 90,  h: 60, floor: 3, color: "#2563eb" },
-  "Ruang CEO":          { x: 154, y: 52,  w: 92,  h: 60, floor: 3, color: "#6366f1" },
-  "Studio Desain":      { x: 248, y: 52,  w: 88,  h: 60, floor: 3, color: "#ec4899" },
-  "Lab Riset":          { x: 62,  y: 124, w: 90,  h: 60, floor: 2, color: "#0891b2" },
-  "Studio Konten":      { x: 154, y: 124, w: 92,  h: 60, floor: 2, color: "#d97706" },
-  "Divisi Operasional": { x: 248, y: 124, w: 88,  h: 60, floor: 2, color: "#059669" },
-  "Pantry & Lounge":    { x: 62,  y: 196, w: 274, h: 60, floor: 1, color: "#64748b" },
+const AISLES = {
+  mainY: 148,
 };
+
+const ZONES = [
+  { name: "Divisi Engineering", x: 56,  y: 64,  w: 88,  h: 72, col: "#3b82f6", rugFill: "rgba(59,130,246,0.22)", labelX: 100, labelY: 71 },
+  { name: "Ruang CEO",          x: 158, y: 64,  w: 164, h: 72, col: "#b94e48", rugFill: "rgba(185,78,72,0.24)",  labelX: 240, labelY: 71 },
+  { name: "Studio Desain",      x: 336, y: 64,  w: 88,  h: 72, col: "#d95f8c", rugFill: "rgba(217,95,140,0.22)", labelX: 380, labelY: 71 },
+  { name: "Lab Riset",          x: 56,  y: 158, w: 88,  h: 46, col: "#14969e", rugFill: "rgba(20,150,158,0.22)", labelX: 100, labelY: 165 },
+  { name: "Studio Konten",      x: 336, y: 158, w: 88,  h: 46, col: "#d9822b", rugFill: "rgba(217,130,43,0.22)", labelX: 380, labelY: 165 },
+  { name: "Pantry & Lounge",    x: 56,  y: 208, w: 268, h: 52, col: "#c26d47", rugFill: "rgba(194,109,71,0.20)", labelX: 196, labelY: 215 },
+  { name: "Divisi Operasional", x: 336, y: 208, w: 88,  h: 52, col: "#3e8e5c", rugFill: "rgba(62,142,92,0.22)",  labelX: 380, labelY: 215 },
+];
 
 const DESK_SPOTS = {
-  "tim-ngoding": { x: 104, y: 92,  dir: "up", floor: 3, room: "Divisi Engineering" },
-  "koordinator": { x: 200, y: 92,  dir: "up", floor: 3, room: "Ruang CEO" },
-  "tim-desain":  { x: 292, y: 92,  dir: "up", floor: 3, room: "Studio Desain" },
-  "tim-riset":   { x: 92,  y: 164, dir: "up", floor: 2, room: "Lab Riset" },
-  "tim-konten":  { x: 200, y: 164, dir: "up", floor: 2, room: "Studio Konten" },
-  "tim-kantor":  { x: 292, y: 164, dir: "up", floor: 2, room: "Divisi Operasional" },
+  "tim-ngoding": { x: 96,  y: 108, dir: "up", room: "Divisi Engineering" },
+  "koordinator": { x: 240, y: 108, dir: "up", room: "Ruang CEO" },
+  "tim-desain":  { x: 380, y: 108, dir: "up", room: "Studio Desain" },
+  "tim-riset":   { x: 96,  y: 194, dir: "up", room: "Lab Riset" },
+  "tim-konten":  { x: 380, y: 194, dir: "up", room: "Studio Konten" },
+  "tim-kantor":  { x: 380, y: 246, dir: "up", room: "Divisi Operasional" },
 };
 
 const SUBAGENT_DESK_SLOTS = [
-  { x: 132, y: 166, dir: "up", floor: 2 },
-  { x: 132, y: 94,  dir: "up", floor: 3 },
-  { x: 116, y: 174, dir: "up", floor: 2 },
-  { x: 272, y: 94,  dir: "up", floor: 3 },
+  { x: 126, y: 194, dir: "up" },
+  { x: 126, y: 112, dir: "up" },
+  { x: 192, y: 116, dir: "up" },
+  { x: 288, y: 116, dir: "up" },
+  { x: 350, y: 194, dir: "up" },
 ];
 
 const LOUNGE_SPOTS = {
   coffee: [
-    { x: 86,  y: 238, dir: "up",   floor: 1 },
-    { x: 108, y: 240, dir: "up",   floor: 1 },
-    { x: 126, y: 244, dir: "left", floor: 1 },
+    { x: 82,  y: 242, dir: "up" },
+    { x: 102, y: 244, dir: "up" },
+    { x: 120, y: 244, dir: "left" },
   ],
   rest: [
-    { x: 188, y: 230, dir: "down",  floor: 1 },
-    { x: 208, y: 230, dir: "down",  floor: 1 },
-    { x: 164, y: 240, dir: "right", floor: 1 },
-    { x: 232, y: 240, dir: "left",  floor: 1 },
-    { x: 198, y: 249, dir: "up",    floor: 1 },
+    { x: 184, y: 234, dir: "down" },
+    { x: 204, y: 234, dir: "down" },
+    { x: 162, y: 244, dir: "right" },
+    { x: 222, y: 244, dir: "left" },
+    { x: 192, y: 254, dir: "up" },
   ],
   gaming: [
-    { x: 282, y: 245, dir: "up", floor: 1 },
-    { x: 306, y: 245, dir: "up", floor: 1 },
+    { x: 274, y: 248, dir: "up" },
+    { x: 298, y: 248, dir: "up" },
   ],
 };
 
@@ -254,9 +282,9 @@ const mockupModalEl = document.getElementById("mockup-modal");
 const styleBadgeEl = document.getElementById("style-badge");
 
 const cam = {
-  cx: 216,
-  cy: 152,
-  zoom: 2.3,
+  cx: WORLD_W * 0.5,
+  cy: WORLD_H * 0.5,
+  zoom: 2.2,
   dragging: false,
   downX: 0,
   downY: 0,
@@ -273,9 +301,9 @@ function drawerOffsetForZoom(z) {
 function getDefaultCamera() {
   const drawerOpen = window.innerWidth > 820 && !document.getElementById("side-drawer")?.classList.contains("collapsed");
   const usableW = drawerOpen ? window.innerWidth - 330 : window.innerWidth;
-  const usableH = window.innerHeight - 136;
-  const zoom = Math.max(1.25, Math.min(usableW / 415, usableH / 320));
-  return { cx: 216 + drawerOffsetForZoom(zoom), cy: 152, zoom };
+  const usableH = window.innerHeight - 130;
+  const zoom = Math.max(1.25, Math.min(usableW / 440, usableH / 290));
+  return { cx: WORLD_W * 0.5 + drawerOffsetForZoom(zoom), cy: WORLD_H * 0.5 + 4, zoom };
 }
 
 function fitDefaultCamera(animate = false) {
@@ -291,7 +319,7 @@ function fitDefaultCamera(animate = false) {
 }
 fitDefaultCamera(false);
 
-function focusCameraAt(wx, wy, zoom = 3.25) {
+function focusCameraAt(wx, wy, zoom = 3.1) {
   cam.goal = { cx: wx + drawerOffsetForZoom(zoom), cy: wy, zoom };
 }
 
@@ -336,8 +364,8 @@ window.addEventListener("pointerup", (e) => {
     let hitId = null;
     let bestDist = Infinity;
     for (const ch of characterMap.values()) {
-      if (w.x >= ch.px - 9 && w.x <= ch.px + 9 && w.y >= ch.py - 23 && w.y <= ch.py + 4) {
-        const d = Math.hypot(w.x - ch.px, w.y - (ch.py - 10));
+      if (w.x >= ch.px - 9 && w.x <= ch.px + 9 && w.y >= ch.py - 22 && w.y <= ch.py + 5) {
+        const d = Math.hypot(w.x - ch.px, w.y - (ch.py - 9));
         if (d < bestDist) {
           bestDist = d;
           hitId = ch.data.id;
@@ -371,18 +399,18 @@ canvas.addEventListener("wheel", (e) => {
 document.querySelectorAll("[data-cam]").forEach((btn) => {
   btn.addEventListener("click", () => {
     const p = btn.dataset.cam;
-    if (p === "iso" || p === "top") fitDefaultCamera(true);
-    if (p === "lounge") focusCameraAt(200, 226, 3.3);
+    if (p === "all" || p === "iso" || p === "top") fitDefaultCamera(true);
+    if (p === "lounge") focusCameraAt(190, 232, 3.15);
   });
 });
 
-document.querySelectorAll("[data-floor]").forEach((btn) => {
+document.querySelectorAll("[data-zone]").forEach((btn) => {
   btn.addEventListener("click", () => {
-    const f = btn.dataset.floor;
-    if (f === "1") focusCameraAt(210, 226, 3.2);
-    if (f === "2") focusCameraAt(210, 154, 3.2);
-    if (f === "3") focusCameraAt(210, 82, 3.2);
-    if (f === "roof") focusCameraAt(210, 32, 3.3);
+    const z = btn.dataset.zone;
+    if (z === "ceo") focusCameraAt(240, 98, 3.1);
+    if (z === "eng") focusCameraAt(100, 128, 2.95);
+    if (z === "design") focusCameraAt(380, 128, 2.95);
+    if (z === "ops") focusCameraAt(380, 232, 3.15);
   });
 });
 
@@ -390,23 +418,24 @@ document.querySelectorAll("[data-floor]").forEach((btn) => {
 function setStyle(styleId) {
   if (!PIXEL_STYLES[styleId]) return;
   activeStyleId = styleId;
-  styleBadgeEl.textContent = PIXEL_STYLES[styleId].label;
-  document.querySelectorAll("[data-style]").forEach((el) => {
-    el.classList.toggle("active", el.dataset.style === styleId);
+  const st = PIXEL_STYLES[styleId];
+  styleBadgeEl.textContent = st.label;
+  document.querySelectorAll(".style-switch-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.style === styleId);
   });
-  document.querySelectorAll("[data-pick-style]").forEach((btn) => {
-    btn.textContent = btn.dataset.pickStyle === styleId ? "Sedang Dipakai" : "Pakai Style Ini";
+  document.querySelectorAll(".mockup-card").forEach((card) => {
+    card.classList.toggle("selected", card.dataset.style === styleId);
   });
-  const nextUrl = new URL(window.location.href);
-  nextUrl.searchParams.set("style", styleId);
-  window.history.replaceState({}, "", nextUrl);
+  appEl.classList.toggle("cyber-ui", styleId === "cyber");
+  const url = new URL(window.location.href);
+  url.searchParams.set("style", styleId);
+  window.history.replaceState({}, "", url);
 }
 
 document.querySelectorAll(".style-switch-btn").forEach((btn) => {
   btn.addEventListener("click", () => setStyle(btn.dataset.style));
 });
-
-document.querySelectorAll("[data-pick-style]").forEach((btn) => {
+document.querySelectorAll(".mockup-select-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     setStyle(btn.dataset.pickStyle);
     closeMockupModal();
@@ -431,521 +460,566 @@ window.addEventListener("keydown", (e) => {
 setStyle(activeStyleId);
 if (params.get("view") === "mockups") openMockupModal();
 
-let isNightTheme = false;
-document.getElementById("theme-btn").addEventListener("click", (e) => {
+const themeBtn = document.getElementById("theme-btn");
+themeBtn.addEventListener("click", () => {
   isNightTheme = !isNightTheme;
-  appEl.classList.toggle("night", isNightTheme);
-  e.target.textContent = isNightTheme ? "Malam" : "Siang";
+  appEl.classList.toggle("night-theme", isNightTheme);
+  themeBtn.textContent = isNightTheme ? "Malam" : "Siang";
 });
 
-// -------------------- Parameterized Pixel Drawing Engine --------------------
+// -------------------- Stardew Pixel Drawing Primitives --------------------
 function r(targetCtx, x, y, w, h, col) {
   targetCtx.fillStyle = col;
   targetCtx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
 }
 
-function pPoly(targetCtx, pts, col) {
-  targetCtx.fillStyle = col;
-  targetCtx.beginPath();
-  pts.forEach(([x, y], i) => (i === 0 ? targetCtx.moveTo(x, y) : targetCtx.lineTo(x, y)));
-  targetCtx.closePath();
-  targetCtx.fill();
+function drawGlow(targetCtx, x, y, rad, col) {
+  const g = targetCtx.createRadialGradient(x, y, 2, x, y, rad);
+  g.addColorStop(0, col);
+  g.addColorStop(1, "rgba(255,200,100,0)");
+  targetCtx.fillStyle = g;
+  targetCtx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
 }
 
-const cars = [
-  { x: -40, y: 274, speed: 32, col: "#ef4444", dir: 1 },
-  { x: 460, y: 284, speed: 26, col: "#38bdf8", dir: -1 },
-];
-const clouds = [
-  { x: 20, y: -6, w: 34, speed: 4 },
-  { x: 160, y: 2, w: 42, speed: 3 },
-  { x: 350, y: -4, w: 28, speed: 5 },
-];
+function drawStardewTree(targetCtx, st, tx, ty, phase, t) {
+  const sway = Math.round(Math.sin(t * 1.3 + phase) * 0.6);
+  // Soft rounded shadow
+  r(targetCtx, tx - 10, ty + 1, 20, 4, "rgba(35, 20, 10, 0.22)");
+  // Root flare & textured trunk
+  r(targetCtx, tx - 4, ty - 1, 8, 3, st.outline);
+  r(targetCtx, tx - 3, ty - 9, 6, 10, st.outline);
+  r(targetCtx, tx - 2, ty - 8, 4, 9, st.treeTrunk);
+  r(targetCtx, tx - 1, ty - 7, 1, 7, st.treeTrunkHi);
 
-const elevatorCab = { y: BLDG.floors[2].hallY };
-const elevDoorOpen = { 1: 0, 2: 0, 3: 0 };
+  // Lush Stardew rounded multi-cluster canopy
+  r(targetCtx, tx - 11 + sway, ty - 22, 22, 14, st.outline);
+  r(targetCtx, tx - 9 + sway, ty - 26, 18, 17, st.outline);
+  r(targetCtx, tx - 10 + sway, ty - 21, 20, 12, st.treeDark);
+  r(targetCtx, tx - 8 + sway, ty - 25, 16, 14, st.treeMid);
+  r(targetCtx, tx - 6 + sway, ty - 24, 10, 7, st.treeLight);
+  r(targetCtx, tx + 2 + sway, ty - 20, 5, 4, st.treeLight);
+  // Leaf dither specks
+  r(targetCtx, tx - 4 + sway, ty - 16, 2, 2, st.treeDark);
+  r(targetCtx, tx + 4 + sway, ty - 23, 2, 2, st.treeLight);
+}
 
-function drawPixelTree(targetCtx, st, tx, ty, phase, t) {
-  const sway = Math.round(Math.sin(t * 2 + phase) * 0.8);
-  r(targetCtx, tx - 6, ty + 6, 14, 4, "rgba(0,0,0,0.22)");
-  r(targetCtx, tx - 2, ty - 2, 4, 10, st.treeTrunk);
-  r(targetCtx, tx - 8 + sway, ty - 14, 16, 12, st.treeDark);
-  r(targetCtx, tx - 6 + sway, ty - 17, 12, 5, st.treeMid);
-  r(targetCtx, tx - 5 + sway, ty - 13, 6, 5, st.treeLight);
+function drawFlowerPatch(targetCtx, fx, fy, petalCol) {
+  r(targetCtx, fx - 1, fy, 4, 2, "#3f7d2c");
+  r(targetCtx, fx, fy - 2, 2, 2, petalCol);
+  r(targetCtx, fx + 3, fy - 1, 2, 2, "#fef08a");
+  r(targetCtx, fx + 1, fy + 1, 2, 2, "#ffffff");
 }
 
 function drawIndoorPotPlant(targetCtx, st, px, py) {
-  r(targetCtx, px - 3, py - 4, 6, 4, st.id === "cozy" ? "#e07a5f" : "#cbd5e1");
-  r(targetCtx, px - 4, py - 9, 8, 5, st.treeDark);
-  r(targetCtx, px - 3, py - 11, 6, 3, st.treeLight);
+  r(targetCtx, px - 4, py - 1, 8, 3, "rgba(35, 20, 10, 0.18)");
+  r(targetCtx, px - 4, py - 6, 8, 6, st.outline);
+  r(targetCtx, px - 3, py - 5, 6, 4, "#b85d38");
+  r(targetCtx, px - 4, py - 7, 8, 2, "#d4754e");
+  // Bushy fern/monstera leaves
+  r(targetCtx, px - 5, py - 12, 10, 6, st.treeDark);
+  r(targetCtx, px - 4, py - 14, 8, 6, st.treeMid);
+  r(targetCtx, px - 2, py - 13, 3, 3, st.treeLight);
+  r(targetCtx, px + 2, py - 11, 2, 2, st.treeLight);
 }
 
-function drawPixelDesk(targetCtx, st, night, dx, dy, accentCol, t, phase = 0) {
-  if (night || st.id === "cyber") {
-    const glow = st.id === "cyber" ? "rgba(34, 211, 238, 0.14)" : "rgba(253, 224, 71, 0.14)";
-    r(targetCtx, dx - 18, dy - 16, 36, 22, glow);
-  }
-  r(targetCtx, dx - 6, dy + 2, 12, 7, "#1e293b");
-  r(targetCtx, dx - 5, dy + 6, 10, 3, accentCol);
-  r(targetCtx, dx - 16, dy - 8, 32, 10, st.deskShadow);
-  r(targetCtx, dx - 15, dy - 9, 30, 9, st.deskTop);
-  if (st.id === "retro16") {
-    // Crisp 1px 16-bit dark outline on top edge
-    r(targetCtx, dx - 15, dy - 9, 30, 1, st.deskOutline);
-  }
-  r(targetCtx, dx - 12, dy - 14, 10, 6, "#0f172a");
-  r(targetCtx, dx - 11, dy - 13, 8, 4, st.id === "cyber" ? "#22d3ee" : accentCol);
-  r(targetCtx, dx + 2,  dy - 14, 10, 6, "#0f172a");
-  r(targetCtx, dx + 3,  dy - 13, 8, 4, st.id === "cyber" ? "#f472b6" : "#38bdf8");
-  if (Math.floor(t * 3 + phase) % 2 === 0) {
-    r(targetCtx, dx - 9, dy - 11, 4, 1, "#ffffff");
-    r(targetCtx, dx + 5, dy - 11, 3, 1, "#ffffff");
-  }
-  r(targetCtx, dx - 15, dy - 12, 3, 4, "#334155");
-  r(targetCtx, dx - 16, dy - 14, 4, 2, (night || st.id === "cyber") ? "#fef08a" : "#e2e8f0");
-  r(targetCtx, dx - 5, dy - 4, 10, 2, "#334155");
-  r(targetCtx, dx + 9, dy - 5, 3, 3, accentCol);
+function drawCozyDesk(targetCtx, st, night, dx, dy, w, accentCol, t, phase = 0) {
+  // Warm drop shadow
+  r(targetCtx, dx + 1, dy + 3, w, 13, "rgba(35, 20, 10, 0.2)");
+  // Desk legs
+  r(targetCtx, dx + 2, dy + 11, 3, 4, st.outline);
+  r(targetCtx, dx + w - 5, dy + 11, 3, 4, st.outline);
+  // Desk front apron + drawer knobs
+  r(targetCtx, dx, dy + 8, w, 5, st.outline);
+  r(targetCtx, dx + 1, dy + 8, w - 2, 4, st.deskFront);
+  r(targetCtx, dx + 4, dy + 10, 2, 1, "#fde047");
+  r(targetCtx, dx + w - 6, dy + 10, 2, 1, "#fde047");
+  // Beveled wood desktop
+  r(targetCtx, dx, dy, w, 9, st.outline);
+  r(targetCtx, dx + 1, dy + 1, w - 2, 7, st.deskTop);
+  r(targetCtx, dx + 1, dy + 1, w - 2, 2, st.deskHi);
+
+  // Monitor
+  const blink = Math.sin(t * 4.5 + phase) > 0;
+  const scrCol = st.id === "cyber" ? "#22d3ee" : (night ? "#60a5fa" : accentCol);
+  const mx = dx + Math.floor(w * 0.5) - 6;
+  r(targetCtx, mx, dy - 4, 12, 7, st.outline);
+  r(targetCtx, mx + 1, dy - 3, 10, 5, scrCol);
+  r(targetCtx, mx + 2, dy - 2, blink ? 5 : 7, 1, "#fffbeb");
+  r(targetCtx, mx + 4, dy + 3, 4, 2, "#64748b");
+
+  // Tiny warm desk lamp on corner
+  r(targetCtx, dx + w - 7, dy + 1, 4, 4, "#f59e0b");
+  r(targetCtx, dx + w - 6, dy + 2, 2, 2, "#fef08a");
+
+  // Keyboard & steaming coffee mug
+  r(targetCtx, mx + 1, dy + 5, 10, 2, "#e2e8f0");
+  r(targetCtx, dx + 3, dy + 3, 3, 3, "#fef3c7");
+  r(targetCtx, dx + 4, dy + 3, 1, 1, "#78350f");
 }
 
-function drawBookshelf(targetCtx, bx, by) {
-  r(targetCtx, bx, by, 16, 10, "#78350f");
-  r(targetCtx, bx + 1, by + 1, 14, 8, "#451a03");
-  const cols = ["#ef4444", "#3b82f6", "#22c55e", "#f59e0b", "#a855f7"];
-  for (let i = 0; i < 4; i++) {
-    r(targetCtx, bx + 2 + i * 3, by + 2, 2, 6, cols[i]);
+function drawChair(targetCtx, st, cx, cy, col) {
+  r(targetCtx, cx - 4, cy - 2, 8, 3, "rgba(35, 20, 10, 0.16)");
+  r(targetCtx, cx - 4, cy - 6, 8, 5, st.outline);
+  r(targetCtx, cx - 3, cy - 5, 6, 3, col);
+}
+
+function drawBookshelf(targetCtx, st, bx, by, w = 22) {
+  r(targetCtx, bx, by - 15, w, 17, st.outline);
+  r(targetCtx, bx + 1, by - 14, w - 2, 14, st.deskFront);
+  r(targetCtx, bx + 1, by - 14, w - 2, 2, st.deskHi);
+  r(targetCtx, bx + 2, by - 11, w - 4, 4, st.outline);
+  r(targetCtx, bx + 2, by - 5, w - 4, 4, st.outline);
+  const bookCols = ["#d9534f", "#5bc0de", "#f0ad4e", "#5cb85c", "#e879f9", "#a78bfa"];
+  for (let i = 0; i < Math.floor((w - 5) / 3); i++) {
+    r(targetCtx, bx + 3 + i * 3, by - 11, 2, 4, bookCols[i % bookCols.length]);
+    r(targetCtx, bx + 3 + i * 3, by - 5, 2, 4, bookCols[(i + 2) % bookCols.length]);
   }
 }
 
-function drawPixelWorld(targetCtx, styleId, t, night) {
+function drawCozySofa(targetCtx, st, sx, sy, w) {
+  r(targetCtx, sx, sy + 2, w, 12, "rgba(35, 20, 10, 0.2)");
+  r(targetCtx, sx, sy - 6, w, 16, st.outline);
+  r(targetCtx, sx + 1, sy - 5, w - 2, 5, st.sofaDark);
+  r(targetCtx, sx + 1, sy, w - 2, 8, st.sofaMain);
+  r(targetCtx, sx + 2, sy + 1, w - 4, 2, st.sofaHi);
+  // Throw pillows
+  r(targetCtx, sx + 6, sy - 1, 5, 4, "#fef08a");
+  r(targetCtx, sx + w - 11, sy - 1, 5, 4, "#fed7aa");
+  // Armrests
+  r(targetCtx, sx + 1, sy - 3, 4, 11, st.sofaDark);
+  r(targetCtx, sx + w - 5, sy - 3, 4, 11, st.sofaDark);
+}
+
+function drawWindowWithCurtains(targetCtx, st, night, wx, wy) {
+  r(targetCtx, wx, wy, 20, 14, st.outline);
+  r(targetCtx, wx + 1, wy + 1, 18, 12, night ? st.winNight : st.winDay);
+  // Windowpanes
+  r(targetCtx, wx + 9, wy + 1, 2, 12, st.outline);
+  r(targetCtx, wx + 1, wy + 6, 18, 2, st.outline);
+  if (!night) {
+    r(targetCtx, wx + 3, wy + 2, 4, 2, "#ffffff");
+  }
+  // Cozy tied curtains on left & right
+  r(targetCtx, wx - 1, wy, 4, 13, st.curtainMain);
+  r(targetCtx, wx + 1, wy + 7, 2, 5, st.curtainDark);
+  r(targetCtx, wx + 17, wy, 4, 13, st.curtainMain);
+  r(targetCtx, wx + 17, wy + 7, 2, 5, st.curtainDark);
+  // Flower box under window
+  r(targetCtx, wx + 2, wy + 13, 16, 3, "#7a4424");
+  r(targetCtx, wx + 4, wy + 12, 3, 2, "#f472b6");
+  r(targetCtx, wx + 9, wy + 12, 3, 2, "#fde047");
+  r(targetCtx, wx + 14, wy + 12, 2, 2, "#4ade80");
+}
+
+// -------------------- Stardew 3/4 Top-Down World Renderer --------------------
+function drawPixelWorld(targetCtx, styleId, t, night, chars = []) {
   const st = PIXEL_STYLES[styleId] || PIXEL_STYLES.retro16;
-  const darkSky = night || st.id === "cyber";
 
-  // 1. Sky & City Horizon (full bleed top/sides)
-  if (darkSky) {
-    r(targetCtx, -420, -320, 1340, 560, st.skyTopNight);
-    [[14, 10], [88, 18], [150, -2], [260, 6], [390, 14], [430, 38], [-12, 42]].forEach(([sx, sy], i) => {
-      if (Math.floor(t * 2 + i) % 3 !== 0) r(targetCtx, sx, sy, 2, 2, st.id === "cyber" ? "#22d3ee" : "#fef08a");
-    });
-  } else {
-    r(targetCtx, -420, -320, 1340, 380, st.skyTopDay);
-    r(targetCtx, -420, 60,   1340, 180, st.skyBotDay);
-    clouds.forEach((c) => {
-      r(targetCtx, c.x, c.y, c.w, 6, st.id === "cozy" ? "#fff1f2" : "#ffffff");
-      r(targetCtx, c.x + 5, c.y - 4, c.w - 10, 4, "#f8fafc");
-    });
-  }
-
-  const skyBuildings = [
-    [-20, 118, 28, 118], [10, 92, 26, 144], [38, 140, 20, 96],
-    [378, 104, 30, 132], [412, 82, 32, 154], [448, 128, 28, 108],
-  ];
-  skyBuildings.forEach(([bx, by, bw, bh], idx) => {
-    r(targetCtx, bx, by, bw, bh, darkSky ? st.skylineNight : st.skylineDay);
-    const winCol = darkSky ? st.skylineWinNight : st.skylineWinDay;
-    for (let wy = by + 6; wy < by + bh - 8; wy += 7) {
-      for (let wx = bx + 4; wx < bx + bw - 4; wx += 6) {
-        if ((wx + wy + idx) % 3 !== 0) {
-          r(targetCtx, wx, wy, 3, 3, (st.id === "cyber" && (wx + idx) % 2 === 0) ? "#f472b6" : winCol);
-        }
+  // 1. Exterior Textured Grass & Wildflowers
+  r(targetCtx, 0, 0, WORLD_W, WORLD_H, night ? st.grassNight : st.grassDay);
+  const gMid = night ? st.grassMidNight : st.grassMidDay;
+  const gSpeck = night ? st.grassSpeckNight : st.grassSpeckDay;
+  for (let gx = 6; gx < WORLD_W; gx += 16) {
+    for (let gy = 6; gy < WORLD_H; gy += 14) {
+      if ((gx + gy) % 30 === 0) r(targetCtx, gx, gy, 5, 2, gMid);
+      if ((gx * 3 + gy) % 28 === 0) {
+        r(targetCtx, gx + 4, gy + 4, 1, 2, gSpeck);
+        r(targetCtx, gx + 6, gy + 5, 1, 2, gSpeck);
       }
     }
-  });
+  }
 
-  // 2. Ground Level Campus Grass, Sidewalk & Street (full bleed bottom/sides)
-  r(targetCtx, -420, 232, 1340, 420, night ? st.grassNight : st.grassDay);
-  for (let gx = -20; gx < 470; gx += 22) {
-    for (let gy = 236; gy < 268; gy += 14) {
-      if ((gx + gy) % 4 === 0) r(targetCtx, gx, gy, 3, 2, night ? st.grassSpeckNight : st.grassSpeckDay);
+  // Wildflowers around yard
+  drawFlowerPatch(targetCtx, 18, 88, "#f472b6");
+  drawFlowerPatch(targetCtx, 28, 198, "#60a5fa");
+  drawFlowerPatch(targetCtx, 446, 92, "#fbbf24");
+  drawFlowerPatch(targetCtx, 450, 224, "#f472b6");
+  drawFlowerPatch(targetCtx, 186, 282, "#a78bfa");
+  drawFlowerPatch(targetCtx, 286, 282, "#fb7185");
+
+  // Warm Cobblestone Garden Path leading to front porch
+  const pCol = night ? st.pathNight : st.pathDay;
+  const pEdge = night ? st.pathEdgeNight : st.pathEdgeDay;
+  const pStone = night ? st.pathStoneNight : st.pathStoneDay;
+  r(targetCtx, 222, 266, 36, 34, pEdge);
+  r(targetCtx, 224, 266, 32, 34, pCol);
+  for (let py = 270; py < 298; py += 7) {
+    r(targetCtx, 227, py, 11, 4, pStone);
+    r(targetCtx, 241, py + 2, 11, 4, pStone);
+  }
+
+  // Wooden Picket Fence & Mailbox
+  const fenceCol = night ? "#78716c" : "#f5ebd6";
+  for (let fx = 52; fx <= 210; fx += 12) {
+    r(targetCtx, fx, 272, 3, 9, st.outline);
+    r(targetCtx, fx, 272, 3, 7, fenceCol);
+  }
+  r(targetCtx, 52, 275, 160, 2, fenceCol);
+  for (let fx = 268; fx <= 426; fx += 12) {
+    r(targetCtx, fx, 272, 3, 9, st.outline);
+    r(targetCtx, fx, 272, 3, 7, fenceCol);
+  }
+  r(targetCtx, 268, 275, 160, 2, fenceCol);
+  // Mailbox
+  r(targetCtx, 212, 272, 3, 10, st.outline);
+  r(targetCtx, 209, 267, 9, 6, st.outline);
+  r(targetCtx, 210, 268, 7, 4, "#d9534f");
+
+  // 2. Cottage Exterior Frame, Shingled Roof & Chimney
+  const ox = OFFICE_BOUNDS.x;
+  const oy = OFFICE_BOUNDS.y;
+  const ow = OFFICE_BOUNDS.w;
+  const oh = OFFICE_BOUNDS.h;
+
+  r(targetCtx, ox + 4, oy + 5, ow, oh, "rgba(35, 20, 10, 0.25)");
+  r(targetCtx, ox - 3, oy - 3, ow + 6, oh + 6, st.trimOuter);
+  r(targetCtx, ox - 1, oy - 1, ow + 2, oh + 2, st.trimInner);
+
+  // Shingled roof overhang
+  const rMain = night ? st.roofNight : st.roofDay;
+  const rHi = night ? st.roofHiNight : st.roofHiDay;
+  const rTrim = night ? st.roofTrimNight : st.roofTrimDay;
+  r(targetCtx, ox - 2, oy - 10, ow + 4, 14, st.outline);
+  r(targetCtx, ox, oy - 9, ow, 11, rMain);
+  for (let sx = ox + 4; sx < ox + ow - 6; sx += 10) {
+    r(targetCtx, sx, oy - 8, 6, 3, rHi);
+    r(targetCtx, sx + 5, oy - 4, 6, 3, rHi);
+  }
+  r(targetCtx, ox, oy + 2, ow, 2, rTrim);
+
+  // Brick Chimney on top-left roof with gentle smoke puffs
+  r(targetCtx, ox + 28, oy - 18, 14, 12, st.outline);
+  r(targetCtx, ox + 29, oy - 17, 12, 10, "#9e4736");
+  r(targetCtx, ox + 28, oy - 19, 14, 3, "#6b2d21");
+  const smokeOff = Math.round((t * 7) % 10);
+  r(targetCtx, ox + 33 + Math.round(Math.sin(t * 2) * 1.5), oy - 22 - smokeOff, 4, 3, "rgba(255,250,240,0.45)");
+  r(targetCtx, ox + 35 - Math.round(Math.sin(t * 2) * 1.5), oy - 27 - smokeOff, 3, 2, "rgba(255,250,240,0.28)");
+
+  // 3. Textured Oak Wood Floorboards
+  const wA = night ? st.woodNightA : st.woodA;
+  const wB = night ? st.woodNightB : st.woodB;
+  const wHi = night ? st.woodNightHi : st.woodHi;
+  const wLine = night ? st.woodNightLine : st.woodLine;
+
+  r(targetCtx, ox, OFFICE_BOUNDS.floorY, ow, oh - OFFICE_BOUNDS.wallTopH, wA);
+  for (let py = OFFICE_BOUNDS.floorY; py < oy + oh; py += 6) {
+    const rowIdx = Math.floor((py - OFFICE_BOUNDS.floorY) / 6);
+    if (rowIdx % 2 === 1) r(targetCtx, ox, py, ow, 6, wB);
+    r(targetCtx, ox, py + 5, ow, 1, wLine);
+    r(targetCtx, ox, py, ow, 1, wHi);
+    const offset = (rowIdx % 2) * 12;
+    for (let px = ox + offset; px < ox + ow; px += 24) {
+      r(targetCtx, px, py, 1, 6, wLine);
     }
   }
-  r(targetCtx, 44, 254, 344, 16, night ? st.sidewalkEdgeNight : st.sidewalkEdgeDay);
-  r(targetCtx, 48, 256, 336, 12, night ? st.sidewalkNight : st.sidewalkDay);
 
-  r(targetCtx, -420, 270, 1340, 26, st.road);
-  for (let lx = -80; lx < 520; lx += 20) {
-    r(targetCtx, lx, 282, 10, 2, st.id === "cyber" ? "#22d3ee" : "#f8fafc");
-  }
-  cars.forEach((c) => {
-    r(targetCtx, c.x, c.y, 14, 7, c.col);
-    r(targetCtx, c.x + 3, c.y - 3, 8, 3, "#e2e8f0");
-    r(targetCtx, c.x + 2, c.y + 6, 3, 2, "#0f172a");
-    r(targetCtx, c.x + 9, c.y + 6, 3, 2, "#0f172a");
-    if (darkSky) {
-      r(targetCtx, c.dir > 0 ? c.x + 14 : c.x - 4, c.y + 2, 4, 2, "#fef08a");
-    }
-  });
-
-  // 3. SINGLE-BUILDING 2.5D SHELL
-  const { left, right, depthW } = BLDG;
-  const bTop = 38;
-  const bBottom = 258;
-  const bW = right - left;
-
-  pPoly(targetCtx, [
-    [right, bTop],
-    [right + depthW, bTop - 8],
-    [right + depthW, bBottom - 6],
-    [right, bBottom],
-  ], darkSky ? st.sideWallNight : st.sideWallDay);
-
-  pPoly(targetCtx, [
-    [left, bTop],
-    [left + depthW, bTop - 8],
-    [right + depthW, bTop - 8],
-    [right, bTop],
-  ], darkSky ? st.roofTopNight : st.roofTopDay);
-
-  [58, 130, 202].forEach((wy) => {
-    for (let s = 0; s < 2; s++) {
-      r(targetCtx, right + 3 + s * 4, wy, 3, 22, darkSky ? st.skylineWinNight : st.winDay);
-    }
-  });
-
-  r(targetCtx, left, bTop, bW, bBottom - bTop, st.slabBot);
-
-  // Rooftop Parapet, Cornice & Sign
-  r(targetCtx, left - 2, bTop - 2, bW + 4, 6, st.slabMain);
-  r(targetCtx, left, bTop + 4, bW, 8, st.slabBot);
-  r(targetCtx, 76, bTop - 13, 22, 8, "#64748b");
-  r(targetCtx, 78, bTop - 11, 18, 4, "#475569");
-  r(targetCtx, 312, bTop - 19, 2, 14, "#94a3b8");
-  r(targetCtx, 311, bTop - 21, 4, 3, Math.floor(t * 2) % 2 === 0 ? "#ef4444" : "#f87171");
-  r(targetCtx, 148, bTop - 22, 124, 15, st.neonTrim || "#0f172a");
-  r(targetCtx, 150, bTop - 20, 120, 11, st.signBg);
-  targetCtx.font = "bold 7px monospace";
-  targetCtx.fillStyle = darkSky ? st.signTextNight : st.signTextDay;
-  targetCtx.fillText("ANTIGRAVITY CORP HQ", 160, bTop - 12);
-
-  // 4. INTERIOR FLOORS
-  [3, 2].forEach((flNum) => {
-    const fl = BLDG.floors[flNum];
-    const topY = fl.ceilingY;
-    const h = fl.floorY - fl.ceilingY;
-    r(targetCtx, left + 4, topY, bW - 8, 22, night ? st.wallBackNight : st.wallBackDay);
-    r(targetCtx, left + 12, topY + 1, bW - 48, 2, st.neonTrim || (night ? "#fde047" : "#fef9c3"));
-    [72, 166, 260].forEach((wx) => {
-      r(targetCtx, wx, topY + 4, 68, 14, darkSky ? st.winNight : st.winDay);
-      r(targetCtx, wx + 1, topY + 5, 66, 2, st.id === "cyber" ? "#22d3ee" : (darkSky ? "#1e3a5f" : "#e0f2fe"));
-      r(targetCtx, wx + 22, topY + 4, 1, 14, "#475569");
-      r(targetCtx, wx + 45, topY + 4, 1, 14, "#475569");
-    });
-    r(targetCtx, left + 4, topY + 22, bW - 8, h - 22, st.woodFloor);
-    for (let y = topY + 26; y < fl.floorY; y += 6) {
-      r(targetCtx, left + 4, y, bW - 8, 1, st.woodGrain);
-    }
-    if (st.fairyLights) {
-      for (let fx = left + 14; fx < right - 32; fx += 12) {
-        const bulbCol = (fx % 24 === 0) ? "#fde047" : "#fda4af";
-        r(targetCtx, fx, topY + 3 + ((fx / 12) % 2), 2, 2, bulbCol);
-      }
-    }
-    if (night) {
-      r(targetCtx, left + 6, topY + 3, bW - 14, h - 6, "rgba(254, 240, 138, 0.08)");
-    }
-  });
-
-  // Lantai 1
-  const fl1 = BLDG.floors[1];
-  r(targetCtx, left + 4, fl1.ceilingY, bW - 8, 22, night ? st.wallL1Night : st.wallL1Day);
-  r(targetCtx, left + 12, fl1.ceilingY + 1, bW - 48, 2, st.neonTrim || (night ? "#fde047" : "#fef9c3"));
-  r(targetCtx, 160, fl1.ceilingY + 4, 44, 18, darkSky ? st.winNight : st.winDay);
-  r(targetCtx, 181, fl1.ceilingY + 4, 2, 18, "#334155");
-  r(targetCtx, left + 4, fl1.ceilingY + 22, bW - 8, fl1.floorY - (fl1.ceilingY + 22), st.tileA);
-  for (let ty = fl1.ceilingY + 22; ty < fl1.floorY; ty += 6) {
-    for (let tx = left + 4; tx < right - 6; tx += 8) {
-      if (((tx + ty) / 6) % 2 === 0) r(targetCtx, tx, ty, 8, 6, st.tileB);
+  // Pantry Checkered Tile Floor
+  const tA = night ? st.tileNightA : st.tileA;
+  const tB = night ? st.tileNightB : st.tileB;
+  for (let tx = 54; tx < 150; tx += 8) {
+    for (let ty = 206; ty < 262; ty += 8) {
+      const alt = ((tx / 8) + (ty / 8)) % 2 === 0;
+      r(targetCtx, tx, ty, 8, 8, alt ? tA : tB);
     }
   }
+
+  // 4. Back Wall with Wainscoting, Windows & Curtains
+  const wallTop = night ? st.wallTopNight : st.wallTopDay;
+  const wallShade = night ? st.wallShadeNight : st.wallShadeDay;
+  const wain = night ? st.wallWainscotNight : st.wallWainscotDay;
+  const wainHi = night ? st.wallWainscotHiNight : st.wallWainscotHiDay;
+
+  r(targetCtx, ox, oy + 4, ow, 19, wallTop);
+  r(targetCtx, ox, oy + 4, ow, 3, wallShade);
+  r(targetCtx, ox, oy + 23, ow, 9, wain);
+  r(targetCtx, ox, oy + 23, ow, 2, wainHi);
+  for (let px = ox + 8; px < ox + ow; px += 12) {
+    r(targetCtx, px, oy + 25, 1, 6, st.outline);
+  }
+  r(targetCtx, ox, oy + 31, ow, 2, st.outline);
+
+  // Mullioned Windows with Curtains
+  [74, 118, 354, 398].forEach((wx) => drawWindowWithCurtains(targetCtx, st, night, wx, oy + 7));
+
+  // Cozy Brick Fireplace on Back Wall (center-left of CEO zone)
+  r(targetCtx, 174, oy + 8, 28, 24, st.outline);
+  r(targetCtx, 175, oy + 9, 26, 22, "#9e4736");
+  r(targetCtx, 172, oy + 19, 32, 3, st.deskTop); // wood mantel
+  r(targetCtx, 180, oy + 22, 16, 9, "#1c1917"); // hearth
+  const f1 = Math.round(Math.sin(t * 9) * 1);
+  r(targetCtx, 183, oy + 26 + f1, 10, 5, "#ea580c");
+  r(targetCtx, 185, oy + 25 - f1, 6, 5, "#f59e0b");
+  r(targetCtx, 187, oy + 27, 3, 3, "#fef08a");
+
+  // Framed Antigravity Wood Sign & Wall Clock
+  r(targetCtx, 214, oy + 8, 52, 11, st.outline);
+  r(targetCtx, 215, oy + 9, 50, 9, st.id === "cyber" ? "#0f172a" : "#6b3e21");
+  targetCtx.fillStyle = st.id === "cyber" ? "#22d3ee" : "#fef08a";
+  targetCtx.font = "bold 5px monospace";
+  targetCtx.textAlign = "center";
+  targetCtx.fillText("ANTIGRAVITY", 240, oy + 15);
+
+  // Wall Clock
+  r(targetCtx, 284, oy + 9, 9, 9, st.outline);
+  r(targetCtx, 285, oy + 10, 7, 7, "#fef9c3");
+  r(targetCtx, 288, oy + 11, 1, 3, st.outline);
+  r(targetCtx, 288, oy + 13, 2, 1, "#d9534f");
+
+  // Cozy Fairy Lights
   if (st.fairyLights) {
-    for (let fx = left + 14; fx < right - 32; fx += 12) {
-      r(targetCtx, fx, fl1.ceilingY + 3 + ((fx / 12) % 2), 2, 2, "#fde047");
+    for (let fx = ox + 10; fx < ox + ow - 10; fx += 14) {
+      const glow = Math.sin(t * 3 + fx * 0.2) > 0 ? "#fde047" : "#fb923c";
+      r(targetCtx, fx, oy + 5, 2, 2, glow);
     }
   }
+  if (st.neonTrim) {
+    r(targetCtx, ox, oy + 31, ow, 1, st.neonTrim);
+  }
 
-  Object.entries(ROOMS).forEach(([name, rm]) => {
-    if (name === "Pantry & Lounge") return;
-    targetCtx.save();
-    targetCtx.globalAlpha = st.id === "cyber" ? 0.18 : 0.22;
-    r(targetCtx, rm.x + 8, rm.y + 24, rm.w - 16, rm.h - 28, rm.color);
-    targetCtx.restore();
-  });
+  // 5. Woven Patterned Rugs with Tassels
+  ZONES.forEach((z) => {
+    const rx = z.x + 4;
+    const ry = z.y + 9;
+    const rw = z.w - 8;
+    const rh = z.h - 13;
+    r(targetCtx, rx, ry, rw, rh, z.rugFill);
+    r(targetCtx, rx, ry, rw, 2, z.col);
+    r(targetCtx, rx, ry + rh - 2, rw, 2, z.col);
+    // Rug tassels on left & right edges
+    for (let ty = ry + 2; ty < ry + rh - 2; ty += 4) {
+      r(targetCtx, rx - 2, ty, 2, 1, "#f5ebd6");
+      r(targetCtx, rx + rw, ty, 2, 1, "#f5ebd6");
+    }
 
-  [152, 246].forEach((px) => {
-    const partCol = st.id === "cyber" ? "#22d3ee" : "#475569";
-    r(targetCtx, px, BLDG.floors[3].ceilingY + 2, 2, 44, partCol);
-    r(targetCtx, px, BLDG.floors[2].ceilingY + 2, 2, 44, partCol);
-  });
-
-  // 5. VERTICAL ELEVATOR SHAFT + ANIMATED SLIDING DOORS
-  r(targetCtx, BLDG.elevLeft, 48, BLDG.elevW, 210, "#1e293b");
-  r(targetCtx, BLDG.elevLeft + 2, 50, BLDG.elevW - 4, 206, "#0f172a");
-  r(targetCtx, BLDG.elevLeft + 4, 50, 1, 206, "#475569");
-  r(targetCtx, BLDG.elevLeft + BLDG.elevW - 5, 50, 1, 206, "#475569");
-
-  const cabTop = Math.round(elevatorCab.y - 20);
-  r(targetCtx, BLDG.elevLeft + 3, cabTop, BLDG.elevW - 6, 18, st.elevCab);
-  r(targetCtx, BLDG.elevLeft + 4, cabTop + 2, BLDG.elevW - 8, 14, st.elevInner);
-  r(targetCtx, BLDG.elevLeft + 9, cabTop - 2, 4, 2, "#f59e0b");
-
-  [3, 2, 1].forEach((f) => {
-    const fy = BLDG.floors[f].floorY - 22;
-    const doorOpen = elevDoorOpen[f] || 0;
-    const innerW = BLDG.elevW - 6;
-    const halfW = innerW * 0.5;
-    const panelW = Math.max(1, Math.round(halfW * (1 - doorOpen * 0.85)));
-    r(targetCtx, BLDG.elevLeft + 2, fy, BLDG.elevW - 4, 20, "#334155");
-    r(targetCtx, BLDG.elevLeft + 3, fy + 2, panelW, 17, "#64748b");
-    r(targetCtx, BLDG.elevLeft + BLDG.elevW - 3 - panelW, fy + 2, panelW, 17, "#64748b");
-    const cabAtThisFloor = Math.abs(elevatorCab.y - BLDG.floors[f].hallY) < 10;
-    r(targetCtx, BLDG.elevLeft + 9, fy, 3, 2, cabAtThisFloor ? "#22c55e" : "#475569");
-  });
-
-  // Floor Slabs
-  [BLDG.floors[3].floorY, BLDG.floors[2].floorY, BLDG.floors[1].floorY].forEach((sy, idx) => {
-    r(targetCtx, left, sy, bW, 10, st.slabMain);
-    r(targetCtx, left, sy + 1, bW, 2, st.neonTrim ? (idx % 2 === 0 ? "#22d3ee" : "#a855f7") : st.slabTop);
-    r(targetCtx, left, sy + 7, bW, 3, st.slabBot);
-  });
-
-  r(targetCtx, left, bTop, 6, bBottom - bTop, st.columnLeft);
-  r(targetCtx, right - 5, bTop, 5, bBottom - bTop, st.columnRight);
-  [3, 2, 1].forEach((f) => {
-    const fl = BLDG.floors[f];
-    r(targetCtx, left - 21, fl.ceilingY + 24, 19, 10, "#0f172a");
+    // Zone nameplate
+    targetCtx.fillStyle = night ? "rgba(254, 243, 199, 0.8)" : "rgba(59, 33, 18, 0.78)";
     targetCtx.font = "bold 5px monospace";
-    targetCtx.fillStyle = st.neonTrim || "#f8fafc";
-    targetCtx.fillText(fl.label, left - 18, fl.ceilingY + 31);
+    targetCtx.textAlign = "center";
+    targetCtx.fillText(z.name.toUpperCase(), z.labelX, z.labelY);
   });
 
-  // 6. FURNITURE & PROPS
-  r(targetCtx, 178, 56, 44, 13, "#334155");
-  r(targetCtx, 180, 57, 40, 11, "#f8fafc");
-  r(targetCtx, 195, 58, 10, 3, "#6366f1");
-  r(targetCtx, 184, 63, 7, 2, "#2563eb");
-  r(targetCtx, 196, 63, 7, 2, "#ec4899");
-  r(targetCtx, 208, 63, 7, 2, "#0891b2");
+  // Welcome Doormat
+  r(targetCtx, OFFICE_BOUNDS.doorX - 16, oy + oh - 5, 32, 8, st.outline);
+  r(targetCtx, OFFICE_BOUNDS.doorX - 14, oy + oh - 4, 28, 6, "#c26d47");
+  r(targetCtx, OFFICE_BOUNDS.doorX - 12, oy + oh - 3, 24, 4, "#e09b6b");
 
-  r(targetCtx, 136, 62, 11, 16, "#1e293b");
-  if (Math.floor(t * 4) % 2 === 0) r(targetCtx, 139, 66, 2, 2, "#22c55e");
-  if (Math.floor(t * 3) % 2 === 1) r(targetCtx, 142, 70, 2, 2, "#38bdf8");
-  drawBookshelf(targetCtx, 68, 66);
-  drawPixelDesk(targetCtx, st, darkSky, 104, 84, "#2563eb", t, 1);
-  drawPixelDesk(targetCtx, st, darkSky, 200, 84, "#6366f1", t, 0);
-  drawPixelDesk(targetCtx, st, darkSky, 292, 84, "#ec4899", t, 2);
+  // 6. Y-Sorted Renderables (Furniture + Props + Trees + Characters)
+  const renderables = [];
+  const pushProp = (sortY, drawFn) => renderables.push({ sortY, drawFn });
 
-  drawBookshelf(targetCtx, 68, 138);
-  drawBookshelf(targetCtx, 316, 138);
-  drawPixelDesk(targetCtx, st, darkSky, 92,  156, "#0891b2", t, 3);
-  drawPixelDesk(targetCtx, st, darkSky, 132, 158, "#0284c7", t, 4);
-  drawPixelDesk(targetCtx, st, darkSky, 200, 156, "#d97706", t, 5);
-  drawPixelDesk(targetCtx, st, darkSky, 292, 156, "#059669", t, 6);
-  r(targetCtx, 224, 148, 2, 10, "#1e293b");
-  r(targetCtx, 221, 142, 8, 8, "#fef08a");
-  r(targetCtx, 223, 144, 4, 4, "#d97706");
-  r(targetCtx, 318, 164, 14, 10, "#f1f5f9");
-  r(targetCtx, 320, 166, 10, 4, "#475569");
-  r(targetCtx, 328, 171, 2, 2, "#22c55e");
+  // Exterior Stardew Oak Trees
+  pushProp(74, () => drawStardewTree(targetCtx, st, 22, 74, 0.2, t));
+  pushProp(152, () => drawStardewTree(targetCtx, st, 24, 152, 1.3, t));
+  pushProp(232, () => drawStardewTree(targetCtx, st, 22, 232, 2.4, t));
+  pushProp(78, () => drawStardewTree(targetCtx, st, 458, 78, 0.9, t));
+  pushProp(166, () => drawStardewTree(targetCtx, st, 456, 166, 2.1, t));
+  pushProp(244, () => drawStardewTree(targetCtx, st, 458, 244, 3.0, t));
+
+  // Engineering
+  pushProp(104, () => drawCozyDesk(targetCtx, st, night, 78, 92, 36, "#3b82f6", t, 0.3));
+  pushProp(106, () => drawChair(targetCtx, st, 96, 112, "#3b82f6"));
+  pushProp(84, () => drawBookshelf(targetCtx, st, 60, 84, 16));
+  pushProp(86, () => drawIndoorPotPlant(targetCtx, st, 134, 86));
+
+  // CEO
+  pushProp(104, () => drawCozyDesk(targetCtx, st, night, 214, 92, 52, "#6366f1", t, 1.1));
+  pushProp(106, () => drawChair(targetCtx, st, 240, 112, "#4f46e5"));
+  pushProp(110, () => drawCozyDesk(targetCtx, st, night, 176, 98, 28, "#38bdf8", t, 1.5));
+  pushProp(110, () => drawCozyDesk(targetCtx, st, night, 274, 98, 28, "#38bdf8", t, 2.1));
+  pushProp(86, () => drawIndoorPotPlant(targetCtx, st, 166, 86));
+  pushProp(86, () => drawIndoorPotPlant(targetCtx, st, 312, 86));
+
+  // Design Studio
+  pushProp(104, () => drawCozyDesk(targetCtx, st, night, 362, 92, 36, "#ec4899", t, 2.5));
+  pushProp(106, () => drawChair(targetCtx, st, 380, 112, "#ec4899"));
+  pushProp(86, () => drawBookshelf(targetCtx, st, 404, 84, 16));
+  pushProp(88, () => drawIndoorPotPlant(targetCtx, st, 344, 88));
+
+  // Lab Riset
+  pushProp(188, () => drawCozyDesk(targetCtx, st, night, 76, 176, 36, "#14969e", t, 3.1));
+  pushProp(190, () => drawChair(targetCtx, st, 94, 196, "#14969e"));
+  pushProp(188, () => drawCozyDesk(targetCtx, st, night, 116, 178, 22, "#06b6d4", t, 3.6));
+
+  // Studio Konten
+  pushProp(188, () => drawCozyDesk(targetCtx, st, night, 362, 176, 36, "#d9822b", t, 4.2));
+  pushProp(190, () => drawChair(targetCtx, st, 380, 196, "#d9822b"));
+  pushProp(186, () => {
+    r(targetCtx, 352, 176, 2, 10, st.outline);
+    r(targetCtx, 350, 174, 6, 3, "#f59e0b");
+  });
+
+  // Divisi Operasional
+  pushProp(240, () => drawCozyDesk(targetCtx, st, night, 362, 228, 36, "#3e8e5c", t, 5.0));
+  pushProp(242, () => drawChair(targetCtx, st, 380, 248, "#3e8e5c"));
+  pushProp(246, () => drawIndoorPotPlant(targetCtx, st, 412, 246));
+
+  // Pantry Coffee Bar
+  pushProp(236, () => {
+    r(targetCtx, 66, 224, 58, 12, st.outline);
+    r(targetCtx, 67, 225, 56, 7, st.counterTop);
+    r(targetCtx, 67, 232, 56, 4, st.counterFront);
+    r(targetCtx, 74, 218, 12, 9, st.outline);
+    r(targetCtx, 75, 219, 10, 7, "#b45309");
+    r(targetCtx, 77, 221, 6, 3, "#fde68a");
+    const steamY = Math.round((t * 6) % 5);
+    r(targetCtx, 79, 215 - steamY, 2, 2, "rgba(255,250,240,0.75)");
+    r(targetCtx, 96, 221, 7, 6, "#bae6fd");
+    r(targetCtx, 97, 223, 5, 3, "#d97706");
+  });
+
+  // Lounge Sofa + Coffee Table
+  pushProp(232, () => drawCozySofa(targetCtx, st, 166, 224, 46));
+  pushProp(246, () => {
+    r(targetCtx, 176, 239, 26, 8, st.outline);
+    r(targetCtx, 177, 240, 24, 5, st.deskTop);
+    r(targetCtx, 186, 241, 4, 2, "#d9534f");
+  });
+
+  // Gaming Corner (PS5 + TV)
+  pushProp(234, () => {
+    r(targetCtx, 266, 222, 42, 10, st.outline);
+    r(targetCtx, 268, 223, 38, 7, "#1e293b");
+    const gx = Math.round((t * 16) % 24);
+    r(targetCtx, 270 + gx, 225, 4, 3, "#22d3ee");
+    r(targetCtx, 294, 225, 3, 4, "#ec4899");
+    r(targetCtx, 310, 224, 5, 8, "#f8fafc");
+    r(targetCtx, 312, 225, 1, 6, "#38bdf8");
+  });
 
   if (st.extraPlants) {
-    drawIndoorPotPlant(targetCtx, st, 160, 110);
-    drawIndoorPotPlant(targetCtx, st, 256, 110);
-    drawIndoorPotPlant(targetCtx, st, 160, 182);
-    drawIndoorPotPlant(targetCtx, st, 256, 182);
+    pushProp(152, () => drawIndoorPotPlant(targetCtx, st, 240, 148));
+    pushProp(256, () => drawIndoorPotPlant(targetCtx, st, 142, 256));
   }
 
-  r(targetCtx, 68, 214, 52, 13, st.deskTop);
-  r(targetCtx, 68, 214, 52, 4, "#334155");
-  r(targetCtx, 70, 217, 7, 8, "#e2e8f0");
-  r(targetCtx, 71, 212, 5, 5, "#38bdf8");
-  r(targetCtx, 86, 215, 10, 10, "#1e293b");
-  r(targetCtx, 89, 220, 4, 2, "#f59e0b");
-  const steamY = 211 - (Math.floor(t * 4) % 4);
-  r(targetCtx, 90, steamY, 2, 2, "rgba(255,255,255,0.7)");
+  for (const ch of chars) {
+    pushProp(ch.py, () => drawPixelCharacter(targetCtx, ch, t, st));
+  }
 
-  r(targetCtx, 176, 218, 42, 12, st.sofaMain);
-  r(targetCtx, 176, 216, 42, 4, st.sofaBack);
-  r(targetCtx, 180, 219, 6, 5, "#fbbf24");
-  r(targetCtx, 208, 219, 6, 5, "#f472b6");
-  r(targetCtx, 186, 236, 22, 9, "#78350f");
-  r(targetCtx, 158, 238, 10, 8, "#0ea5e9");
-  r(targetCtx, 226, 238, 10, 8, "#8b5cf6");
+  renderables.sort((a, b) => a.sortY - b.sortY);
+  for (const item of renderables) {
+    item.drawFn();
+  }
 
-  // PS5 Gaming Corner: Wall TV + Animated Game + PS5 Tower + Gaming Beanbags
-  r(targetCtx, 272, 203, 42, 19, "#0f172a");
-  r(targetCtx, 274, 205, 38, 15, "#1e1b4b");
-  // Animated pixel game scene on TV screen
-  r(targetCtx, 276, 207, 10, 2, "#22c55e");
-  r(targetCtx, 300, 207, 10, 2, "#ef4444");
-  const p1y = 212 + Math.round(Math.sin(t * 5) * 2);
-  const p2y = 212 + Math.round(Math.cos(t * 4.5) * 2);
-  r(targetCtx, 281, p1y, 4, 5, "#38bdf8");
-  r(targetCtx, 301, p2y, 4, 5, "#f472b6");
-  r(targetCtx, 290 + Math.round(Math.sin(t * 7) * 6), 213, 2, 2, "#fde047");
-  // Media console + PS5 vertical console with blue LED strip
-  r(targetCtx, 270, 223, 54, 7, "#334155");
-  r(targetCtx, 270, 223, 54, 2, "#475569");
-  r(targetCtx, 315, 210, 7, 13, "#f8fafc");
-  r(targetCtx, 317, 211, 3, 12, "#0f172a");
-  r(targetCtx, 318, 212, 1, 9, "#38bdf8");
-  // Two gaming beanbags facing TV
-  r(targetCtx, 275, 237, 14, 10, "#1e40af");
-  r(targetCtx, 277, 235, 10, 3, "#3b82f6");
-  r(targetCtx, 299, 237, 14, 10, "#6d28d9");
-  r(targetCtx, 301, 235, 10, 3, "#8b5cf6");
+  // 7. Warm Cozy Lighting Pools (Fireplace + Lamps + Windows)
+  if (st.id !== "cyber") {
+    drawGlow(targetCtx, 188, oy + 26, 36, night ? "rgba(255, 160, 60, 0.28)" : "rgba(255, 195, 110, 0.14)");
+    drawGlow(targetCtx, 240, 100, 32, night ? "rgba(255, 210, 120, 0.2)" : "rgba(255, 225, 150, 0.08)");
+  }
 
-  r(targetCtx, 168, 258, 28, 8, "#94a3b8");
-  r(targetCtx, 170, 260, 24, 4, "#e2e8f0");
-
-  [[24, 248, 0], [38, 250, 1.4], [392, 248, 2.5], [412, 250, 3.8]].forEach(([tx, ty, ph]) => {
-    drawPixelTree(targetCtx, st, tx, ty, ph, t);
-  });
-
-  Object.entries(ROOMS).forEach(([name, rm]) => {
-    const label = name.toUpperCase();
-    targetCtx.font = "bold 4.8px monospace";
-    const tw = targetCtx.measureText(label).width + 6;
-    const lx = rm.x + rm.w * 0.5 - tw * 0.5;
-    const ly = rm.y + rm.h - 9;
-    targetCtx.fillStyle = "rgba(15, 23, 42, 0.8)";
-    targetCtx.fillRect(Math.round(lx), Math.round(ly), Math.round(tw), 7);
-    targetCtx.fillStyle = rm.color;
-    targetCtx.fillRect(Math.round(lx) + 1, Math.round(ly) + 1, 2, 5);
-    targetCtx.fillStyle = "#f8fafc";
-    targetCtx.fillText(label, Math.round(lx) + 4, Math.round(ly) + 5.5);
-  });
+  if (night) {
+    targetCtx.fillStyle = "rgba(18, 16, 34, 0.24)";
+    targetCtx.fillRect(0, 0, WORLD_W, WORLD_H);
+  }
 }
 
-function drawPixelCharacter(targetCtx, ch, t) {
+// -------------------- Stardew-Style Chibi Character Renderer --------------------
+function drawPixelCharacter(targetCtx, ch, t, st) {
+  const outline = st?.outline || "#3b2112";
+  const av = ch.data.avatar || {};
+  const skin = av.skin || "#eab68a";
+  const hair = av.hair || "#3b2314";
+  const hairStyle = av.hairStyle || "short_fade";
+  const outfit = av.outfit || ch.data.color || "#3b82f6";
+  const pants = av.pants || "#2d3748";
+  const acc = av.accessory || "none";
+
   const x = Math.round(ch.px);
   const y = Math.round(ch.py);
-  const ag = ch.data;
-  const av = ag.avatar || {};
-  const isFemale = ag.gender === "female";
-  const skin = av.skin || "#e5b288";
-  const hair = av.hair || "#1e293b";
-  const outfit = av.outfit || ag.color || "#3b82f6";
-  const pants = av.pants || "#1e293b";
-  const hairStyle = av.hairStyle || (isFemale ? "ponytail" : "short_fade");
-  const accessory = av.accessory || "none";
-  const st = ch.isWalking ? "walking" : ag.state;
+  const state = ch.data.state || "idle";
+  const walking = ch.isWalking;
+  const phase = ch.phase || 0;
 
+  const stride = walking ? Math.round(Math.sin(t * 12 + phase) * 2) : 0;
+  const bob = walking ? Math.abs(Math.round(Math.sin(t * 12 + phase))) : (state === "working" ? Math.round(Math.sin(t * 6 + phase) * 0.5) : 0);
+
+  // Soft warm floor shadow
+  r(targetCtx, x - 5, y - 1, 10, 3, "rgba(35, 20, 10, 0.24)");
   if (ch.isSelected) {
-    r(targetCtx, x - 7, y, 14, 5, "rgba(129, 140, 248, 0.72)");
-  }
-  r(targetCtx, x - 5, y + 1, 10, 3, "rgba(0,0,0,0.28)");
-
-  const walkFrame = Math.floor(t * 8 + ch.phase) % 4;
-  const bobY = st === "walking" ? (walkFrame % 2 === 1 ? -1 : 0) : (st === "chatting" ? Math.round(Math.sin(t * 4 + ch.phase) * 0.6) : 0);
-  const seatOffset = (st === "working" || st === "rest" || st === "gaming") ? 2 : 0;
-  const baseY = y + bobY + seatOffset;
-
-  if (st === "working" || st === "rest" || st === "gaming") {
-    r(targetCtx, x - 3, baseY - 4, 2, 4, pants);
-    r(targetCtx, x + 1, baseY - 4, 2, 4, pants);
-  } else if (st === "walking") {
-    const lStep = walkFrame === 1 ? -2 : (walkFrame === 3 ? 1 : 0);
-    const rStep = walkFrame === 3 ? -2 : (walkFrame === 1 ? 1 : 0);
-    r(targetCtx, x - 3, baseY - 5 + lStep, 2, 5, pants);
-    r(targetCtx, x + 1, baseY - 5 + rStep, 2, 5, pants);
-    r(targetCtx, x - 3, baseY - 1 + lStep, 2, 1, "#0f172a");
-    r(targetCtx, x + 1, baseY - 1 + rStep, 2, 1, "#0f172a");
-  } else {
-    r(targetCtx, x - 3, baseY - 5, 2, 5, pants);
-    r(targetCtx, x + 1, baseY - 5, 2, 5, pants);
+    r(targetCtx, x - 6, y - 2, 12, 4, "rgba(251, 191, 36, 0.55)");
   }
 
-  if (isFemale) {
-    r(targetCtx, x - 3, baseY - 12, 6, 7, outfit);
-    r(targetCtx, x - 4, baseY - 7, 8, 2, pants);
-  } else {
-    r(targetCtx, x - 4, baseY - 12, 8, 7, outfit);
-  }
-  r(targetCtx, x - 1, baseY - 12, 2, 1, "#ffffff");
+  // Legs / boots
+  r(targetCtx, x - 3, y - 4 + (walking ? stride : 0), 2, 4, pants);
+  r(targetCtx, x + 1, y - 4 - (walking ? stride : 0), 2, 4, pants);
 
-  if (st === "working") {
-    const typeAlt = Math.floor(t * 9 + ch.phase) % 2;
-    r(targetCtx, x - 5, baseY - 11 - typeAlt, 2, 4, outfit);
-    r(targetCtx, x + 3, baseY - 11 - (1 - typeAlt), 2, 4, outfit);
-  } else if (st === "coffee") {
-    const sip = Math.sin(t * 2 + ch.phase) > 0.5 ? -2 : 0;
-    r(targetCtx, x - 5, baseY - 11, 2, 5, outfit);
-    r(targetCtx, x + 3, baseY - 12 + sip, 2, 4, outfit);
-    r(targetCtx, x + 4, baseY - 11 + sip, 2, 2, "#ffffff");
-  } else if (st === "gaming") {
-    const tap = Math.floor(t * 8 + ch.phase) % 2;
-    r(targetCtx, x - 5, baseY - 11 - tap, 2, 4, outfit);
-    r(targetCtx, x + 3, baseY - 11 - (1 - tap), 2, 4, outfit);
-    // White-black DualSense PS5 controller held in front
-    r(targetCtx, x - 3, baseY - 10, 6, 3, "#f8fafc");
-    r(targetCtx, x - 1, baseY - 9, 2, 1, "#0f172a");
-    r(targetCtx, x - 1, baseY - 10, 2, 1, "#38bdf8");
-  } else if (st === "chatting") {
-    const gest = Math.floor(t * 5 + ch.phase) % 2;
-    r(targetCtx, x - 5, baseY - 12 + gest, 2, 4, outfit);
-    r(targetCtx, x + 3, baseY - 13 + (1 - gest), 2, 4, outfit);
-  } else if (st === "walking") {
-    const swing = walkFrame === 1 ? -1 : (walkFrame === 3 ? 1 : 0);
-    r(targetCtx, x - 5, baseY - 11 + swing, 2, 5, outfit);
-    r(targetCtx, x + 3, baseY - 11 - swing, 2, 5, outfit);
-  } else {
-    r(targetCtx, x - 5, baseY - 11, 2, 5, outfit);
-    r(targetCtx, x + 3, baseY - 11, 2, 5, outfit);
+  // Torso / cozy sweater
+  r(targetCtx, x - 4, y - 10 - bob, 8, 6, outline);
+  r(targetCtx, x - 3, y - 9 - bob, 6, 5, outfit);
+
+  // Arms
+  const armWave = state === "working" ? Math.round(Math.sin(t * 10 + phase)) : (walking ? -stride : 0);
+  r(targetCtx, x - 5, y - 9 - bob + (armWave > 0 ? -1 : 0), 2, 4, outfit);
+  r(targetCtx, x + 3, y - 9 - bob + (armWave < 0 ? -1 : 0), 2, 4, outfit);
+  r(targetCtx, x - 5, y - 6 - bob + (armWave > 0 ? -1 : 0), 2, 1, skin);
+  r(targetCtx, x + 3, y - 6 - bob + (armWave < 0 ? -1 : 0), 2, 1, skin);
+
+  if (state === "coffee" && !walking) {
+    r(targetCtx, x + 4, y - 7 - bob, 3, 3, "#fef3c7");
+    r(targetCtx, x + 5, y - 7 - bob, 1, 1, "#78350f");
   }
 
-  r(targetCtx, x - 3, baseY - 19, 6, 7, skin);
-  if (ch.dir !== "up") {
-    const ex = ch.dir === "left" ? -1 : (ch.dir === "right" ? 1 : 0);
-    r(targetCtx, x - 2 + ex, baseY - 16, 1, 2, "#0f172a");
-    r(targetCtx, x + 1 + ex, baseY - 16, 1, 2, "#0f172a");
-  }
+  // Stardew-style rounded chibi head with warm outline
+  const hx = x - 4;
+  const hy = y - 18 - bob;
+  r(targetCtx, hx, hy, 8, 8, outline);
+  r(targetCtx, hx + 1, hy + 1, 6, 6, skin);
 
   if (hairStyle === "hijab") {
-    r(targetCtx, x - 4, baseY - 20, 8, 3, hair);
-    r(targetCtx, x - 4, baseY - 18, 1, 6, hair);
-    r(targetCtx, x + 3, baseY - 18, 1, 6, hair);
-    r(targetCtx, x - 3, baseY - 13, 6, 2, hair);
-  } else if (hairStyle === "bob") {
-    r(targetCtx, x - 4, baseY - 20, 8, 3, hair);
-    r(targetCtx, x - 4, baseY - 18, 1, 5, hair);
-    r(targetCtx, x + 3, baseY - 18, 1, 5, hair);
-  } else if (hairStyle === "ponytail") {
-    r(targetCtx, x - 3, baseY - 20, 6, 3, hair);
-    r(targetCtx, x - 4, baseY - 18, 2, 4, hair);
+    r(targetCtx, hx, hy - 1, 8, 4, hair);
+    r(targetCtx, hx, hy + 2, 2, 6, hair);
+    r(targetCtx, hx + 6, hy + 2, 2, 6, hair);
+  } else if (hairStyle === "bob" || hairStyle === "ponytail") {
+    r(targetCtx, hx, hy - 1, 8, 3, hair);
+    r(targetCtx, hx, hy + 2, 1, 5, hair);
+    r(targetCtx, hx + 7, hy + 2, 1, 5, hair);
+    if (hairStyle === "ponytail" && ch.dir === "up") {
+      r(targetCtx, x - 1, hy + 4, 2, 4, hair);
+    }
   } else if (hairStyle === "pompadour") {
-    r(targetCtx, x - 3, baseY - 21, 6, 4, hair);
-    r(targetCtx, x - 2, baseY - 22, 4, 1, hair);
+    r(targetCtx, hx, hy - 2, 8, 4, hair);
   } else {
-    r(targetCtx, x - 3, baseY - 20, 6, 3, hair);
+    r(targetCtx, hx, hy - 1, 8, 3, hair);
   }
 
-  if (accessory === "glasses" || accessory === "round_glasses") {
-    if (ch.dir !== "up") {
-      r(targetCtx, x - 3, baseY - 16, 2, 2, "#1e293b");
-      r(targetCtx, x + 1, baseY - 16, 2, 2, "#1e293b");
+  // Facial direction, eyes & cozy cheek blush
+  if (ch.dir === "down") {
+    r(targetCtx, x - 2, hy + 4, 1, 2, outline);
+    r(targetCtx, x + 1, hy + 4, 1, 2, outline);
+    r(targetCtx, x - 3, hy + 6, 1, 1, "#f4a29e");
+    r(targetCtx, x + 2, hy + 6, 1, 1, "#f4a29e");
+    if (acc === "glasses" || acc === "round_glasses") {
+      r(targetCtx, x - 3, hy + 4, 3, 2, "rgba(56,189,248,0.4)");
+      r(targetCtx, x + 0, hy + 4, 3, 2, "rgba(56,189,248,0.4)");
     }
-  } else if (accessory === "headset" || accessory === "mic_headset") {
-    r(targetCtx, x - 4, baseY - 20, 8, 1, "#38bdf8");
-    r(targetCtx, x - 4, baseY - 17, 1, 3, "#38bdf8");
-    r(targetCtx, x + 3, baseY - 17, 1, 3, "#38bdf8");
+  } else if (ch.dir === "left") {
+    r(targetCtx, x - 2, hy + 4, 1, 2, outline);
+  } else if (ch.dir === "right") {
+    r(targetCtx, x + 1, hy + 4, 1, 2, outline);
+  } else if (ch.dir === "up") {
+    r(targetCtx, hx + 1, hy + 1, 6, 5, hair);
+  }
+
+  if (acc === "headset" || acc === "mic_headset") {
+    r(targetCtx, hx - 1, hy + 2, 1, 3, "#38bdf8");
+    r(targetCtx, hx + 8, hy + 2, 1, 3, "#38bdf8");
   }
 }
 
-// Fallback cast for Mockup previews if live transcript has few active teams
+// Fallback cast for Mockup previews
 const MOCKUP_SAMPLE_CHARS = [
-  { px: 200, py: 92,  dir: "up", phase: 0, isWalking: false, isSelected: false, data: { gender: "male", state: "chatting", avatar: { skin: "#eab68a", hair: "#1f2937", hairStyle: "executive", outfit: "#312e81", pants: "#1e293b", accessory: "glasses" } } },
-  { px: 104, py: 92,  dir: "up", phase: 1, isWalking: false, isSelected: false, data: { gender: "male", state: "working", avatar: { skin: "#d99b72", hair: "#111827", hairStyle: "short_fade", outfit: "#2563eb", pants: "#1e293b", accessory: "headset" } } },
-  { px: 292, py: 92,  dir: "up", phase: 2, isWalking: false, isSelected: false, data: { gender: "female", state: "working", avatar: { skin: "#f1c29b", hair: "#3b2314", hairStyle: "bob", outfit: "#db2777", pants: "#334155", accessory: "round_glasses" } } },
-  { px: 92,  py: 164, dir: "up", phase: 3, isWalking: false, isSelected: false, data: { gender: "female", state: "working", avatar: { skin: "#e6b088", hair: "#0f766e", hairStyle: "hijab", outfit: "#0d9488", pants: "#1e293b", accessory: "glasses" } } },
-  { px: 200, py: 164, dir: "up", phase: 4, isWalking: false, isSelected: false, data: { gender: "male", state: "working", avatar: { skin: "#c98b63", hair: "#292524", hairStyle: "pompadour", outfit: "#d97706", pants: "#292524", accessory: "mic_headset" } } },
-  { px: 86,  py: 238, dir: "up", phase: 5, isWalking: false, isSelected: false, data: { gender: "female", state: "coffee", avatar: { skin: "#f3c7a4", hair: "#1c1917", hairStyle: "ponytail", outfit: "#059669", pants: "#1e293b", accessory: "badge" } } },
-  { px: 282, py: 245, dir: "up", phase: 6, isWalking: false, isSelected: false, data: { gender: "male", state: "gaming", avatar: { skin: "#e5b288", hair: "#1e293b", hairStyle: "short_fade", outfit: "#0284c7", pants: "#0f172a", accessory: "headset" } } },
-  { px: 306, py: 245, dir: "up", phase: 7, isWalking: false, isSelected: false, data: { gender: "female", state: "gaming", avatar: { skin: "#f0c39d", hair: "#be123c", hairStyle: "hijab", outfit: "#7c3aed", pants: "#1e293b", accessory: "round_glasses" } } },
+  { px: 240, py: 108, dir: "up", isWalking: false, phase: 0.2, data: { state: "working", color: "#6366f1", avatar: { skin: "#eab68a", hair: "#1f2937", hairStyle: "executive", outfit: "#312e81", pants: "#1e293b", accessory: "glasses" } } },
+  { px: 96,  py: 108, dir: "up", isWalking: false, phase: 1.1, data: { state: "working", color: "#2563eb", avatar: { skin: "#d99b72", hair: "#111827", hairStyle: "short_fade", outfit: "#2563eb", pants: "#1e293b", accessory: "headset" } } },
+  { px: 380, py: 108, dir: "up", isWalking: false, phase: 2.0, data: { state: "working", color: "#ec4899", avatar: { skin: "#f1c29b", hair: "#3b2314", hairStyle: "bob", outfit: "#db2777", pants: "#334155", accessory: "round_glasses" } } },
+  { px: 96,  py: 194, dir: "up", isWalking: false, phase: 2.7, data: { state: "chatting", color: "#0891b2", avatar: { skin: "#e6b088", hair: "#0f766e", hairStyle: "hijab", outfit: "#0d9488", pants: "#1e293b", accessory: "glasses" } } },
+  { px: 380, py: 194, dir: "up", isWalking: false, phase: 3.3, data: { state: "working", color: "#d97706", avatar: { skin: "#c98b63", hair: "#292524", hairStyle: "pompadour", outfit: "#d97706", pants: "#292524", accessory: "mic_headset" } } },
+  { px: 82,  py: 242, dir: "up", isWalking: false, phase: 4.1, data: { state: "coffee", color: "#059669", avatar: { skin: "#f3c7a4", hair: "#1c1917", hairStyle: "ponytail", outfit: "#059669", pants: "#1e293b", accessory: "badge" } } },
+  { px: 274, py: 248, dir: "up", isWalking: false, phase: 4.8, data: { state: "gaming", color: "#0284c7", avatar: { skin: "#e5b288", hair: "#1e293b", hairStyle: "short_fade", outfit: "#0284c7", pants: "#0f172a", accessory: "headset" } } },
 ];
 
 function renderMockupPreviews(t) {
   if (mockupModalEl.classList.contains("hidden")) return;
-  const cast = characterMap.size >= 4
-    ? [...characterMap.values()].sort((a, b) => a.py - b.py)
+  const chars = characterMap.size > 0
+    ? [...characterMap.values()]
     : MOCKUP_SAMPLE_CHARS;
 
   ["retro16", "cozy", "cyber"].forEach((sid) => {
@@ -955,48 +1029,29 @@ function renderMockupPreviews(t) {
     mctx.imageSmoothingEnabled = false;
     mctx.clearRect(0, 0, mc.width, mc.height);
     mctx.save();
-    mctx.translate(mc.width * 0.5, mc.height * 0.5);
-    mctx.scale(1.04, 1.04);
-    mctx.translate(-214, -150);
-    drawPixelWorld(mctx, sid, t, isNightTheme);
-    cast.forEach((ch) => drawPixelCharacter(mctx, ch, t));
+    const scale = Math.min(mc.width / WORLD_W, mc.height / WORLD_H);
+    const ox = (mc.width - WORLD_W * scale) * 0.5;
+    const oy = (mc.height - WORLD_H * scale) * 0.5;
+    mctx.translate(ox, oy);
+    mctx.scale(scale, scale);
+    drawPixelWorld(mctx, sid, t, isNightTheme || sid === "cyber", chars);
     mctx.restore();
   });
 }
 
-// -------------------- Multi-Floor Elevator Pathfinding & Agent Sync --------------------
+// -------------------- Agents, 2D Aisle Pathfinding & Beams --------------------
 const characterMap = new Map();
 const activeBeams = [];
 
-function floorFromY(y) {
-  if (y < 118) return 3;
-  if (y < 190) return 2;
-  return 1;
-}
-
-function computeWaypoints(fx, fy, tx, ty, targetFloor) {
-  const fromFloor = floorFromY(fy);
-  const toFloor = targetFloor || floorFromY(ty);
+function computeWaypoints(fx, fy, tx, ty) {
   const pts = [];
-
-  if (fromFloor === toFloor) {
-    if (Math.hypot(tx - fx, ty - fy) < 28) {
-      pts.push({ x: tx, y: ty });
-      return pts;
-    }
-    const hallY = BLDG.floors[fromFloor].hallY;
-    pts.push({ x: fx, y: hallY });
-    pts.push({ x: tx, y: hallY });
+  if (Math.hypot(tx - fx, ty - fy) < 32) {
     pts.push({ x: tx, y: ty });
     return pts;
   }
-
-  const srcHallY = BLDG.floors[fromFloor].hallY;
-  const dstHallY = BLDG.floors[toFloor].hallY;
-  pts.push({ x: fx, y: srcHallY });
-  pts.push({ x: BLDG.elevX, y: srcHallY, elev: true });
-  pts.push({ x: BLDG.elevX, y: dstHallY, elev: true });
-  pts.push({ x: tx, y: dstHallY });
+  const aisleY = AISLES.mainY;
+  pts.push({ x: fx, y: aisleY });
+  pts.push({ x: tx, y: aisleY });
   pts.push({ x: tx, y: ty });
   return pts;
 }
@@ -1067,7 +1122,7 @@ function syncAgents(agents, selectedId = null) {
       if (Math.abs(ch.destX - spot.x) > 2 || Math.abs(ch.destY - spot.y) > 2) {
         ch.destX = spot.x;
         ch.destY = spot.y;
-        ch.waypoints = computeWaypoints(ch.px, ch.py, spot.x, spot.y, spot.floor);
+        ch.waypoints = computeWaypoints(ch.px, ch.py, spot.x, spot.y);
       }
       ch.targetDir = spot.dir || "down";
       ch.data = ag;
@@ -1094,12 +1149,12 @@ function spawnBeam(fromId, toId, type) {
 }
 
 controller = createOfficeController({
-  themeLabel: "Pixel 2D",
+  themeLabel: "Stardew 2D",
   syncAgents,
   spawnBeam,
   focusAgent: (id) => {
     const ch = characterMap.get(id);
-    if (ch) focusCameraAt(ch.px, ch.py - 12, 3.25);
+    if (ch) focusCameraAt(ch.px, ch.py - 10, 3.25);
   },
   onDrawerToggle: () => fitDefaultCamera(true),
 });
@@ -1122,20 +1177,7 @@ function frame(now) {
     }
   }
 
-  clouds.forEach((c) => {
-    c.x += c.speed * dt;
-    if (c.x > 460) c.x = -50;
-  });
-  cars.forEach((c) => {
-    c.x += c.speed * c.dir * dt;
-    if (c.dir > 0 && c.x > 480) c.x = -40;
-    if (c.dir < 0 && c.x < -60) c.x = 480;
-  });
-
   let walkingCount = 0;
-  let elevRiderY = null;
-  const doorActivity = { 1: false, 2: false, 3: false };
-
   for (const ch of characterMap.values()) {
     ch.isWalking = false;
     if (ch.waypoints.length > 0) {
@@ -1143,16 +1185,13 @@ function frame(now) {
       const dx = wp.x - ch.px;
       const dy = wp.y - ch.py;
       const dist = Math.hypot(dx, dy);
-      const speed = wp.elev ? 68 : 42;
+      const speed = 46;
       if (dist > 1.2) {
         ch.isWalking = true;
         walkingCount += 1;
         const step = Math.min(dist, speed * dt);
         ch.px += (dx / dist) * step;
         ch.py += (dy / dist) * step;
-        if (wp.elev && Math.abs(ch.px - BLDG.elevX) < 3) {
-          elevRiderY = ch.py;
-        }
         if (Math.abs(dx) > Math.abs(dy)) {
           ch.dir = dx > 0 ? "right" : "left";
         } else {
@@ -1164,26 +1203,10 @@ function frame(now) {
         ch.waypoints.shift();
         if (ch.waypoints.length > 0) ch.isWalking = true;
       }
-
-      [1, 2, 3].forEach((f) => {
-        if (Math.abs(ch.px - BLDG.elevX) < 20 && Math.abs(ch.py - BLDG.floors[f].hallY) < 10) {
-          doorActivity[f] = true;
-        }
-      });
     } else {
       ch.dir = ch.targetDir;
     }
   }
-
-  if (elevRiderY !== null) {
-    elevatorCab.y = elevRiderY;
-  } else {
-    elevatorCab.y += (BLDG.floors[2].hallY - elevatorCab.y) * Math.min(1, dt * 2.5);
-  }
-  [1, 2, 3].forEach((f) => {
-    const target = doorActivity[f] && Math.abs(elevatorCab.y - BLDG.floors[f].hallY) < 8 ? 1 : 0;
-    elevDoorOpen[f] += (target - elevDoorOpen[f]) * Math.min(1, dt * 8);
-  });
 
   const walkEl = document.getElementById("cnt-walking");
   if (walkEl && walkingCount > 0) walkEl.textContent = String(walkingCount);
@@ -1195,10 +1218,8 @@ function frame(now) {
   ctx.translate(-cam.cx, -cam.cy);
   ctx.imageSmoothingEnabled = false;
 
-  drawPixelWorld(ctx, activeStyleId, t, isNightTheme);
-
-  const sortedChars = [...characterMap.values()].sort((a, b) => a.py - b.py);
-  sortedChars.forEach((ch) => drawPixelCharacter(ctx, ch, t));
+  const allChars = [...characterMap.values()];
+  drawPixelWorld(ctx, activeStyleId, t, isNightTheme, allChars);
 
   for (let i = activeBeams.length - 1; i >= 0; i--) {
     const b = activeBeams[i];
@@ -1227,6 +1248,7 @@ function frame(now) {
 
   renderMockupPreviews(t);
 
+  const sortedChars = [...allChars].sort((a, b) => a.py - b.py);
   const placedPills = [];
   for (const ch of sortedChars) {
     const scr = worldToScreen(ch.px, ch.py - 22);
