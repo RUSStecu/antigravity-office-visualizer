@@ -263,9 +263,9 @@ export function renderOfficeFrame(
       }
     }
 
-    // Doors — lobby entrance at front sidewalk level; interior doors flush on wall baseboard
+    // Doors — flush with wall baseboard just like the elevator doors
     if (room.id === 'Lobby & Resepsionis' && lobbyDoorImg) {
-      ctx.drawImage(lobbyDoorImg, room.x + 10, room.floorY - lobbyDoorImg.height);
+      ctx.drawImage(lobbyDoorImg, room.x + 12, room.y + wallH - lobbyDoorImg.height);
     } else if (doorImg && room.x > 200) {
       ctx.drawImage(doorImg, room.x + 6, room.y + wallH - doorImg.height);
     }

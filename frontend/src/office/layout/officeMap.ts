@@ -202,11 +202,11 @@ export const FURNITURE: FurniturePlacement[] = [
   { id: 'kon-d2',   asset: 'desk_dual',     x: 960, y: 352, zY: 392 },
   { id: 'kon-book', asset: 'bookshelf',     x: 1002, y: 374, zY: 414 },
 
-  // LT.1 Left: Lobby & Resepsionis (x=126..436, front glass door at x=136..176)
-  { id: 'lob-plant', asset: 'plant',     x: 184, y: 484, zY: 520 },
-  { id: 'lob-rec',   asset: 'desk_ceo',  x: 222, y: 488, zY: 517 },
-  { id: 'lob-turn',  asset: 'turnstile', x: 298, y: 486, zY: 523 },
-  { id: 'lob-sofa',  asset: 'sofa',      x: 366, y: 492, zY: 515 },
+  // LT.1 Left: Lobby & Resepsionis (x=126..436)
+  { id: 'lob-plant', asset: 'plant',     x: 138, y: 486, zY: 522 },
+  { id: 'lob-rec',   asset: 'desk_ceo',  x: 192, y: 488, zY: 517 },
+  { id: 'lob-turn',  asset: 'turnstile', x: 278, y: 486, zY: 523 },
+  { id: 'lob-sofa',  asset: 'sofa',      x: 354, y: 492, zY: 515 },
 
   // LT.1 Right: Pantry & Lounge (x=444..1130) — tucked cleanly against back wall
   { id: 'pan-bar',   asset: 'coffee_bar',    x: 478, y: 476, zY: 513 },
